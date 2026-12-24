@@ -24,7 +24,7 @@ Usa Node 24 o superior. Ejecuta los comandos desde el proyecto web.
 
 ## Presentación y recorrido
 
-La maqueta se dibuja en un lienzo de 1040 × 660 px que se adapta al espacio disponible. Simula inicio de sesión, caja, plano del restaurante, cocina, comandas impresas y administración. El fondo de locales se dibuja en Canvas 2D.
+La maqueta se dibuja en un lienzo de 1040 × 660 px que se adapta al espacio disponible. Simula inicio de sesión, caja, plano del restaurante, cocina, comandas impresas y administración, además de bodega, Finanzas y teléfonos. El fondo de locales se dibuja en Canvas 2D.
 
 En «Un día», la escena permanece fija mientras el visitante se desplaza. El desplazamiento determina la hora, el lugar, el texto y el paso visible en la caja. La altura de cada escena depende del número de pasos. La cámara encuadra la búsqueda, la cuenta, el cobro, el diálogo o el panel lateral según la operación.
 

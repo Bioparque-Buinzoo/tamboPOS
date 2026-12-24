@@ -41,16 +41,19 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 
 | Escena | Demostración con datos ficticios |
 |---|---|
-| 1 · Apertura | El cajero reconoce local, turno y caja disponible. |
+| 1 · Apertura | El cajero reconoce local, turno y caja disponible, y declara el efectivo con que abre. |
 | 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. |
-| 3 · Abastecimiento | Bodega recibe una compra y prepara un despacho. |
-| 4 · Corte de internet | La caja indica folios y operaciones guardadas. |
-| 5 · Reconexión | El contador disminuye con cada envío confirmado. |
-| 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
-| 7 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
-| 8 · Recepción | El equipo compara el despacho y el conteo real. |
-| 9 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. |
-| 10 · Cierre | El cajero declara el efectivo. Finanzas revisa diferencias en una vista separada. |
+| 3 · Despacho | Bodega central prepara un traspaso y lo deja en tránsito. |
+| 4 · Recepción | Retail cuenta lo que llegó y la diferencia abre una incidencia. |
+| 5 · Corte de internet | La caja indica folios y operaciones guardadas. |
+| 6 · Reconexión | El contador disminuye con cada envío confirmado. |
+| 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. |
+| 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
+| 9 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
+| 10 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. |
+| 11 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
+| 12 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
+| 13 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 

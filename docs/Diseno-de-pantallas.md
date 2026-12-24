@@ -2,7 +2,7 @@
 
 **Especificación visual de cada pantalla** · 23 de diciembre de 2026 · Uso interno de Desarrollo
 
-La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el cierre ciego y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
+La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
 
 Los montos de ejemplo están en CLP. El **color de acción** indica selección, botón principal o foco. El **ámbar** señala una advertencia o algo pendiente. El **verde** confirma un resultado o destaca el vuelto. El **rojo** destaca faltantes, stock bajo, errores y acciones de eliminación. Acompañar cada estado de texto y símbolo.
 
@@ -54,12 +54,12 @@ La portada de tamboPOS avanza con el desplazamiento del visitante. La cabecera p
 | Bloque | Diseño |
 |---|---|
 | Barra superior | Fija, de 64 px, translúcida con desenfoque de 14 px. Ancho máximo de 88 rem. Marca de texto a la izquierda, enlaces a las secciones al centro (se ocultan bajo 760 px) e **Iniciar sesión** con el color de acento a la derecha. Sin logos. |
-| Recorrido «Un día» | Sección alta (unas 35 pantallas) con una escena fija de pantalla completa. La distribución reserva dos columnas para el texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado. Fondo animado de bloques. |
+| Recorrido «Un día» | Sección alta (unas 50 pantallas) con una escena fija de pantalla completa. La distribución reserva dos columnas para el texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado. Fondo animado de bloques. |
 | Cámara | En cada paso la caja se acerca a la zona que importa (buscador, cuenta, cobro, diálogo, apertura, voucher, panel lateral) en 950 ms. El inicio de sesión y el plano del restaurante se ven enteros. |
 | Puente | Fondo oscuro profundo. Una frase grande centrada (1,9 a 3,7 rem) se enciende palabra a palabra al desplazar, del 22 % de opacidad al 100 %. |
 | Zona clara | Inventario, Dinero y Tablero. Dos columnas (1,15 y 1 partes). Inventario destaca una cifra gigante (6 a 10 rem) en el color de la aplicación. Dinero avanza por pasos. Tablero muestra tarjetas de indicadores con su serie. |
 | Lo que hace | Fondo oscuro. Titular grande centrado (2,4 a 4,6 rem) y grupos Caja, Bodega, Cocina y Control con sus funciones. |
-| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel con la vista de cada rubro, incluidos Retail, AABB, Restaurante con plano, Cocina con comandas impresas y Administración. |
+| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas para Retail (caja y celular), AABB (pedido y venta por peso), Restaurante con plano, Cocina (comandas impresas y pantalla), Bodega (merma, kardex y qué reponer) y Administración (tablero, productos, puesta en marcha y celular). |
 | Preguntas | Título fijo a la izquierda mientras se desplazan las preguntas a la derecha. |
 | Cierre | Fondo animado de bloques. Titular centrado y dos tarjetas en columnas (máximo 52 rem) que llevan a **Iniciar sesión**. Pie al final. |
 
