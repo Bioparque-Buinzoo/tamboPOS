@@ -43,16 +43,16 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 |---|---|
 | 1 · Apertura | El cajero reconoce local, turno y caja disponible, y declara el efectivo con que abre. |
 | 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. |
-| 3 · Despacho | Bodega central prepara un traspaso y lo deja en tránsito. |
-| 4 · Recepción | Retail cuenta lo que llegó y la diferencia abre una incidencia. |
-| 5 · Corte de internet | La caja indica folios y operaciones guardadas. |
-| 6 · Reconexión | El contador disminuye con cada envío confirmado. |
-| 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. |
-| 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
-| 9 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema. |
-| 10 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
-| 11 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. |
-| 12 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
+| 3 · Corte de internet | La caja indica folios y operaciones guardadas. |
+| 4 · Reconexión | El contador disminuye con cada envío confirmado. |
+| 5 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. |
+| 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
+| 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. |
+| 8 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
+| 9 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. |
+| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa. |
+| 11 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. |
+| 12 · Retiros de efectivo | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
 | 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
 

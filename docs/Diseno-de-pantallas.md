@@ -2,7 +2,7 @@
 
 **Especificación visual de cada pantalla** · 23 de diciembre de 2026 · Uso interno de Desarrollo
 
-La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular, la app en la máquina Getnet y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
+La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular, la app en la máquina Getnet, el cierre de mesa con el voucher del garzón, la solicitud de traspaso 6629 en Inventario y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
 
 Los montos de ejemplo están en CLP. El **color de acción** indica selección, botón principal o foco. El **ámbar** señala una advertencia o algo pendiente. El **verde** confirma un resultado o destaca el vuelto. El **rojo** destaca faltantes, stock bajo, errores y acciones de eliminación. Acompañar cada estado de texto y símbolo.
 
@@ -414,6 +414,9 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Cuenta | Líneas con cantidad, nombre, detalle y monto. Al pie figuran el subtotal, el IVA incluido y el total destacado. Una nota explica que el importe se envía automáticamente a la aplicación de pago. «Cobrar $…» a lo ancho y «Seguir agregando». |
 | Cobro | Total grande, indicador giratorio y «Esperando el pago». Los pasos indican el registro del intento, el envío del monto y la espera de respuesta. Un aviso ámbar explica que, si la aplicación se cierra, tamboPOS consulta primero el estado del pago. Sin botón para cobrar de nuevo. |
 | Pago aprobado | Visto verde, total, tarjeta enmascarada y N° de aprobación. Estado de la boleta («imprimiendo aquí» o «impresa en esta máquina») y del pedido o la cuenta. La boleta sale por la impresora de la máquina. «Nueva venta» y «Reimprimir boleta». |
+| Identificación | El garzón escribe su ID en cuatro casillas con teclado numérico. «Ingresar» se activa al completar el ID. |
+| Mis mesas | Las mesas asignadas al garzón se presentan en una lista con nombre, detalle y total. Las libres ofrecen «Abrir ›». «Abrir mesa». |
+| Enviar ronda | El catálogo con la cuenta de la mesa y «Enviar ronda». Al enviar, un aviso verde «Ronda 1 enviada · comandas a cocina y barra». |
 | Mesas | En Restaurante se distribuyen en tres columnas, blancas si están libres, en color de selección si están ocupadas y en ámbar si piden la cuenta, con su total. «Abrir mesa». |
 
 La maqueta dibuja la carcasa roja, sin logotipos de terceros. En el terminal Getnet, priorizar la cuenta, el local, el importe y la respuesta. En la tablet de cocina, dar el espacio principal a las partidas y a la acción de la estación. Probar cada vista en el equipo real, incluido el teclado virtual.
