@@ -165,7 +165,7 @@ export interface BloqueDinero {
   texto: string;
   pasos: { titulo: string; texto: string }[];
   /** Números del ejemplo del cierre ciego */
-  ejemplo: { fondo: number; ventasEfectivo: number; retiros: number; externos: number; declarado: number };
+  ejemplo: { fondo: number; ventasEfectivo: number; retiros: number; declarado: number };
 }
 
 export interface BloqueTablero {
