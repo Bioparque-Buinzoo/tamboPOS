@@ -49,11 +49,14 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 | 6 · Reconexión | El contador disminuye con cada envío confirmado. |
 | 7 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. |
 | 8 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
-| 9 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
-| 10 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. |
-| 11 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
-| 12 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
-| 13 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
+| 9 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema. |
+| 10 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
+| 11 · Beneficio | La cuenta muestra la rebaja y el neto autorizado. |
+| 12 · Retiro | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
+| 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
+| 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
+
+Un botón flotante, «Salta el día completo», acompaña todo el recorrido y lleva de un salto a la última escena. Se oculta al llegar a ella.
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 

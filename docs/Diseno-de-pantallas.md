@@ -2,7 +2,7 @@
 
 **Especificación visual de cada pantalla** · 23 de diciembre de 2026 · Uso interno de Desarrollo
 
-La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
+La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, la venta por peso, las vistas en el celular, la app en la máquina Getnet y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
 
 Los montos de ejemplo están en CLP. El **color de acción** indica selección, botón principal o foco. El **ámbar** señala una advertencia o algo pendiente. El **verde** confirma un resultado o destaca el vuelto. El **rojo** destaca faltantes, stock bajo, errores y acciones de eliminación. Acompañar cada estado de texto y símbolo.
 
@@ -54,12 +54,12 @@ La portada de tamboPOS avanza con el desplazamiento del visitante. La cabecera p
 | Bloque | Diseño |
 |---|---|
 | Barra superior | Fija, de 64 px, translúcida con desenfoque de 14 px. Ancho máximo de 88 rem. Marca de texto a la izquierda, enlaces a las secciones al centro (se ocultan bajo 760 px) e **Iniciar sesión** con el color de acento a la derecha. Sin logos. |
-| Recorrido «Un día» | Sección alta (unas 50 pantallas) con una escena fija de pantalla completa. La distribución reserva dos columnas para el texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado. Fondo animado de bloques. |
-| Cámara | En cada paso la caja se acerca a la zona que importa (buscador, cuenta, cobro, diálogo, apertura, voucher, panel lateral) en 950 ms. El inicio de sesión y el plano del restaurante se ven enteros. |
+| Recorrido «Un día» | Sección alta (unas 55 pantallas) con una escena fija de pantalla completa. La distribución reserva dos columnas para el texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado y un botón flotante, «Salta el día completo», que lleva a la última escena y se oculta al llegar a ella. Fondo animado de bloques. |
+| Cámara | En cada paso la caja se acerca a la zona que importa (buscador, cuenta, cobro, diálogo, apertura, voucher, panel lateral, máquina Getnet con su flujo) en 950 ms. El inicio de sesión y el plano del restaurante se ven enteros. |
 | Puente | Fondo oscuro profundo. Una frase grande centrada (1,9 a 3,7 rem) se enciende palabra a palabra al desplazar, del 22 % de opacidad al 100 %. |
 | Zona clara | Inventario, Dinero y Tablero. Dos columnas (1,15 y 1 partes). Inventario destaca una cifra gigante (6 a 10 rem) en el color de la aplicación. Dinero avanza por pasos. Tablero muestra tarjetas de indicadores con su serie. |
 | Lo que hace | Fondo oscuro. Titular grande centrado (2,4 a 4,6 rem) y grupos Caja, Bodega, Cocina y Control con sus funciones. |
-| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas para Retail (caja y celular), AABB (pedido y venta por peso), Restaurante con plano, Cocina (comandas impresas y pantalla), Bodega (merma, kardex y qué reponer) y Administración (tablero, productos, puesta en marcha y celular). |
+| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas para Retail (caja y celular), AABB (pedido, venta por peso y máquina Getnet), Restaurante (salón y máquina Getnet), Cocina (comandas impresas y pantalla), Bodega (merma, kardex y qué reponer) y Administración (tablero, productos, puesta en marcha y celular). |
 | Preguntas | Título fijo a la izquierda mientras se desplazan las preguntas a la derecha. |
 | Cierre | Fondo animado de bloques. Titular centrado y dos tarjetas en columnas (máximo 52 rem) que llevan a **Iniciar sesión**. Pie al final. |
 
@@ -406,4 +406,14 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Cierre ciego | Diálogo «Cerrar turno» con un único campo, «Efectivo contado», y «Confirmar declaración» en oscuro. Sin esperado, acumulados ni diferencias. |
 | Tablero | Indicadores apilados por prioridad (venta de hoy, ventas por local, por reponer), sin desplazamiento horizontal y con un color por local. |
 
-En el terminal Getnet, priorizar la cuenta, el local, el importe y la respuesta. En la tablet de cocina, dar el espacio principal a las partidas y a la acción de la estación. Probar cada vista en el equipo real, incluido el teclado virtual.
+**App en la máquina Getnet.** La caja en formato vertical usa una pantalla de unos 360 × 700 px. Bajo la barra de estado de Android, el encabezado muestra el local, la máquina y la cuenta («Getnet 2 · Pedido 48»), el estado de conexión y el avatar.
+
+| Vista | Diseño |
+|---|---|
+| Catálogo | Lector con «+», chips de grupos y productos en dos columnas con el mismo color por categoría que la caja. El producto elegido lleva borde de color de acción y su cantidad. Barra inferior con la cuenta, el total y «Ver cuenta». |
+| Cuenta | Líneas con cantidad, nombre, detalle y monto. Al pie figuran el subtotal, el IVA incluido y el total destacado. Una nota explica que el importe se envía automáticamente a la aplicación de pago. «Cobrar $…» a lo ancho y «Seguir agregando». |
+| Cobro | Total grande, indicador giratorio y «Esperando el pago». Los pasos indican el registro del intento, el envío del monto y la espera de respuesta. Un aviso ámbar explica que, si la aplicación se cierra, tamboPOS consulta primero el estado del pago. Sin botón para cobrar de nuevo. |
+| Pago aprobado | Visto verde, total, tarjeta enmascarada y N° de aprobación. Estado de la boleta («imprimiendo aquí» o «impresa en esta máquina») y del pedido o la cuenta. La boleta sale por la impresora de la máquina. «Nueva venta» y «Reimprimir boleta». |
+| Mesas | En Restaurante se distribuyen en tres columnas, blancas si están libres, en color de selección si están ocupadas y en ámbar si piden la cuenta, con su total. «Abrir mesa». |
+
+La maqueta dibuja una carcasa propia y neutra, sin logotipos de terceros. En el terminal Getnet, priorizar la cuenta, el local, el importe y la respuesta. En la tablet de cocina, dar el espacio principal a las partidas y a la acción de la estación. Probar cada vista en el equipo real, incluido el teclado virtual.
