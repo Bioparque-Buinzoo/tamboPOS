@@ -76,15 +76,15 @@ La maqueta representa cada pantalla en un lienzo de 1040 × 660 px, con los dato
 | Pantalla | Qué muestra | Datos configurables |
 |---|---|---|
 | Inicio de sesión | La pantalla de ingreso de la caja muestra local, correo, contraseña y botón Entrar. | `local`, `caja`, `correo`, `clave` (puntos escritos), `entrando` |
-| Caja (`Fotograma`) | Catálogo, cuenta, total y diálogos de apertura de caja, pago, voucher del Pago offline, pago aceptado, venta registrada, envíos, cocina, devolución con autorización de Supervisor y nota de crédito, movimientos de efectivo, venta por peso y cierre ciego con confirmación. | `modo`, `lineas`, `modal`, `colaborador`… |
+| Caja (`Fotograma`) | Catálogo, cuenta, total y diálogos de apertura de caja, pago, voucher del Pago offline, pago aceptado, venta registrada, envíos, cocina, devolución con autorización de Supervisor y nota de crédito, retiros de efectivo con autorización del Supervisor y del cajero, cierre de mesa con el voucher del garzón que emite la boleta y cierre ciego con confirmación. | `modo`, `lineas`, `modal`, `colaborador`… |
 | Plano del restaurante | Terraza con árboles, salón, barra y mesas numeradas. Las mesas servidas llevan un reloj que avanza en vivo y cambia de color a los 15 minutos. La mesa seleccionada muestra su ficha («Abrir mesa» si está libre). | `zonas`, `arboles`, `plantas`, `barra`, `mesas` (coordenadas en un área de 836 × 528) |
 | Pantalla de cocina | Pedidos de una estación en tres columnas. | `modal.pedidos` |
 | Comandas impresas | Papeles colgados en el riel y la impresora sacando la siguiente. | `comandas`, `imprimiendo` |
 | Gestión | Menú lateral según el perfil, encabezado y una vista de productos, movimientos de bodega, kardex con mínimo sugerido, qué reponer, tablero por categorías, puesta en marcha de una caja o revisión de Finanzas. Encima puede llevar un diálogo de traspaso, conteo de traspaso o merma. | `area`, `menu`, `activo`, `vista`, `dialogo` |
-| En el celular | Tres teléfonos de 390 × 844 lado a lado para carro, pago, estado de esta caja, autorización de descuento, tablero o recepción. | `telefonos` |
+| En el celular | Teléfonos de 390 × 844 lado a lado para autorización de nota de crédito y tablero. | `telefonos` |
 | Máquina Getnet | La app de tamboPOS en la máquina, con pantalla de 360 × 700 dentro de una carcasa roja con impresora. Incluye identificación del garzón con su ID, mis mesas en lista, catálogo (con «Enviar ronda» y su aviso), cuenta, cobro en espera, pago aprobado con la boleta saliendo por arriba, o mesas del salón. Con una sola máquina se muestra al lado lo que pasa en el sistema. | `maquinas`, `flujo` |
 
-Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector. Retail elige entre la caja y el celular, AABB entre el pedido, la venta por peso y la máquina Getnet, Restaurante entre el salón y la máquina Getnet, Cocina entre pantalla de cocina y comandas impresas, Bodega entre merma, kardex y qué reponer, y Administración entre tablero, productos, puesta en marcha y celular.
+Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector. Retail elige entre la caja y Venta en POS Pago, AABB entre el pedido y Venta en POS Pago, Restaurante entre el salón y Venta en POS Pago, Cocina entre pantalla de cocina y comandas impresas, Bodega entre merma, kardex y qué reponer, y Administración entre tablero, productos, puesta en marcha y celular.
 
 Los estilos específicos se agrupan por pantalla para mantener cada conjunto bajo el límite de 24 kB.
 

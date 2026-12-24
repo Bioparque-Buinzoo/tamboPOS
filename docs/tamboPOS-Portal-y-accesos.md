@@ -50,9 +50,9 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 | 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. |
 | 8 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
 | 9 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. |
-| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa. |
+| 10 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. |
 | 11 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. |
-| 12 · Retiros de efectivo | El efectivo que sobra pasa a la caja fuerte, sin mostrar saldo. |
+| 12 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. |
 | 13 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
 
