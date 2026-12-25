@@ -56,7 +56,7 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 | 13 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
 
-En el centro del borde inferior, cuando el usuario se queda quieto, aparece «Desplázate para avanzar el día». Mientras se desplaza aparece el botón «Salta el día completo», que pasa de un salto a la sección que sigue al día. El Restaurante va al final de la tarde, entre el cierre ciego y Finanzas.
+En el centro del borde inferior, cuando el usuario se queda quieto, aparece «Desplázate para avanzar el día». Mientras se desplaza aparece el botón «Salta el día completo», que pasa de un salto a la sección que sigue al día. En la última escena solo ofrece «Volver al inicio del día». El Restaurante va al final de la tarde, entre el cierre ciego y Finanzas.
 
 **Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
 
