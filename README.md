@@ -8,7 +8,7 @@ tamboPOS conecta estos tres recorridos con el inventario y el cierre de turno. C
 
 > **Estado del proyecto**
 > Estamos definiendo y probando los flujos con las áreas de operación. La demostración simula las ventas, los cobros y la emisión tributaria. Los requisitos pendientes se validarán en terreno antes del piloto.
-## Portal y accesos de tamboPOS
+## 🔐 Portal y accesos de tamboPOS
 
 El portal presenta el producto y permite iniciar sesión. El acceso operativo depende del perfil de la persona, el local y la estación asignada.
 
@@ -28,7 +28,9 @@ El portal presenta el producto y permite iniciar sesión. El acceso operativo de
 
 Se propone agrupar los permisos del mismo módulo, local y estación para evitar tarjetas repetidas. La API comprueba los permisos al entrar y al operar. En un turno de caja ya habilitado, la pérdida de internet se resuelve en el equipo local.
 
-## Visión del proyecto
+---
+
+## 🎯 Visión del proyecto
 
 Una caja debe poder seguir vendiendo si pierde internet, conservar el detalle de cada operación y recuperar la conexión sin duplicar ventas, cobros ni movimientos de bodega. El objetivo es que cada local reciba sus precios y configuraciones desde la nube y que Finanzas e Inventario puedan reconstruir lo ocurrido en cada turno.
 
@@ -41,7 +43,9 @@ Una caja debe poder seguir vendiendo si pierde internet, conservar el detalle de
 
 La **primera etapa** cubre las ventas, los pagos, los documentos tributarios electrónicos (DTE), las bodegas, los costos y la integración con Softland. Para migrar un local hay que demostrar que conserva los descuentos vigentes. La **segunda etapa** incorpora el cupo mensual por colaborador, la validación por QR y el canje de compras en línea.
 
-## Características
+---
+
+## ⚡ Características
 
 Los equipos de cada área validarán 43 requisitos funcionales y técnicos. Para dar por aprobado un flujo, deben comprobar el resultado normal, la recuperación tras una falla y el efecto de repetir una operación.
 
@@ -57,11 +61,15 @@ Los equipos de cada área validarán 43 requisitos funcionales y técnicos. Para
 | ETL y Softland | Cinco vistas de ventas hacia la ETL. En el sentido inverso, una API compatible con las entradas enviadas desde las bodegas del ERP. | M1, M3 y M4 |
 | Descuentos y ticketera | Mantener las reglas activas por local al migrar. Reservar el último uso antes de cobrar y conciliar la venta. Ampliar después el cupo mensual y el canje web. | M0 a M7 según local, M8 y M9 |
 
-## UX/UI del POS
+---
+
+## 🎨 UX/UI del POS
 
 La caja muestra el total y mantiene el botón de cobro al alcance del cajero. Un aviso junto al estado de conexión indica cuántas ventas quedan guardadas en el equipo. Durante la sincronización, el cajero puede seguir atendiendo. Si falta la respuesta del terminal, el sistema bloquea un segundo cobro de esa cuenta hasta conocer el resultado.
 
-## Getnet y cocina
+---
+
+## 🍳 Getnet y cocina
 
 **Pruebas de integración.** Empezar por C2C desde caja con el simulador de Getnet y luego probar el terminal del comercio. En paralelo, declarar los modelos de Android y preparar la certificación App-to-App con Ionetech. Ambos canales requieren pruebas en equipos habilitados. Antes de cerrar el terminal hay que resolver los cobros pendientes, porque el cierre elimina las operaciones que se pueden consultar en la máquina por C2C.
 
@@ -92,7 +100,9 @@ flowchart TD
 
 En Fast Food, una confirmación da origen a una preparación, una copia impresa para cocina y dos para armado. En Karibu el garzón envía cada ronda antes de cobrar. El cierre de la mesa no vuelve a pedir los platos. La APK informa el avance al local y permite recuperar la lista tras una desconexión.
 
-## Facturación con Blueline
+---
+
+## 🧾 Facturación con Blueline
 
 **Cada caja Windows tendrá su propia instalación de DTE Monitor de Blueline.** La caja entrega un TXT por documento en `C:\Blueline\xml`. El Monitor genera el XML, gestiona la impresión y carga el documento en el portal. Los canales de comercio electrónico que ya usan SOAP continúan por separado.
 
@@ -105,7 +115,9 @@ En Fast Food, una confirmación da origen a una preparación, una copia impresa 
 
 **Pendiente de homologación.** El manual de 2023 cubre pruebas. Solicitar el diseño del TXT y validar rangos por caja, saldo consultable sin internet, firma local y regularización. Contabilidad comprobará el modelo declarado para pagos electrónicos por emisor. Confirmar cuáles de los tipos 33, 34, 39, 52, 56 y 61 necesita cada emisor. Si se requiere el 41, validarlo explícitamente porque no figura en la tabla de pruebas.
 
-## Bodegas
+---
+
+## 📦 Bodegas
 
 ### Traspasos internos
 
@@ -128,7 +140,9 @@ El primer proceso, `BODEGA_SOFTLAND`, lee las entradas del ERP y deja líneas pe
 
 **Antes del piloto.** Confirmar cómo se abastecen las tiendas de Retail. Las entradas de compra previstas cubren AABB y Karibu. Acordar el mapa de sucursales, bodegas, unidades y costos decimales. Distinguir las entradas de compra de los traspasos internos para evitar dos ingresos del mismo movimiento.
 
-## Buinpass y beneficios
+---
+
+## 🎟️ Buinpass y beneficios
 
 **Decisión propuesta.** Mantener Buinpass para la emisión de entradas, TICKD para registrar el ingreso y el motor para determinar qué beneficios corresponden. La nueva caja consulta y reserva contra un servicio central. La escritura directa de clientes en Axoft continúa solamente donde siga operando Restô.
 
@@ -164,7 +178,9 @@ flowchart TD
 
 **Condición para el piloto.** El control actual observa los comprobantes después de cobrar. Si una regla limitada alcanza a un local Restô y otro del POS nuevo, el último cupo puede aplicarse dos veces. Antes de separar esos locales, ambos deben reservar en el mismo servicio o migrar juntos para ese beneficio. Mientras se resuelva, mantener un único sistema responsable de su uso.
 
-## Requisitos de tamboPOS
+---
+
+## 📋 Requisitos de tamboPOS
 
 ### Listas por módulo
 
@@ -291,7 +307,9 @@ Cada requisito tiene un identificador estable. RF identifica funciones del negoc
 | Finanzas | Compara venta, declaración y entrega física. Audita diferencias. | No modifica existencias ni recetas. |
 | TI | Administra locales, integraciones, impresoras y auditoría. | Sus permisos administrativos se separan del manejo de valores y stock. |
 
-## Prácticas de restaurante
+---
+
+## 🍽️ Prácticas de restaurante
 
 En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Cada ronda confirmada conserva los precios, opciones y destinos de preparación vigentes en ese momento. Una corrección debe identificar el plato, el motivo y la persona que autorizó el cambio.
 
@@ -301,7 +319,9 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 | M4 y M5 · Bodega y Fast Food | Sumar ingredientes compartidos y extras gratuitos. Distinguir reserva de consumo. Validar con AABB la pausa temporal de un producto por local sin cambiar el saldo de bodega. |
 | M5 y M6 · Cocina y Karibu | Separar tarjeta y copia impresa. Conservar cada ronda confirmada y vincular las correcciones al plato original. Resolver la anulación de un preparado sin devolver automáticamente insumos al stock. |
 
-## Stack tecnológico
+---
+
+## 🛠️ Stack tecnológico
 
 **Equipamiento del piloto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, impresión térmica estándar y su propio DTE Monitor. Las pantallas de cocina usan Android. El equipo tiene experiencia en Android Studio.
 
@@ -316,7 +336,9 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 
 **Capacidad de diseño.** La punta indicada es de 10 transacciones por minuto por caja. Con todas las cajas simultáneas son 680 por minuto, unas 11,33 ventas por segundo. La prueba de reconexión debe agregar operaciones pendientes a la carga nueva. Las ventas móviles requieren una medición aparte.
 
-## Arquitectura
+---
+
+## 🏗️ Arquitectura
 
 **Propuesta para dos desarrolladores.** Un núcleo común de ventas, cobros y turnos con módulos por rubro. En AWS, una aplicación modular y una base relacional. En cada caja, almacenamiento persistente y una cola de operaciones por sincronizar. Las integraciones se aíslan en conectores para que el cambio de proveedor no altere las reglas de venta.
 
@@ -341,7 +363,9 @@ flowchart TD
     CORE <--> BEN["Beneficios, motor y ticketera"]
 ```
 
-## Operación sin internet
+---
+
+## 📡 Operación sin internet
 
 Con **Pago offline** el cajero cobra en una máquina Transbank u otro terminal externo y registra el número del comprobante aprobado. Se exige ese dato para cerrar la venta. El terminal necesita su propio medio para autorizar el pago. La contingencia del POS queda limitada a boletas con este medio. Las ventas normales en efectivo se prueban por separado.
 
@@ -356,7 +380,9 @@ Con **Pago offline** el cajero cobra en una máquina Transbank u otro terminal e
 
 **El saldo de folios define la autonomía.** A 10 boletas por minuto, 600 folios utilizables representan una hora de punta y 1.200 representan dos. Son equivalencias para dimensionar alertas. La caja no se bloquea por tiempo transcurrido. La asignación de rangos, la firma local y el envío posterior se homologan con Blueline.
 
-## Integración ETL
+---
+
+## 🔄 Integración ETL
 
 El proceso actual de extracción, transformación y carga (ETL) consume datos de ventas y los consolida en la base interna `ventas_resto`. El objetivo de `RT-ERP-01` es mantener ese proceso y su modelo de destino. Al cambiar de POS se adaptará la lectura de origen y se probarán los procesos posteriores de Softland por flujo.
 
@@ -387,7 +413,9 @@ Cada operación tendrá un único origen de carga. Si se mezclan cajas antiguas 
 
 **Condición de migración.** Los 51 campos y sus claves deben mantener el resultado de la ETL. Se debe poder releer una ventana completa `[inicio, fin)`, recuperar una venta tardía, aplicar una corrección sin duplicar y conciliar por local y flujo (`parque`, `comercializadora` o `karibu`). Las ventas de comercio electrónico siguen su propio circuito de emisión.
 
-## Plan de entrega
+---
+
+## 📅 Plan de entrega
 
 Proponemos trabajar en **sprints de dos semanas**, con una demostración al área usuaria al cierre de cada ciclo. Los hitos marcan resultados verificables. Cada uno puede requerir varios sprints. El siguiente orden permite probar primero la caja y después cada formato de atención.
 
@@ -413,7 +441,9 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 | M8 | Cupo mensual por colaborador | Confirmar qué beneficios comparten el cupo mensual. Probar el cambio de mes y dos cajas intentando agotar el saldo. |
 | M9 | Beneficios y canje web | Publicar una oferta, validar el QR y canjear una compra electrónica una sola vez, sin registrar un medio de pago en caja. |
 
-## Primer sprint
+---
+
+## 🚀 Primer sprint
 
 **Objetivo.** Registrar una boleta con Pago offline en una caja autónoma, reiniciar, recuperar el último folio y sincronizar una sola vez. Demostrar el cierre ciego diferenciando efectivo y comprobantes externos.
 
@@ -428,7 +458,9 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 
 **Alcance.** Simular terminal, conector de emisión y ERP. Comprobar una única comanda con efectivo en las vistas y conservar el pago externo por separado. Ensayar luego el equipo real y los ocho casos de facturación en M3.
 
-## Decisiones abiertas
+---
+
+## Decisiones de producto
 
 | Asunto | Decisión pendiente | Quién debe intervenir |
 |---|---|---|
@@ -445,7 +477,9 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 | Emisión y Getnet | Confirmar esquema TXT, firma local, modelo tributario por empresa, interfaz de generación y reimpresión en la máquina. | Blueline, Getnet, TI y Contabilidad |
 | Recepción de compras y datos del cliente | Validar la actualización automática del inventario. Acordar en qué operaciones se pide el RUT, su finalidad y quién lo puede consultar. | Inventario, Comercial y TI |
 
-## Verificación local de los ejemplos
+---
+
+## 🧪 Verificación local de los ejemplos
 
 Para probar los flujos se necesita Python 3 y `jsonschema` 4 con soporte para Draft 2020-12. Desde la raíz del proyecto, ejecuta todos los casos con un solo comando.
 
