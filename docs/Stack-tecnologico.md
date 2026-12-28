@@ -21,7 +21,7 @@ Estas elecciones son la base propuesta para desarrollar y probar. Los equipos, e
 | Componente | Tecnología | Responsabilidad |
 |---|---|---|
 | Portal | Angular y TypeScript con portada prerenderizada y selector tras autenticación | Servir la presentación pública desde S3 y CloudFront. Consultar los accesos desde la API sin almacenar respuestas privadas en cachés compartidas. |
-| Identidad | Propuesta de OpenID Connect con código y PKCE | Verificar permisos de módulo y local en el servidor. Validar los retornos hacia cada aplicación y la salida en equipos compartidos. Proveedor pendiente. |
+| Identidad | Microsoft Entra ID con OpenID Connect, código y PKCE para el backoffice. RUT y clave alfanumérica para el cajero, con autenticación propia entre front y backend en AWS. | Verificar permisos de módulo y local en el servidor. Validar los retornos hacia cada aplicación y la salida en equipos compartidos. Consultar Buk para foto, cargo y nombre, y permitir el alta previa y los honorarios sin Buk. |
 | POS Windows | Electron, Angular y TypeScript | Interfaz táctil y teclado. El proceso de escritorio controla los archivos, SQLite y los periféricos. La pantalla accede a operaciones explícitas de negocio. |
 | Persistencia | SQLite por caja | Guardar ventas, medios de pago, disponibilidad local, encargos de emisión y cola de sincronización. Usar transacciones y claves estables. Una copia por equipo. |
 | Facturación fija | DTE Monitor de Blueline | Conector local de TXT, correlación del resultado, recuperación de pendientes e impresión térmica. Los folios reales son responsabilidad del mecanismo que autorice Blueline. |
@@ -56,7 +56,7 @@ Una API modular atiende a todos los módulos del producto. Definir las versiones
 | `aabb.tambopos.app`, `retail.tambopos.app` y `rest.tambopos.app` | Seleccionar la experiencia de mesón, tienda o salón. Validar la apertura de la caja Windows asignada sin perder las funciones locales de Electron, DTE Monitor y SQLite. |
 | `kds.tambopos.app` | Mostrar los pedidos de cocina por local y estación. Compartir el estado con la APK Android sin duplicar comandas. |
 
-El proveedor de identidad, la apertura desde el navegador y el inicio tras reiniciar sin red se validarán en el prototipo. Los turnos autorizados conservan su contingencia local. Cada usuario recibe únicamente los destinos habilitados para su perfil.
+Administración utiliza Microsoft Entra ID. El cajero se identifica con RUT y clave. La apertura desde el navegador y el inicio tras reiniciar sin red se validarán en el prototipo. Los turnos autorizados conservan su contingencia local. Cada usuario recibe únicamente los destinos habilitados para su perfil.
 
 ## 3. Costos comparables en Amazon RDS
 

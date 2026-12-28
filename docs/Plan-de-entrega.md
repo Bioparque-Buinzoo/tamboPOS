@@ -8,7 +8,7 @@ Dos desarrolladores comparten un tablero y una meta por ciclo de dos semanas. La
 
 | Días hábiles propuestos | Trabajo de los desarrolladores | Gestión de la Subgerencia | Entregable |
 |---|---|---|---|
-| 1 y 2 | Observar una venta en cada formato y seguir una devolución. | Nombrar referentes de Retail, Alimentos y Bebidas (AABB), Karibu, Personas, Finanzas e Inventario. Pedir a Getnet equipos y acceso al ambiente de pruebas (UAT). Declarar los modelos para App to App (A2A). Solicitar entornos de Point y Softland. Pedir a Blueline formato TXT, muestras y ambiente de pruebas. | Tres flujos documentados y un inventario de accesos pendientes. |
+| 1 y 2 | Observar una venta en cada formato y seguir una devolución. | Nombrar referentes de Retail, Alimentos y Bebidas (AABB), Karibu, Personas, Finanzas e Inventario. Comprobar los equipos recibidos y el acceso al ambiente de pruebas (UAT) de Getnet. Declarar los modelos para App to App (A2A). Solicitar entornos de Point y Softland. Pedir a Blueline formato TXT, muestras y ambiente de pruebas. | Tres flujos documentados y un inventario de accesos pendientes. |
 | 3 y 4 | Identificar los 51 campos de ventas y seguir una entrada en cada sucursal de prueba, la 91 y la 38, desde la guía hasta el saldo de bodega. | Identificar abastecimiento de Retail, equivalencias de bodegas, horarios e índices de las tablas de interfaz. | Mapa de datos, horarios, claves y muestras anonimizadas de los tres flujos. |
 | 5 y 6 | Desconectar dos cajas con rangos de folios separados. Reiniciar tras un cobro externo. Probar la impresora térmica de la caja y la emisión de boletas en el propio terminal Getnet. | Validar con Blueline y Contabilidad la firma local, el saldo de folios y el envío al volver internet. | Evidencias por caja, impresora y canal. |
 | 7 y 8 | Preparar una carga de 10 ventas/min por caja, probar reconexión y revisar los saldos de un traspaso de 42 líneas con 19 diferencias de despacho. | Validar la recepción automática desde Softland. Definir cuándo solicitar el RUT del cliente y quién puede consultarlo. | Volumen, conciliación y condiciones de prueba. |
@@ -46,7 +46,7 @@ La caja habilitada conserva su turno durante un corte. El portal limita los acce
 
 | Hito | Desarrollo 1 | Desarrollo 2 | Qué valida Sistemas |
 |---|---|---|---|
-| M0 | Preparar la matriz de módulos, perfiles, locales y estaciones. | Revisar el acceso desde Windows y Android. | Confirmar los destinos de cada perfil y elegir el proveedor de identidad. |
+| M0 | Preparar la matriz de módulos, perfiles, locales y estaciones. | Revisar el acceso desde Windows y Android. | Confirmar los destinos de cada perfil. Administración usa Entra ID y el cajero ingresa con RUT y clave. |
 | M1 | Probar la resolución de destinos, una asignación retirada y los límites por equipo. | Maquetar la portada, **Iniciar sesión** y el selector. Probar el ingreso a Retail. | Revisar el flujo con una cuenta de una tienda, otra de dos módulos y otra sin acceso. |
 | M4 a M6 | Verificar permisos por local y probar el cambio de usuario en equipos compartidos. | Ensayar AABB por número de pedido, el restaurante por mesa y la pantalla de cocina (KDS) por estación. | Comprobar con los usuarios de cada formato el acceso directo, el selector, la revocación de permisos, las fallas de conexión y el cambio de cuenta (ACC-01 a ACC-12). |
 

@@ -1,6 +1,6 @@
 # Buinpass y descuentos en tamboPOS
 
-En caja, tamboPOS debe consultar el beneficio del cliente, reservar el cupo antes de cobrar y registrar el uso al cerrar la venta.
+En caja, tamboPOS debe consultar el beneficio del cliente, reservar el cupo antes de cobrar y registrar el uso al cerrar la venta. El motor de descuentos determina los porcentajes, cupos y reglas de acumulación. La asignación automática vigente se limita a alimentos y bebidas. Antes de habilitar otro local hay que verificar su cobertura.
 
 **Propuesta de integración.** Buinpass gestiona las entradas de colaboradores, TICKD registra los ingresos y Boffice administra las reglas del motor. La API central propuesta para tamboPOS debe compartir con el motor el control de los usos. Mientras dure la migración, solo las cajas que continúan con Restô requieren escritura en las tablas de Axoft. Confirmar los beneficios activos en la base de control del motor (IFC) con los responsables de cada local.
 

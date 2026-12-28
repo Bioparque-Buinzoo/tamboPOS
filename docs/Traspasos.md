@@ -2,6 +2,8 @@
 
 **Objetivo de M4.** Un encargado solicita insumos. La bodega de origen prepara y despacha. El destino cuenta y recibe. Inventario puede reconstruir el recorrido de cada producto por folio y línea, con los comprobantes de salida y entrada y las diferencias pendientes. Esta operación abarca RF-INV-03 a RF-INV-05, RF-COS-01 y RT-ERP-03.
 
+Cada restaurante funciona como bodega. Al migrar se conserva la numeración existente. Otros cuatro locales participan únicamente como bodegas.
+
 ## Pantalla de solicitudes
 
 En **Movimientos de bodega** el encargado ve una fila por solicitud y puede abrir el detalle por folio para comparar lo pedido, lo despachado y lo recibido.

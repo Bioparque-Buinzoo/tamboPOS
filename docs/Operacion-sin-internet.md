@@ -39,17 +39,19 @@ flowchart TD
 
 La autonomía depende de los **folios válidos y utilizables por caja, empresa y tipo de boleta**. No se establece una cantidad fija de horas. La actividad de una caja nunca depende del saldo de la otra. La asignación y firma reales deben quedar bajo el mecanismo autorizado por Blueline. La aplicación no inventa folios ni los deduce contando archivos en una carpeta.
 
+**Avisos por tipo de documento.** La caja avisa cuando le quedan 50 boletas o 2 notas de crédito. Ambos umbrales se irán ajustando.
+
 **Diseño a validar con el proveedor.** Obtener el saldo local disponible y sus restricciones de vigencia. Impedir que dos terminales reciban rangos superpuestos para el mismo emisor y tipo. Mantener marcados los trabajos ya comprometidos o inciertos sin descontarlos dos veces. Si el proveedor informa un saldo ya neto, usarlo directamente. Cuando el medio lo permita, reservar capacidad de manera atómica antes del cobro. Distinguir esa reserva interna de la asignación tributaria definitiva.
 
 | Folios utilizables en una caja | Autonomía ilustrativa a 10 boletas/min | Acción sugerida |
 |---:|---:|---|
 | 1.200 | 120 minutos | Verificar reposición cuando haya conexión. |
-| 600 | 60 minutos | Aviso preventivo propuesto para Soporte. |
-| 150 | 15 minutos | Alerta crítica propuesta para el jefe de local. |
+| 600 | 60 minutos | Verificar la capacidad para una hora de alta demanda. |
+| 50 | 5 minutos | Mostrar el aviso de saldo bajo de boletas. |
 | 1 | Una boleta | Proteger el último uso frente a dos intentos simultáneos. |
 | 0 o saldo no verificable | Sin capacidad confirmada | Bloquear nuevas operaciones que requieran ese folio antes de cobrar. Conservar pendientes y permitir conciliación. |
 
-Las alertas de 600 y 150 son sugerencias configurables. Se muestran localmente aun sin AWS. En línea deben llegar a Soporte. Estimar minutos como folios utilizables divididos por la tasa de boletas, nunca como un permiso para vender sin folios. Si cambia la tasa cambia la estimación. Una nota, otro tipo de documento o un comprobante que cumpla la función tributaria se trata de acuerdo con su propio circuito.
+Los avisos se muestran en la caja aun sin conexión con AWS. El umbral de dos notas de crédito se controla de forma independiente. En línea deben llegar a Soporte. Estimar minutos como folios utilizables divididos por la tasa de boletas, nunca como un permiso para vender sin folios. Si cambia la tasa cambia la estimación. Una nota, otro tipo de documento o un comprobante que cumpla la función tributaria se trata de acuerdo con su propio circuito.
 
 **Comprobación previa al piloto.** Aislar el PC de internet y del otro POS. Verificar arranque, entrega del TXT, emisión, firma, impresión, saldo y regularización. Simular reinicio, falta de papel y último folio. Confirmar el tratamiento del saldo al cambiar el disco, restaurar un respaldo o reemplazar una caja. Antes de volver a emitir, reconciliar las referencias pendientes y retirar la asignación anterior.
 

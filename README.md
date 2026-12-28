@@ -300,7 +300,7 @@ Cada requisito tiene un identificador estable. RF identifica funciones del negoc
 | Perfil | Operación principal | Restricción |
 |---|---|---|
 | Cajero | Vende, declara efectivo y cierra cuentas de Karibu. | No ve el efectivo teórico ni los totales acumulados por forma de pago. |
-| Supervisor | Autoriza la devolución o nota de crédito. | Su alcance exacto y el mecanismo de elevación están por acordar. |
+| Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada, el arqueo sorpresa sin aviso y el arqueo al final del día. | Cada arqueo, retiro y autorización queda registrado con su nombre. |
 | Garzón | Abre mesas, envía rondas, emite precuenta y gestiona el cobro no integrado en mesa. | No aplica descuentos ni cierra caja. |
 | Cocina y armado | Consulta pedidos confirmados y registra preparación y término. | Solo opera las estaciones habilitadas de su local. |
 | Inventario | Gestiona artículos, recetas, producción y transferencias. | No opera caja ni accede al acumulado de ventas por medio de pago. |
@@ -327,7 +327,7 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 
 | Capa | Recomendación para el prototipo | Qué validar |
 |---|---|---|
-| Portal y acceso | Angular y TypeScript, identidad central por definir | Probar ingreso directo, selector, cambio de usuario y bloqueo de accesos ajenos. |
+| Portal y acceso | Angular y TypeScript. Microsoft Entra ID para el backoffice y RUT con clave para el cajero | Probar ingreso directo, selector, cambio de usuario y bloqueo de accesos ajenos. |
 | Caja | Electron, Angular y TypeScript | Arranque y recuperación con el monitor e impresoras reales. |
 | Persistencia local | SQLite por caja y cola de sincronización | Proteger el último folio disponible y recuperar el pago tras un reinicio. |
 | Administración y API | Angular, Node.js, Express y TypeScript | Un backend modular con contratos comunes para los dos desarrolladores. |
@@ -462,19 +462,26 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 
 ## Decisiones de producto
 
+### Alcance acordado
+
+| Asunto | Decisión |
+|---|---|
+| Identidad | Dos proveedores. El backoffice entra con Microsoft Entra ID. El cajero entra con su RUT y una clave de letras y números. La autenticación del cajero es código propio de tamboPOS, entre el front y el backend, y todo vive en AWS. Una API de Buk identifica al usuario con su foto y su cargo y corrige nombres y apellidos. El usuario se puede dar de alta antes en tamboPOS, porque Recursos Humanos tarda hasta 3 semanas en crearlo en Buk, y los honorarios no pasan por Buk. |
+| Bodegas | Las bodegas son todos los restaurantes. Su numeración se exporta del sistema actual. Además hay 4 locales de los que solo se usan sus bodegas. |
+| Beneficios | Las reglas de descuento viven en otro sistema, el motor de descuentos, y solo se inyectan al sistema de alimentos y bebidas. tamboPOS no define porcentajes, cupos ni acumulación. |
+| Perfil Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada. Puede hacer un arqueo sorpresa en el local, sin aviso, contando y dejando registro de ese arqueo anticipado. También hace el arqueo al final del día. |
+| Aviso de folios | La caja avisa cuando quedan 50 boletas o 2 notas de crédito. Ambos umbrales se irán ajustando. |
+| Terminales Getnet | Sistemas ya recibió los equipos, el acceso UAT y lo necesario para C2C y la certificación. |
+| Cocina Android | Los responsables por estación, la cobertura de la red local y el tratamiento de cambios y anulaciones se definirán en una etapa posterior. |
+
+### Pendientes
+
 | Asunto | Decisión pendiente | Quién debe intervenir |
 |---|---|---|
-| Portal | Elegir el proveedor de identidad y validar el ingreso a las cajas registradas. | Sistemas y Operaciones |
-| Bodegas | El punto 6.1 indica cuatro centrales y una de producción. El requisito RF-INV-05 identifica tres centrales por nombre. Confirmar el listado y los códigos. | Supply Chain |
-| Beneficios | Confirmar porcentajes, locales y cupos de AABB, Retail y Consignaciones. Definir acumulación, devoluciones y alcance de la regla mensual. | Personas, Operaciones, Comercial y Finanzas |
-| Perfil Supervisor | RF-POS-02 exige elevación, pero el perfil no está desarrollado en el punto 4.7. Acordar permisos, límites y auditoría. | Finanzas y Operaciones |
-| Folios y comprobantes | Homologar saldo verificable, rangos por emisor, caja y tipo, reposición y conciliación del terminal externo. | TI, Blueline y Finanzas |
-| Terminales Getnet | Solicitar equipos y acceso UAT del comercio, confirmar la pauta C2C y los modelos para la certificación ISV. Resolver si ambos canales pueden compartir máquina y quién inicia el pago en mesa. | TI, Getnet, Ionetech, Operaciones y Finanzas |
-| Cocina Android | Confirmar responsables por estación, cobertura de red local y tratamiento de cambios y anulaciones. | AABB, Karibu y TI |
 | Abastecimiento | Confirmar origen de Retail, equivalencias de unidades, costos fraccionarios, tránsito y resolución de diferencias. | Supply Chain, Finanzas y TI |
 | Datos históricos | Acordar código de local y flujo, ventas tardías, precio al consolidar un SKU y tratamiento de correcciones ya traspasadas a Softland. | TI, Control y Finanzas |
 | Capacidad AWS | Fijar región, recuperación y disponibilidad. Medir punta de 680 ventas/min y reconexión. Probar la térmica y su controlador. | Infraestructura y Soporte |
-| Emisión y Getnet | Confirmar esquema TXT, firma local, modelo tributario por empresa, interfaz de generación y reimpresión en la máquina. | Blueline, Getnet, TI y Contabilidad |
+| Emisión y Getnet | Confirmar el esquema TXT y la firma local del DTE Monitor, el modelo tributario por empresa y FirmaDTE en producción para la reimpresión en la máquina. | Blueline, Getnet, TI y Contabilidad |
 | Recepción de compras y datos del cliente | Validar la actualización automática del inventario. Acordar en qué operaciones se pide el RUT, su finalidad y quién lo puede consultar. | Inventario, Comercial y TI |
 
 ---

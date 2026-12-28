@@ -112,11 +112,15 @@ Opción secundaria **Cambiar de cuenta**. El ejemplo usa una persona ficticia co
 
 ## Sesión, permisos y dispositivos
 
-La siguiente es una propuesta técnica para el prototipo. El proveedor de identidad y el método de autenticación quedan por definir. Los cinco nombres de acceso pueden compartir servicios y componentes de negocio.
+**Personal administrativo.** Microsoft Entra ID autentica a quienes trabajan en Administración. Los permisos de tamboPOS delimitan los módulos, locales y operaciones disponibles para cada cuenta.
+
+**Personal de caja.** El cajero usa su RUT y una clave alfanumérica. La aplicación y el servicio de autenticación de tamboPOS se comunican en AWS. La integración con Buk permite completar la foto y el cargo y corregir nombres y apellidos. El alta en tamboPOS puede preceder al registro en Buk para admitir contrataciones que tardan hasta tres semanas en aparecer allí y personal a honorarios sin ficha en Buk.
+
+La siguiente es una propuesta técnica para el prototipo. Los cinco nombres de acceso pueden compartir servicios y componentes de negocio.
 
 1. El sitio público inicia la autenticación. El servidor obtiene la identidad verificada y consulta las asignaciones activas de módulo, ámbito, rol y dispositivo.
 2. El cliente recibe identificadores de opciones, etiquetas y contexto visible. Para elegir, devuelve el identificador de la opción. El servidor vuelve a comprobar la autorización y resuelve la dirección mediante un catálogo cerrado. Una URL suministrada por el navegador nunca decide el destino.
-3. Para la web, se propone inicio de sesión único con OpenID Connect, flujo de código y PKCE. Registrar explícitamente los retornos admitidos. Cada aplicación mantiene su sesión local. Evitar credenciales o tokens de acceso en los enlaces. No depender de una cookie general compartida por los subdominios.
+3. Para el backoffice, inicio de sesión único con Microsoft Entra ID por OpenID Connect, flujo de código y PKCE. Registrar explícitamente los retornos admitidos. Cada aplicación mantiene su sesión local. Evitar credenciales o tokens de acceso en los enlaces. No depender de una cookie general compartida por los subdominios.
 4. El módulo comprueba el contexto y la API valida cada operación sobre su recurso. Entrar a Administración no concede por sí solo permisos de Finanzas. El acceso a Cocina no habilita para cobrar.
 5. Registrar fecha, usuario, módulo, local, dispositivo, estación cuando corresponda, resultado y motivo de denegación. Excluir credenciales y secretos de los registros.
 
@@ -135,7 +139,7 @@ En Cocina, la asignación vincula estación y local. El mismo pedido visible en 
 
 **Puntos para el prototipo.** Validar la apertura o reanudación del cliente Windows desde el navegador. Una sesión web sola no equivale a una caja habilitada. Comprobar el retorno a Electron y Android mediante el navegador del sistema y el mecanismo autorizado para cada plataforma. En el reinicio sin red, proteger los pendientes. Acordar con Operaciones cómo verificar al operador si ya no existe una sesión recuperable, sin ampliar sus permisos ni fijar un límite de horas a la venta por folios.
 
-**Despliegue pendiente.** Acordar el proveedor de identidad, configurar por ambiente el catálogo de destinos permitido, confirmar dominio, DNS, certificados y retornos, y ensayar el cierre en equipos compartidos. Estas páginas documentan el diseño. No acreditan la publicación de servicios.
+**Despliegue pendiente.** Configurar por ambiente el catálogo de destinos permitido, confirmar dominio, DNS, certificados y retornos, y ensayar el cierre en equipos compartidos. Estas páginas documentan el diseño. No acreditan la publicación de servicios.
 
 ## Pruebas para la demostración
 
