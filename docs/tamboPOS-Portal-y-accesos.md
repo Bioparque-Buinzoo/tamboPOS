@@ -41,7 +41,7 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 
 | Escena | Demostración con datos ficticios |
 |---|---|
-| 1 · Apertura | El cajero reconoce local, turno y caja disponible, y declara el efectivo con que abre. |
+| 1 · Apertura | El inicio de sesión solo dice «Bienvenido a tamboPOS» y pide RUT y clave. Al entrar, una tarjeta flotante saluda al cajero, muestra a qué tiene acceso (Retail) y le pregunta en qué tienda y en qué caja trabaja, con cada caja abierta o cerrada. Luego declara el efectivo con que abre. |
 | 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. |
 | 3 · Corte de internet | La caja indica folios y operaciones guardadas. |
 | 4 · Reconexión | El contador disminuye con cada envío confirmado. |

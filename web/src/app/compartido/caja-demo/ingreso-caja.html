@@ -1,26 +1,60 @@
 <div class="lado">
   <app-marca />
-  <div class="lugar">
-    <p class="local">{{ datos().local }}</p>
-    <p class="caja">{{ datos().caja }}</p>
-  </div>
+  <p class="bienvenida">Bienvenido a {{ producto }}</p>
   <span class="pildora"><b class="punto"></b>En línea</span>
 </div>
 
-<div class="formulario">
+<div class="formulario" [class.atenuado]="datos().eleccion">
   <div class="tarjeta">
     <strong class="titulo">Inicia sesión</strong>
-    <small>Con tu correo y tu contraseña.</small>
+    <small>Con tu RUT y tu clave.</small>
     <span class="campo" [class.foco]="!datos().clave">
-      <span>Correo</span>
-      <b>{{ datos().correo }}@if (!datos().clave) {<i class="cursor"></i>}</b>
+      <span>RUT</span>
+      <b>{{ datos().rut }}@if (!datos().clave) {<i class="cursor"></i>}</b>
     </span>
-    <span class="campo" [class.foco]="datos().clave && !datos().entrando">
-      <span>Contraseña</span>
-      <b class="puntos">{{ '•'.repeat(datos().clave) }}@if (datos().clave && !datos().entrando) {<i class="cursor"></i>}</b>
+    <span class="campo" [class.foco]="datos().clave && !datos().entrando && !datos().eleccion">
+      <span>Clave</span>
+      <b class="puntos">{{ '•'.repeat(datos().clave) }}@if (datos().clave && !datos().entrando && !datos().eleccion) {<i class="cursor"></i>}</b>
     </span>
     <span class="boton" [class.deshabilitado]="!datos().clave" [class.presionado]="datos().entrando">
       @if (datos().entrando) { <i class="giro"></i>Entrando… } @else { Entrar }
     </span>
   </div>
 </div>
+
+@if (datos().eleccion; as e) {
+  <!-- Ya dentro: a qué tiene acceso, en qué tienda y en qué caja trabaja hoy -->
+  <div class="eleccion" role="dialog" aria-label="Elegir tienda y caja">
+    <p class="hola">Hola, {{ e.nombre }}</p>
+    <div class="accesos">
+      <span>Tienes acceso a:</span>
+      @for (a of e.accesos; track a) { <b class="acceso"><i class="visto"></i>{{ a }}</b> }
+    </div>
+
+    @if (e.paso === 'tienda') {
+      <p class="pregunta">¿En qué tienda estás?</p>
+      <ul class="opciones">
+        @for (t of e.tiendas; track t.nombre) {
+          <li [class.elegida]="t.nombre === e.tienda">
+            <span class="nombre">{{ t.nombre }}</span>
+            <small>{{ t.abiertas }} de {{ t.cajas }} {{ t.cajas === 1 ? 'caja abierta' : 'cajas abiertas' }}</small>
+            <i class="flecha">›</i>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="elegido"><span>Tienda</span><b>{{ e.tienda }}</b><small>Cambiar</small></p>
+      <p class="pregunta">¿En qué caja?</p>
+      <ul class="opciones">
+        @for (c of e.cajas; track c.nombre) {
+          <li [class.elegida]="c.nombre === e.caja" [class.en-uso]="c.estado === 'abierta'">
+            <span class="nombre">{{ c.nombre }}</span>
+            <small>{{ c.detalle }}</small>
+            <b class="estado" [attr.data-estado]="c.estado">{{ c.estado === 'abierta' ? 'Abierta' : 'Cerrada' }}</b>
+          </li>
+        }
+      </ul>
+      @if (e.caja) { <span class="boton abrir">Abrir {{ e.caja }}</span> }
+    }
+  </div>
+}

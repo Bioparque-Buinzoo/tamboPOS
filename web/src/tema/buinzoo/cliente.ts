@@ -4,7 +4,7 @@
  * colaborador del beneficio se conserva tal como se muestra en caja.
  */
 import type {
-  ComandaPapel, Cliente, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, SolicitudTraspaso, Telefono, VistaFinanzas, VistaSolicitud,
+  ComandaPapel, Cliente, EleccionCaja, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, SolicitudTraspaso, Telefono, VistaFinanzas, VistaSolicitud,
 } from '../tipos';
 
 /* ------------------------------------------------- Catálogos de ejemplo */
@@ -86,8 +86,22 @@ const gorro = { nombre: 'Gorro safari', cantidad: 1, precio: 9990 };
 /** Colaborador del ejemplo de beneficio. */
 const colaborador = 'David Pavez - Subgerencia TI';
 
-/** Correo de la cajera de ejemplo (persona ficticia). */
-const correoCajera = 'camila.rojas@tambopos.app';
+/** RUT de la cajera de ejemplo (persona ficticia). */
+const rutCajera = '18.447.215-5';
+
+/* Al entrar: accesos de la cajera y elección de tienda y caja, con su estado. */
+const tiendasRetail = [
+  { nombre: 'Tienda Acceso principal', abiertas: 1, cajas: 3 },
+  { nombre: 'Tienda Plaza central', abiertas: 2, cajas: 2 },
+  { nombre: 'Tienda Salida', abiertas: 0, cajas: 1 },
+];
+const cajasAcceso: EleccionCaja['cajas'] = [
+  { nombre: 'Caja 1', estado: 'cerrada', detalle: 'Lista para abrir' },
+  { nombre: 'Caja 2', estado: 'abierta', detalle: 'Abierta por Matías Fuentes · 07:52' },
+  { nombre: 'Caja 3', estado: 'cerrada', detalle: 'Lista para abrir' },
+];
+const eleccion = (paso: EleccionCaja['paso'], caja?: string): EleccionCaja =>
+  ({ nombre: 'Camila', accesos: ['Retail'], paso, tiendas: tiendasRetail, tienda: 'Tienda Acceso principal', cajas: cajasAcceso, caja });
 
 /* Apertura de caja: billetes y monedas que cuenta la cajera (suman $20.000). */
 const conteoParcial = [
@@ -646,10 +660,12 @@ export const cliente: Cliente = {
       {
         hora: '08:00', horaFin: '08:01', lugar: 'Retail',
         titulo: 'El cajero entra y declara con cuánto efectivo abre.',
-        texto: 'Inicia sesión con su cuenta, cuenta el efectivo del cajón y abre la caja. Desde ese momento el turno queda a su nombre.',
+        texto: 'Inicia sesión, ve a qué tiene acceso, elige su tienda y su caja, cuenta el efectivo del cajón y abre. Desde ese momento el turno queda a su nombre.',
         pasos: [
-          { tipo: 'ingreso', local: 'Retail', caja: 'Caja 1', correo: correoCajera, clave: 0 },
-          { tipo: 'ingreso', local: 'Retail', caja: 'Caja 1', correo: correoCajera, clave: 10, entrando: true },
+          { tipo: 'ingreso', rut: rutCajera, clave: 0 },
+          { tipo: 'ingreso', rut: rutCajera, clave: 10, entrando: true },
+          { tipo: 'ingreso', rut: rutCajera, clave: 10, eleccion: eleccion('tienda') },
+          { tipo: 'ingreso', rut: rutCajera, clave: 10, eleccion: eleccion('caja', 'Caja 1') },
           { ...cajaTienda, modal: apertura(conteoParcial, 'contando') },
           { ...cajaTienda, modal: apertura(conteoCompleto, 'lista') },
         ],

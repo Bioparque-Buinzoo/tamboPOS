@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { cliente } from '../../../tema/activo';
 import type { Ingreso } from '../../../tema/tipos';
 import { Marca } from '../marca';
 
@@ -11,4 +12,5 @@ import { Marca } from '../marca';
 })
 export class IngresoCaja {
   readonly datos = input.required<Ingreso>();
+  protected readonly producto = cliente.producto;
 }

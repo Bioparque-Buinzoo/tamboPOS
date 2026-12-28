@@ -197,13 +197,25 @@ export interface Resultado {
 /** Pantalla de inicio de sesión de la caja. */
 export interface Ingreso {
   tipo: 'ingreso';
-  local: string;
-  caja: string;
-  correo: string;
-  /** Cantidad de puntos escritos en la contraseña (0 = vacía). */
+  /** RUT del cajero, con puntos y guion. */
+  rut: string;
+  /** Cantidad de caracteres escritos en la clave de letras y números (0 = vacía). */
   clave: number;
   /** El botón Entrar se ve presionado. */
   entrando?: boolean;
+  /** Ya dentro: tarjeta flotante con los accesos de la persona y la elección de tienda y caja. */
+  eleccion?: EleccionCaja;
+}
+
+export interface EleccionCaja {
+  nombre: string; // «Camila»
+  accesos: string[]; // «Retail»
+  /** Qué se está eligiendo: primero la tienda, después la caja. */
+  paso: 'tienda' | 'caja';
+  tiendas: { nombre: string; abiertas: number; cajas: number }[];
+  tienda: string;
+  cajas: { nombre: string; estado: 'abierta' | 'cerrada'; detalle: string }[];
+  caja?: string;
 }
 
 /** Voucher ficticio del terminal externo. El número de operación es el «comprobante» del cobro. */

@@ -1,4 +1,4 @@
-:host { flex: 1; display: flex; }
+:host { flex: 1; display: flex; position: relative; }
 
 .lado {
   width: 400px; flex: none; padding: 34px 32px;
@@ -6,14 +6,13 @@
   background: var(--app-lateral); color: var(--texto-sobre-oscuro);
   --marca-sufijo: var(--acento);
 }
-.lugar p { margin: 0; }
-.local { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 44px; letter-spacing: -0.02em; line-height: 1.05; }
-.caja { margin-top: 6px !important; font-size: 16px; color: var(--texto-suave-sobre-oscuro); }
+.bienvenida { margin: 0; font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 40px; letter-spacing: -0.02em; line-height: 1.08; }
 .pildora { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px;
   font-size: 11.5px; font-weight: 600; background: var(--estado-ok-fondo); color: var(--estado-ok); }
 .punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-.formulario { flex: 1; display: grid; place-items: center; background: var(--fondo-claro); }
+.formulario { flex: 1; display: grid; place-items: center; background: var(--fondo-claro); transition: filter 300ms ease, opacity 300ms ease; }
+.formulario.atenuado { filter: blur(3px); opacity: 0.55; }
 .tarjeta {
   width: 360px; padding: 28px; border-radius: 20px; background: var(--fondo-blanco);
   box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.3), 0 0 0 1px var(--borde-claro);
@@ -36,3 +35,36 @@ small { display: block; font-size: 12px; color: var(--texto-suave); margin-botto
 .boton.presionado { transform: scale(0.97); }
 .giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: currentColor; animation: girar 0.9s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------- Tarjeta flotante de elección */
+.eleccion {
+  position: absolute; z-index: 2; left: calc(400px + (100% - 400px) / 2); top: 50%; translate: -50% -50%;
+  width: 400px; padding: 22px; border-radius: 20px; background: var(--fondo-blanco);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.45), 0 0 0 1px var(--borde-claro);
+  display: flex; flex-direction: column; gap: 10px;
+  animation: eleccion-entra 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes eleccion-entra { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+.hola { margin: 0; font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 24px; letter-spacing: -0.02em; }
+.accesos { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--texto-suave); }
+.acceso { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  background: var(--estado-ok-fondo); color: var(--estado-ok); }
+.visto { width: 8px; height: 5px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: -45deg; translate: 0 -1px; }
+.pregunta { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+.opciones { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.opciones li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 10px 12px; border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--borde-claro); }
+.opciones .nombre { font-size: 14px; font-weight: 600; }
+.opciones small { grid-column: 1; margin: 0; font-size: 11.5px; }
+.opciones .flecha, .opciones .estado { grid-column: 2; grid-row: 1 / span 2; }
+.opciones .flecha { font-style: normal; font-size: 20px; color: var(--texto-suave); }
+.opciones li.elegida { box-shadow: inset 0 0 0 2px var(--app-primario), 0 0 0 4px color-mix(in oklab, var(--acento) 30%, transparent); }
+.opciones li.en-uso { opacity: 0.6; }
+.estado { height: 24px; padding: 0 10px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700;
+  background: var(--fondo-claro); color: var(--texto-suave); }
+.estado[data-estado='abierta'] { background: var(--estado-ok-fondo); color: var(--estado-ok); }
+.elegido { margin: 0; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--fondo-claro); font-size: 13px; }
+.elegido span { color: var(--texto-suave); font-size: 12px; }
+.elegido small { margin: 0 0 0 auto; font-size: 12px; font-weight: 600; text-decoration: underline; }
+.abrir { margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .eleccion { animation-name: eleccion-aparece; } @keyframes eleccion-aparece { from { opacity: 0; } } }
