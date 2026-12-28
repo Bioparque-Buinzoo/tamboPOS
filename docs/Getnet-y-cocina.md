@@ -2,6 +2,13 @@
 
 **Primera etapa.** Se desarrollarán dos aplicaciones Android y un conector de pagos. Caja, terminal y cocina comparten la cuenta y el número de pedido del local. Cada componente conserva su propio estado para poder resolver fallas sin volver a vender.
 
+## Qué hace cada equipo
+
+- **Conexión.** La máquina Getnet se conecta siempre a las API públicas de tamboPOS. En ningún caso se conecta a la caja de un local, que tampoco sirve de respaldo.
+- **Boleta.** La venta originada en la Getnet se emite con el servicio web **FirmaDTE** de Blueline. La API de tamboPOS envía el XML del documento, Blueline asigna el folio, lo firma y devuelve estado, glosa, TED y la URL del PDF. La app imprime la boleta con su timbre en la misma máquina.
+- **AABB.** Una venta móvil confirmada activa las comandas en cocina y en el mesón.
+- **Restaurante.** Las comandas se operan desde la Getnet y se ven en la caja. Al enviar una ronda, cada plato se imprime en la cocina según su regla de destino de impresión.
+
 | Entrega | Quién inicia | Qué debe quedar demostrado | Requisitos de tamboPOS |
 |---|---|---|---|
 | Getnet App to App | Operador desde la app de tamboPOS instalada en la propia máquina Getnet. | La app envía el monto a la aplicación de pagos del mismo equipo y recibe el resultado. La cuenta pertenece a un local. | RF-POS-05, RF-RES-06, RT-PAG-01 |
@@ -14,7 +21,7 @@
 2. El operador abre una cuenta del local o selecciona una existente según su perfil. Al crearla se guarda el local de origen. Un cambio posterior de asignación del dispositivo no traslada la cuenta ni su inventario.
 3. La app desarrollada en Android Studio presenta el detalle y el saldo. Al tocar **Cobrar**, registra un intento y entrega el importe automáticamente a la aplicación de pago del mismo terminal. El operador no vuelve a digitarlo.
 4. Al recuperar el control se valida el resultado del intento original. Una aprobación por el total cierra la cuenta, vincula el comprobante y registra una única venta contra el local. El inventario se rebaja por producto directo o por receta según la configuración vigente. Si se había reservado stock, se convierte la reserva en consumo una sola vez.
-5. La boleta se imprime en la misma Getnet que originó la venta. Una reimpresión conserva la referencia original. La caja y el cierre de turno muestran esa operación con su origen móvil. En Fast Food se genera el número de pedido y se activa la distribución a cocina. En Karibu se conserva el garzón y se evita reenviar las rondas ya confirmadas.
+5. La API de tamboPOS emite la boleta con FirmaDTE de Blueline y la app la imprime en la misma Getnet que originó la venta. Una reimpresión conserva la referencia original. La caja y el cierre de turno muestran esa operación con su origen móvil. En AABB se genera el número de pedido y se activan las comandas de cocina y mesón. En Karibu se conserva el garzón y se evita reenviar las rondas ya confirmadas.
 
 **Ejemplo de prueba.** En el local A se venden dos porciones a $4.000 cada una. Getnet recibe $8.000. Al repetir el resultado aprobado siguen existiendo una venta de $8.000, un pago y una rebaja de 0,250 kg para una receta de 0,125 kg por porción. El local B conserva su saldo. Operar con datos de laboratorio.
 
@@ -63,7 +70,7 @@ La aplicación móvil y la caja deben aplicar la misma regla al cerrar **la cuen
 | Mensaje repetido, tardío o de otra máquina | Repetir la respuesta conocida si coincide. Retener discrepancias para conciliación. | Nunca imputar por monto o por la última cuenta abierta. Un segundo cargo distinto se escala a Finanzas. |
 | Falló la emisión o la impresora después de pagar | Conservar pago y cierre de cuenta. | Retomar el documento o la impresión pendiente con su referencia. |
 
-**Destino de facturación.** Cada PC tiene su propio DTE Monitor. Las boletas de las máquinas Getnet se imprimen directamente en la misma máquina. En App to App validar con Getnet y Blueline quién genera el documento, cómo se entrega a la impresora del terminal y cómo se recupera tras una falla, sin una segunda emisión en Windows. En C2C la venta se inicia en la caja fija. Diferenciar su documento tributario del comprobante del terminal y comprobar la ruta de impresión por canal. Aplicar el modelo declarado por cada empresa.
+**Destino de facturación.** Cada PC tiene su propio DTE Monitor. Las boletas de las máquinas Getnet se imprimen directamente en la misma máquina. En App to App la API de tamboPOS pide el folio y la firma a FirmaDTE y entrega a la app el TED para imprimir. Si se pierde la respuesta, conciliar antes de pedir otro folio. La caja local nunca emite esa boleta. En C2C la venta se inicia en la caja fija. Diferenciar su documento tributario del comprobante del terminal y comprobar la ruta de impresión por canal. Aplicar el modelo declarado por cada empresa.
 
 **Caja autónoma.** Si el PC pierde internet antes de iniciar un cobro, verificar saldo de folios y usar únicamente boleta con Pago offline. El cajero digita el monto en un terminal externo, comprueba la aprobación y registra el número del comprobante obligatoriamente. Un intento C2C, Point o App to App con resultado incierto impide cobrar ese saldo por otra vía. La aplicación no envía el Pago offline a Getnet cuando recupera la conexión.
 
@@ -96,13 +103,13 @@ flowchart TD
 
 | Operación | Evento que habilita la cocina | Resultado esperado |
 |---|---|---|
-| Fast Food | Confirmación de pago completo de la venta, fija o móvil. | Un pedido digital por estación, una copia impresa de cocina y dos de armado. Las copias no crean preparaciones nuevas. |
-| Karibu | Garzón confirma una ronda antes del cobro. | Cada estación recibe solo los ítems que le corresponden. Una segunda ronda agrega sus ítems. Cobrar no reenvía platos. |
+| Fast Food | Confirmación de pago completo de la venta, fija o móvil. | Un pedido digital por estación, una copia impresa de cocina y dos de armado. En la venta móvil, la confirmación activa las comandas de cocina y mesón. Las copias no crean preparaciones nuevas. |
+| Karibu | Garzón confirma una ronda antes del cobro. | La ronda se ve en la caja. Cada plato se imprime según su regla de destino de impresión y cada estación recibe solo lo suyo. Una segunda ronda agrega sus ítems. Cobrar no reenvía platos. |
 | Venta de Retail sin preparación | Venta registrada sin ruta de cocina. | Se registra la venta y se rebaja el artículo. No se muestra en la APK. |
 
 ### Comunicación con el local
 
-La app y la caja publican los pedidos conectados en AWS. La APK Android consulta la lista activa por estación y confirma transiciones. La cola de impresión es independiente. En el escenario A las cajas no se coordinan entre sí. Durante un corte se opera con comandas impresas en las estaciones alcanzables. Si una térmica depende de la red local, probar por separado la caída de internet y la caída de esa red. Al volver la conexión, conciliar el trabajo completado con papel antes de ofrecerlo de nuevo en pantalla.
+La app y la caja publican los pedidos conectados en AWS. La app Getnet opera solo contra las API públicas de tamboPOS. La APK Android consulta la lista activa por estación y confirma transiciones. La cola de impresión es independiente. En el escenario A las cajas no se coordinan entre sí. Durante un corte se opera con comandas impresas en las estaciones alcanzables. Si una térmica depende de la red local, probar por separado la caída de internet y la caída de esa red. Al volver la conexión, conciliar el trabajo completado con papel antes de ofrecerlo de nuevo en pantalla.
 
 | Operación interna propuesta | Datos y resultado |
 |---|---|

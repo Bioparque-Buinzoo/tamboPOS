@@ -89,7 +89,7 @@ flowchart TD
 
 **Pago no integrado.** Exigir el número de comprobante de Transbank u otra marca en el medio Pago offline. Guardar valor original, monto, terminal, adquirente, operador, turno y fecha. Antes de iniciar el pago verificar disponibilidad de folios y resolver cualquier intento anterior incierto. El terminal requiere su propia autorización.
 
-**Documento.** La caja fija usa su propio DTE Monitor. La boleta de la venta iniciada en la máquina Getnet se imprime allí mismo. Validar el generador y la recuperación de esa boleta sin emitir en dos canales. La impresión física, el documento y el pago tienen confirmaciones independientes.
+**Documento.** La caja fija usa su propio DTE Monitor. La venta iniciada en la máquina Getnet se emite desde las API de tamboPOS con el servicio web FirmaDTE de Blueline y se imprime en esa máquina. La Getnet nunca se conecta a la caja local. La impresión física, el documento y el pago tienen confirmaciones independientes.
 
 **Preparación.** En Fast Food, la confirmación del pago genera un pedido con una copia de cocina y dos de armado. Usar una clave por pedido, ronda, estación y número de copia para distinguir una copia prevista de una repetición accidental. Si no hay confirmación física, ofrecer una reimpresión identificada y autorizada. En Karibu, cada ronda se envía antes del pago y solo contiene los ítems nuevos o cambios explícitos. La APK recibe el mismo trabajo lógico que las comandas. Su clave es independiente del número de copias.
 
@@ -151,6 +151,7 @@ En un traspaso, el despacho genera el comprobante de salida y la recepción gene
 | Getnet App to App | Android entrega el monto a la aplicación de pago y recupera ventas inconclusas mediante el detalle de ventas. | Modelos, firma y rendimiento ISV, ticket, impresión en el equipo y certificación con Ionetech. |
 | Getnet C2C | Servicio de pagos en AWS, Getnet Cloud y equipo asignado por terminal, sucursal y serie. | Acceso UAT del comercio, tiempos, consulta por referencia, modo del equipo y autorización de IP de salida o clave adicional para producción. |
 | Mercado Pago Point | Orden de pago desde la caja al terminal. | Vinculación de equipos, referencia estable, notificaciones duplicadas, consulta y liquidación. |
+| Blueline FirmaDTE | La API de tamboPOS envía el XML de la venta Getnet. Blueline asigna folio, firma y devuelve TED y URL del PDF. | Llave de producción, tiempos, consulta por referencia y solicitud repetida. |
 | Blueline DTE Monitor | La caja prepara un TXT por documento y vincula el resultado del Monitor con la venta (RT-DTE-01). | Formato, referencia, folios, equipos autorizados, errores, consulta de resultado y pruebas DTE-01 a DTE-08. |
 | ETL de ventas | El POS ofrece vistas de solo lectura. La ETL extrae y carga en MySQL `ventas_resto`. Los procesos habilitados continúan hacia Softland. | Validar los 51 campos, claves, rangos, rendimiento y compatibilidad de las vistas de documentos, ítems, pagos, turnos y efectivo. |
 | Softland e inventario | API de entradas para los dos emisores existentes. La consulta de stock es independiente. | Confirmar los destinos 91 y 38, la ruta de Retail, unidades, precisión, programas agendados y conciliación de pendientes. |

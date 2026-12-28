@@ -75,7 +75,7 @@ La caja muestra el total y mantiene el botón de cobro al alcance del cajero. Un
 
 | Canal | Dónde se inicia | Qué debe ocurrir |
 |---|---|---|
-| **Getnet App to App** · A2A | En la aplicación tamboPOS, desarrollada en Android Studio e instalada en la máquina Getnet. | La cuenta se vincula al local. La app entrega el monto, recibe la respuesta e imprime la boleta en esa misma máquina. |
+| **Getnet App to App** · A2A | En la aplicación tamboPOS, desarrollada en Android Studio e instalada en la máquina Getnet. | Se conecta solo a las API públicas de tamboPOS, nunca a la caja del local. La app entrega el monto, recibe la respuesta e imprime en esa máquina la boleta emitida con FirmaDTE de Blueline. |
 | **Getnet C2C** · Cloud to Cloud | En la caja POS, con un terminal asignado. | El importe llega a la máquina sin volver a digitarlo. La respuesta se registra en la cuenta que originó la instrucción. |
 | **APK de cocina** · KDS | En el Android asignado al local y a la estación. | El equipo recibe el pedido confirmado en paralelo a las comandas de papel y actualiza su estado a **En preparación** y luego **Preparado**. |
 
@@ -98,22 +98,22 @@ flowchart TD
     F --> T["APK por estación"]
 ```
 
-En Fast Food, una confirmación da origen a una preparación, una copia impresa para cocina y dos para armado. En Karibu el garzón envía cada ronda antes de cobrar. El cierre de la mesa no vuelve a pedir los platos. La APK informa el avance al local y permite recuperar la lista tras una desconexión.
+En Fast Food, una confirmación da origen a una preparación, una copia impresa para cocina y dos para armado. Una venta móvil de AABB confirmada activa las comandas de cocina y mesón. En Restaurante las comandas se operan desde la Getnet y se ven en la caja. Al enviar la ronda, cada plato se imprime según su regla de destino de impresión. En Karibu el garzón envía cada ronda antes de cobrar. El cierre de la mesa no vuelve a pedir los platos. La APK informa el avance al local y permite recuperar la lista tras una desconexión.
 
 ---
 
 ## 🧾 Facturación con Blueline
 
-**Cada caja Windows tendrá su propia instalación de DTE Monitor de Blueline.** La caja entrega un TXT por documento en `C:\Blueline\xml`. El Monitor genera el XML, gestiona la impresión y carga el documento en el portal. Los canales de comercio electrónico que ya usan SOAP continúan por separado.
+**Cada caja Windows tendrá su propia instalación de DTE Monitor de Blueline.** La caja entrega un TXT por documento en `C:\Blueline\xml`. El Monitor genera el XML, gestiona la impresión y carga el documento en el portal. Las ventas de las máquinas Getnet se emiten con el servicio web FirmaDTE de Blueline desde las API de tamboPOS. Los canales de comercio electrónico que ya usan SOAP continúan por separado.
 
 | Qué ocurre | Qué debe hacer el POS |
 |---|---|
 | Venta desde caja fija | La caja de origen emplea su propio Monitor. Guardar por separado la referencia del pago y el folio tributario. |
-| Venta en máquina Getnet | Imprimir la boleta en esa misma máquina. Validar cómo se obtiene y recupera el documento sin emitirlo dos veces. |
+| Venta en máquina Getnet | La API de tamboPOS pide folio y firma a FirmaDTE. La app imprime la boleta con el TED en esa máquina. Si se pierde la respuesta, conciliar antes de pedir otro folio. |
 | Aparece el XML o el PDF | Asociarlo a la venta y contrastar folio y estado con Blueline. La copia local por sí sola no acredita aceptación ante el SII. |
 | Falta papel o el resultado es incierto | Reimprimir el documento existente o conciliar el intento, según corresponda. Mantener el pago y evitar duplicar la emisión. |
 
-**Pendiente de homologación.** El manual de 2023 cubre pruebas. Solicitar el diseño del TXT y validar rangos por caja, saldo consultable sin internet, firma local y regularización. Contabilidad comprobará el modelo declarado para pagos electrónicos por emisor. Confirmar cuáles de los tipos 33, 34, 39, 52, 56 y 61 necesita cada emisor. Si se requiere el 41, validarlo explícitamente porque no figura en la tabla de pruebas.
+**Pendiente de homologación.** El manual de 2023 cubre pruebas. Solicitar el diseño del TXT y validar rangos por caja, saldo consultable sin internet, firma local y regularización. Contabilidad comprobará el modelo declarado para pagos electrónicos por emisor. Confirmar cuáles de los tipos 33, 34, 39, 52, 56 y 61 necesita cada emisor. Si se requiere el 41, validarlo explícitamente porque no figura en la tabla de pruebas del Monitor. FirmaDTE sí lo incluye.
 
 ---
 

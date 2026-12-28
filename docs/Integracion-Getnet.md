@@ -77,9 +77,9 @@ La integración de tamboPOS se diseña para **APP2APP 1.41** de Getnet. Para la 
 
 ### Boleta en la máquina
 
-La boleta de una venta iniciada en A2A debe salir por la impresora de esa Getnet. Acordar **un único emisor** por operación con Blueline, Getnet y Contabilidad. La opción `Dte` de la venta figura desactivada por defecto. `PrintOnPos` solicita impresión en papel. Ninguna de esas opciones por sí sola demuestra que el documento tributario se haya emitido correctamente.
+La boleta de una venta iniciada en A2A debe salir por la impresora de esa Getnet. El emisor es el servicio web FirmaDTE de Blueline, llamado desde las API públicas de tamboPOS. La máquina nunca se conecta a la caja del local. La opción `Dte` de la venta figura desactivada por defecto. `PrintOnPos` solicita impresión en papel. Ninguna de esas opciones por sí sola demuestra que el documento tributario se haya emitido correctamente.
 
-Si Blueline entrega el documento para imprimir en el terminal, evaluar `PRINT_SERVICE` (117), que admite texto y PDF417 y devuelve una confirmación separada por `PRINT_SERVICE_RESPONSE`. La tabla de acciones usa el prefijo `cl.getnet.c2cservice` y el ejemplo de envío usa `cl.getnet.payment` (pp. 7, 58 y 63–65). Verificar la acción válida por modelo. Probar falta de papel y recuperar el mismo folio en la máquina sin emitir otra boleta en Windows. En C2C la venta parte de la caja y sigue la ruta de su DTE Monitor.
+Para imprimir el documento con el TED en el terminal, evaluar `PRINT_SERVICE` (117), que admite texto y PDF417 y devuelve una confirmación separada por `PRINT_SERVICE_RESPONSE`. La tabla de acciones usa el prefijo `cl.getnet.c2cservice` y el ejemplo de envío usa `cl.getnet.payment` (pp. 7, 58 y 63–65). Verificar la acción válida por modelo. Probar falta de papel y recuperar el mismo folio en la máquina sin emitir otra boleta en Windows. En C2C la venta parte de la caja y sigue la ruta de su DTE Monitor.
 
 ## Aplicar el resultado
 

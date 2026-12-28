@@ -1,6 +1,6 @@
 # Facturación de tamboPOS con Blueline
 
-**Emisión por canal.** Cada caja Windows entrega los documentos a su propia instalación de DTE Monitor mediante archivos TXT. Las boletas de Getnet se imprimen en la misma máquina. La firma sin internet, el saldo verificable, la generación del documento móvil y el mecanismo de confirmación requieren homologación.
+**Emisión por canal.** Cada caja Windows entrega los documentos a su propia instalación de DTE Monitor mediante archivos TXT. Las ventas de Getnet se emiten con el servicio web FirmaDTE de Blueline y se imprimen en la misma máquina. La firma sin internet, el saldo verificable, la generación del documento móvil y el mecanismo de confirmación requieren homologación.
 
 | Requisito | Comportamiento de tamboPOS |
 |---|---|
@@ -20,7 +20,7 @@ La referencia es el manual de uso de Blueline Technology SpA del 20 de junio de 
 | Error | `C:\Blueline\xml\procesados\error` | El manual menciona fallas de esquema o firma. Conservar el diagnóstico y la referencia para decidir si corresponde corregir o conciliar. Sección 1.6. |
 | Copia y verificación | `C:\Blueline\pdf` y consulta de documentos en el portal de Blueline | Recuperar el PDF generado y contrastar tipo, fecha, folio y estado en el portal. La guía documenta consulta humana. Acordar una interfaz de confirmación automática si está disponible. Secciones 1.5 y 2. |
 
-La tabla de pruebas de la sección 1.4 enumera 33, 34, 39, 52, 56 y 61. Acordar con Contabilidad los tipos realmente usados por razón social y rubro. **El tipo 41 no aparece en esa tabla.** Si algún local emite boletas exentas, solicitar confirmación específica, formato y ejemplos antes de habilitarlo. La ausencia en el manual no resuelve la compatibilidad del producto.
+La tabla de pruebas de la sección 1.4 enumera 33, 34, 39, 52, 56 y 61. Acordar con Contabilidad los tipos realmente usados por razón social y rubro. **El tipo 41 no aparece en esa tabla,** aunque FirmaDTE sí lo lista. Si algún local emite boletas exentas, solicitar confirmación específica, formato y ejemplos antes de habilitarlo. La ausencia en el manual no resuelve la compatibilidad del producto.
 
 ## Diseño que se debe probar
 
@@ -41,7 +41,13 @@ flowchart TD
 
 Para una venta de caja fija, se propone que el proceso local registre la venta y el trabajo de emisión en la misma transacción. Así se recuperan tras un reinicio. La nube recibe el estado y evita generar un segundo encargo para esa venta.
 
-**Venta en Getnet.** La boleta se imprime en la máquina que tomó la venta. Este flujo se prueba aparte del diagrama de caja fija. La app debe vincular el documento con la cuenta, la razón social, el local y el pago. Definir con los proveedores si la emisión usa un canal soportado de Blueline con retorno al equipo o el mecanismo tributario habilitado en el terminal. El destino de impresión ya está decidido. Verificar que un fallo de papel no genere otro folio y que la aplicación no duplique el trabajo en el PC.
+**Venta en Getnet · FirmaDTE.** La máquina Getnet llama siempre a las API públicas de tamboPOS, nunca a la caja del local. La API emite con el servicio web SOAP FirmaDTE de Blueline, que asigna el folio y firma el XML. Admite los tipos 33, 34, 39, 41, 52, 56 y 61.
+
+| Envío | Respuesta |
+|---|---|
+| RUT y dígito verificador del emisor, tipo de archivo `XML`, el XML del documento codificado como texto y la llave de acceso. | Estado `1` firma correcta o `0` error, glosa con el motivo, TED codificado y URL del PDF generado por Blueline. |
+
+La app recibe el TED e imprime la boleta en la máquina que tomó la venta. El documento queda vinculado con la cuenta, la razón social, el local y el pago. Registrar el intento antes de llamar al servicio. Si la respuesta se pierde, conciliar por la referencia antes de pedir otro folio. Un fallo de papel reimprime el mismo documento. La llave de acceso y la dirección del servicio se mantienen fuera del repositorio.
 
 **Referencia antes del cobro.** Los manuales de Getnet identifican el ticket de la venta con el número de boleta. Si aún no hay folio al instruir el pago, acordar la referencia válida para C2C y App to App. Para validar la impresión móvil, comprobar por separado la autorización del pago, el emisor y folio del DTE y la confirmación de la impresora.
 
@@ -58,7 +64,7 @@ Para una venta de caja fija, se propone que el proceso local registre la venta y
 
 ### Un solo canal por documento
 
-Las ventas de comercio electrónico utilizan su propio canal SOAP de Blueline. Cada emisión conserva el identificador del sistema de origen. El POS no intenta la emisión SOAP de respaldo después de entregar el TXT. Un cambio de emisor o equipo requiere resolver quién procesó el intento anterior. Los identificadores y reglas de duplicidad de esos servicios web no se presuponen válidos en DTE Monitor.
+Las ventas de comercio electrónico utilizan su propio canal SOAP de Blueline. Cada emisión conserva el identificador del sistema de origen. El POS no intenta la emisión SOAP de respaldo después de entregar el TXT. La venta Getnet usa solo FirmaDTE y nunca pasa por el DTE Monitor de una caja. Un cambio de emisor o equipo requiere resolver quién procesó el intento anterior. Los identificadores y reglas de duplicidad de esos servicios web no se presuponen válidos en DTE Monitor.
 
 ## Información que se solicitará a Blueline
 
@@ -68,6 +74,7 @@ Las ventas de comercio electrónico utilizan su propio canal SOAP de Blueline. C
 | M0 · Blueline | Especificación TXT y ejemplos anonimizados de boleta, factura y nota de crédito con sus XML, errores y PDF. Precisar campos, separadores, codificación, decimales, descuentos, referencias y nombres. | Construcción del archivo y cruce automático con el resultado. |
 | M0 · Blueline y Finanzas | Quién asigna los folios y cómo consultar el saldo por empresa, tipo y caja sin internet. Evitar rangos solapados. Probar agotamiento, reposición y referencia repetida. | Recuperación tras fallo y convivencia de los canales sin duplicación. |
 | M0 · Operaciones, Blueline y Contabilidad | Ensayo sin internet, contingencia aceptada, disponibilidad de firma y folios, evidencia de regularización e impresión permitida en cada caso. | Alcance real de la autonomía. Separar la operación comercial del estado tributario. |
+| M0 · Blueline y TI | FirmaDTE en producción: llave de acceso de Buinzoo, tiempos de respuesta, consulta de un documento por referencia y resultado ante una solicitud repetida. | Emitir las ventas Getnet desde las API sin pedir dos folios para una venta. |
 | M3 · Contabilidad y TI | Ambiente de homologación distinto de producción, tipos por emisor, datos de prueba y señal válida de resultado final. | Aprobar los casos DTE-01 a DTE-08 y la conciliación con ETL. |
 
 **Criterio de salida.** Para una compra de $10.000 con un descuento de $3.000 y un pago aprobado de $7.000, poder seguir una venta, un cobro, una rebaja de inventario y el documento correspondiente por $7.000. Repetir con Monitor detenido, pérdida de red y falla de papel. Cualquier diferencia queda visible y tiene un responsable. Registrar las evidencias de prueba sin datos personales ni secretos.

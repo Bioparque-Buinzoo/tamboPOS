@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 · Equipos | 68 cajas fijas en 34 locales. Windows, Intel Core i5 de 14.ª generación, 8 GB DDR5 e impresora térmica estándar. Pantallas de cocina Android. | Probar con el hardware y los controladores reales. Medir memoria con Windows, Monitor y caja abiertos a la vez. |
 | 2 · Continuidad | Cajas independientes. Durante el corte solo se opera con boletas y el medio **Pago offline**. El cajero usa Transbank u otro terminal externo e ingresa el número de comprobante. | La venta se guarda localmente con el comprobante. La máquina de respaldo debe conseguir su propia aprobación. No hay plazo de bloqueo en horas. |
-| 3 · Emisión | Una instalación de DTE Monitor por caja. Las boletas de las ventas originadas en la máquina Getnet se imprimen en esa misma máquina. | Distinguir generación tributaria, impresión y comprobante del pago. Probar la ruta móvil sin imprimir una segunda copia en el PC. |
+| 3 · Emisión | Una instalación de DTE Monitor por caja. Las ventas de la máquina Getnet se emiten con FirmaDTE de Blueline desde las API y se imprimen en esa misma máquina. | Distinguir generación tributaria, impresión y comprobante del pago. Probar la ruta móvil sin imprimir una segunda copia en el PC. |
 | 4 · Desarrollo | Dos desarrolladores con libertad de lenguaje y experiencia en Android Studio. | Minimizar la cantidad de herramientas que deben operar. Mantener un solo backend modular y compartir contratos. |
 | 5 · Infraestructura | AWS para los servicios centrales. Elegir entre RDS MySQL y RDS PostgreSQL según costo comparable. | A igualdad de precio inicial, recomendamos RDS MySQL por los conectores que ya mantiene Buinzoo. |
 | 6 · Rendimiento | 10 transacciones por minuto por caja en hora punta. | El máximo teórico simultáneo de las 68 cajas es 680 ventas/min, unas 11,33 ventas/s. Medir también la reconexión y los canales móviles. |
@@ -84,6 +84,6 @@ Las duraciones anteriores son guiones de ensayo. La caja nunca deja de vender po
 
 - **Sistemas y Blueline.** Verificar emisión y firma locales sin internet, saldo consultable, separación de rangos por caja, reposición de folios y recuperación de un TXT con resultado incierto.
 - **Contabilidad.** Ratificar el modelo declarado por cada emisor para la coexistencia del comprobante electrónico y la boleta. Conciliar monto, referencia, folio y documento informado.
-- **Operaciones y Getnet.** Probar una venta móvil que imprima su boleta en ese mismo equipo. Confirmar quién genera el documento, cómo llega a la máquina, cómo se recupera y qué ocurre sin papel.
+- **Operaciones y Getnet.** Probar una venta móvil que imprima su boleta en ese mismo equipo. Probar la emisión por FirmaDTE, la entrega del TED a la máquina, la recuperación y qué ocurre sin papel.
 - **Soporte.** Registrar versión de Windows, conexión y controlador de cada modelo de térmica, alertas de folios y procedimiento de recambio sin reutilizar folios.
 - **Infraestructura.** Seleccionar región AWS, recuperación y disponibilidad con ensayos de carga y costos reales de la cuenta. Validar respaldo y restauración antes del despliegue.

@@ -72,7 +72,7 @@ Comprobar duplicados en la base local. Al volver la conexión, contrastar los co
 - **Fast Food.** Imprimir una comanda de cocina y dos de armado cuando los periféricos sean alcanzables. El identificador visible debe distinguir caja y pedido aun sin red. La pantalla Android recupera el estado al reconectar. No volver a preparar lo completado con papel.
 - **Karibu.** Propuesta para validar con Operaciones. Una cuenta queda bajo una única caja responsable durante el corte. Evitar cambios desde otras cajas y traslados de mesa que requieran coordinación. Si no se sabe quién controla una mesa, detener ese cobro y conciliar.
 - **Beneficios.** Sin conexión al servicio de reservas, evitar la autorización de nuevos cupos compartidos. Si el precio cambia, mostrar el importe y pedir conformidad antes del cobro. Conservar las reservas con pago incierto.
-- **Getnet.** Los pagos integrados se validan en su propio canal. La boleta de la venta originada en Getnet se imprime en esa máquina. El terminal de respaldo no integrado se registra como Pago offline en Windows.
+- **Getnet.** Los pagos integrados se validan en su propio canal. La máquina Getnet opera solo contra las API públicas de tamboPOS, emite con FirmaDTE de Blueline e imprime en esa máquina. No usa la caja local como respaldo. El terminal de respaldo no integrado se registra como Pago offline en Windows.
 
 ## 5. Validación externa
 
