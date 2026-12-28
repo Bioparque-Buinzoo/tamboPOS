@@ -15,7 +15,7 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
   padding-bottom: 18px;
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--app-primario) 22%, var(--fondo-oscuro)), var(--fondo-oscuro));
 }
-.maquinas.unica { --pe: 0.66; gap: 64px; padding-bottom: 6px; }
+.maquinas.unica { --pe: 0.62; gap: 64px; padding-bottom: 6px; }
 
 /* ------------------------------------------------------------ Carcasa */
 .equipo { position: relative; width: calc(360px * var(--pe) + 28px); flex: none; }
@@ -80,12 +80,18 @@ small { display: block; font-size: 12.5px; color: var(--texto-suave); }
 .boleta small { display: block; font-size: inherit; color: #5a5a55; }
 .boleta .b-total { font-weight: 700; }
 .boleta .b-pedido { font-size: 9px; margin-top: 2px; }
+.papel.con-timbre[data-impresion='impresa'] { height: 124px; }
+.boleta .timbre { display: block; width: 84%; height: 22px; margin: 4px auto 0; fill: #1d1d1b; shape-rendering: crispEdges; }
+.boleta .b-sii { font-size: 5.5px; line-height: 1.3; }
 .unica .papel { width: 96%; }
 .unica .papel[data-impresion='imprimiendo'] { height: 66px; }
 .unica .papel[data-impresion='impresa'] { height: 118px; }
 .unica .boleta { padding: 9px 12px 0; gap: 3px; font-size: 10px; }
 .unica .boleta strong { font-size: 11px; }
 .unica .boleta .b-pedido { font-size: 13px; }
+.unica .papel.con-timbre[data-impresion='impresa'] { height: 156px; }
+.unica .boleta .timbre { height: 26px; margin-top: 4px; }
+.unica .boleta .b-sii { font-size: 7px; }
 @keyframes sale { from { height: 0; } }
 
 /* ----------------------------------------------------------- Pantalla */

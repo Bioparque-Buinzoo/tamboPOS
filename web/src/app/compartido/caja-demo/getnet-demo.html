@@ -4,7 +4,7 @@
     <div class="equipo">
       <!-- Boleta que sale por la impresora de la máquina -->
       @if (v.tipo === 'aprobado') {
-        <div class="papel" [attr.data-impresion]="v.impresion">
+        <div class="papel" [attr.data-impresion]="v.impresion" [class.con-timbre]="v.documento !== 'precuenta'">
           <div class="boleta">
             @if (v.documento === 'precuenta') {
               <strong>PRE CUENTA</strong>
@@ -17,6 +17,13 @@
             <hr />
             <p class="b-total"><span>TOTAL</span><span>{{ v.total | dinero }}</span></p>
             @if (v.pedido) { <b class="b-pedido">PEDIDO {{ v.pedido }}</b> }
+            @if (v.documento !== 'precuenta') {
+              <!-- Timbre electrónico del SII: código de barras apilado al pie de la boleta -->
+              <svg class="timbre" [attr.viewBox]="'0 0 ' + timbreAncho + ' ' + timbreAlto" preserveAspectRatio="none" aria-hidden="true">
+                <path [attr.d]="timbre(v.boleta)" />
+              </svg>
+              <small class="b-sii">Timbre electrónico SII · Demostración</small>
+            }
           </div>
         </div>
       }

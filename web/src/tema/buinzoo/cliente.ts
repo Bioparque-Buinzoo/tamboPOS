@@ -902,7 +902,7 @@ export const cliente: Cliente = {
         { nombre: 'Restaurante', titulo: 'Salón y terraza', puntos: ['Plano del salón y la terraza.', 'Tiempo desde que se sirvió cada mesa.', 'Precuenta y propina aparte.'],
           vistas: [
             { nombre: 'Salón', pantalla: planoRubro },
-            { nombre: 'Venta en POS Pago', pantalla: getnetSalonRubro },
+            { nombre: 'Comandar y Precuenta en POS Pago', pantalla: getnetSalonRubro },
           ] },
         { nombre: 'Cocina', titulo: 'Cocina', puntos: ['En pantalla o con comandas impresas.', 'Cada estación recibe solo lo suyo.', 'Respaldo en papel si se corta la red.'],
           vistas: [
