@@ -415,7 +415,7 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Pago aprobado | Visto verde, total, tarjeta enmascarada y N° de aprobación. Estado de la boleta («imprimiendo aquí» o «impresa en esta máquina») y del pedido o la cuenta. La boleta sale por la impresora de la máquina. «Nueva venta» y «Reimprimir boleta». |
 | Identificación | El garzón escribe su ID en cuatro casillas con teclado numérico. «Ingresar» se activa al completar el ID. |
 | Mis mesas | Las mesas asignadas al garzón se presentan en una lista con nombre, detalle y total. Las libres ofrecen «Abrir ›». «Abrir mesa». |
-| Enviar ronda | El catálogo con la cuenta de la mesa y «Enviar ronda». Al enviar, un aviso verde «Ronda 1 enviada · comandas a cocina y barra». |
+| Enviar ronda | El catálogo con la cuenta de la mesa y «Enviar ronda». Al enviar, un aviso verde con las estaciones que imprimen («Ronda 1 enviada · Parrilla y Barra»). Cada plato se imprime según su destino de impresión y la mesa aparece en la caja con el origen «desde Getnet 1». |
 | Mesas | En Restaurante se distribuyen en tres columnas, blancas si están libres, en color de selección si están ocupadas y en ámbar si piden la cuenta, con su total. «Abrir mesa». |
 
 La maqueta dibuja la carcasa roja, sin logotipos de terceros. En el terminal Getnet, priorizar la cuenta, el local, el importe y la respuesta. En la tablet de cocina, dar el espacio principal a las partidas y a la acción de la estación. Probar cada vista en el equipo real, incluido el teclado virtual.

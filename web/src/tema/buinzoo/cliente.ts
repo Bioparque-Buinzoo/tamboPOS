@@ -438,7 +438,30 @@ const rondaMesaDoce = [
   { nombre: 'Pollo grillado', cantidad: 2, precio: 11900 },
   { nombre: 'Limonada menta', cantidad: 2, precio: 3900 },
 ];
-const garzonEnGetnet = (vista: Maquina['vista'], hora: string): MaquinaGetnet => ({ tipo: 'getnet', maquinas: [{ ...getnetGarzon, hora, vista }] });
+/** Lo que pasa en tamboPOS mientras el garzón opera la mesa en la máquina; `hechos` pasos ya terminaron. */
+const flujoGarzon = (hechos: number): MaquinaGetnet['flujo'] =>
+  [
+    { texto: 'Conectada a tambopos.app', detalle: 'La máquina nunca se conecta a la caja del local.' },
+    { texto: 'Mesa 12 abierta por Diego', detalle: 'La cuenta se ve en la caja del Restaurante.' },
+    { texto: 'Ronda 1 enviada', detalle: 'Solo viaja lo nuevo de la mesa.' },
+    { texto: 'Comandas según el destino de cada plato', detalle: 'Pollo grillado a Parrilla, limonadas a Barra.' },
+  ].map((p, i) => ({ ...p, estado: i < hechos ? 'hecho' : i === hechos ? 'actual' : 'pendiente' }));
+const garzonEnGetnet = (vista: Maquina['vista'], hora: string, hechos: number): MaquinaGetnet =>
+  ({ tipo: 'getnet', maquinas: [{ ...getnetGarzon, hora, vista }], flujo: flujoGarzon(hechos) });
+/* Al enviar la ronda desde la Getnet, cada plato se imprime en la estación de su destino. */
+const comandaMesa12 = { mesa: 'Mesa 12', ronda: 'Ronda 1', garzon: 'Diego', hora: '19:09' };
+const comandasMesa12: ComandaPapel[] = [
+  { ...comandaMesa12, numero: '0212', local: 'Restaurante · Parrilla', estacion: 'Parrilla', items: [ { cantidad: 2, nombre: 'Pollo grillado' } ] },
+];
+const comandaBarraMesa12: ComandaPapel = {
+  ...comandaMesa12, numero: '0213', local: 'Restaurante · Barra', estacion: 'Barra', items: [ { cantidad: 2, nombre: 'Limonada menta' } ],
+};
+/* La caja del Restaurante ve la mesa que el garzón abrió en la Getnet. */
+const cajaVeMesaDoce: Fotograma = {
+  ...cajaSalon, operador: 'Isidora León', ticket: 'Mesa 12 · Ronda 1', ticketDetalle: 'Garzón Diego · desde Getnet 1',
+  lineas: rondaMesaDoce.map((l) => ({ ...l, estado: 'enviada' as const })),
+  aviso: { tipo: 'info', texto: 'Mesa 12 · Ronda 1 enviada desde Getnet 1 · comandas en Parrilla y Barra' },
+};
 const mesasDeDiego: Extract<Maquina['vista'], { tipo: 'asignadas' }>['mesas'] = [
   { nombre: 'Mesa 3', estado: 'ocupada', detalle: '2 personas · Ronda 1', total: 30700 },
   { nombre: 'Mesa 7', estado: 'ocupada', detalle: '2 personas · Ronda 2 en cocina', total: 49400 },
@@ -508,7 +531,8 @@ const getnetSalonRubro: MaquinaGetnet = { tipo: 'getnet', maquinas: [
     { nombre: 'Mesa 9', estado: 'ocupada', detalle: '3 personas · Ronda 1', total: 39700 },
     { nombre: 'Mesa 10', estado: 'por-cobrar', detalle: 'Pidió la cuenta', total: 27600 },
     { nombre: 'Mesa 12', estado: 'libre', detalle: '4 puestos' } ] } },
-  { ...getnetSalon, hora: '14:06', vista: { tipo: 'cuenta', cuenta: 'Mesa 7', detalle: 'Diego · 2 personas', lineas: mesaSiete } },
+  { ...getnetSalon, hora: '14:06', vista: { tipo: 'catalogo', cuenta: 'Mesa 7 · Ronda 2', grupos: gruposSalon, productos: salon, lineas: mesaSiete,
+    accion: 'Enviar ronda', aviso: 'Ronda 2 enviada · cada plato a su estación' } },
   { ...getnetSalon, hora: '14:07', vista: { tipo: 'aprobado', cuenta: 'Mesa 7', total: 49400, tarjeta: '2231', aprobacion: '208417',
     boleta: 'Pre cuenta Mesa 7', documento: 'precuenta', impresion: 'impresa', lineas: mesaSiete } },
 ] };
@@ -763,15 +787,17 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '19:05', horaFin: '19:09', lugar: 'Restaurante',
-        titulo: 'El garzón también toma el pedido en la máquina Getnet.',
-        texto: 'Se identifica con su ID, ve sus mesas asignadas, abre una mesa y envía la ronda a cocina.',
+        hora: '19:05', horaFin: '19:11', lugar: 'Restaurante',
+        titulo: 'El garzón opera la mesa en la máquina Getnet.',
+        texto: 'Se identifica, abre una mesa y envía la ronda. Cada plato se imprime en la estación de su destino y la caja ve la mesa.',
         pasos: [
-          garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '19:05'),
-          garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '19:06'),
-          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda' }, '19:08'),
+          garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '19:05', 1),
+          garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '19:06', 1),
+          garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda' }, '19:08', 2),
           garzonEnGetnet({ tipo: 'catalogo', cuenta: 'Mesa 12 · Ronda 1', grupos: gruposSalon, productos: salon, lineas: rondaMesaDoce, accion: 'Enviar ronda',
-            aviso: 'Ronda 1 enviada · comandas a cocina y barra' }, '19:09'),
+            aviso: 'Ronda 1 enviada · Parrilla y Barra' }, '19:09', 4),
+          { tipo: 'comandas', estacion: 'Barra', comandas: comandasMesa12, imprimiendo: comandaBarraMesa12 },
+          cajaVeMesaDoce,
         ],
       },
       {

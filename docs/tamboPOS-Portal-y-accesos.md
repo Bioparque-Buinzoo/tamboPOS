@@ -52,7 +52,7 @@ La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y
 | 9 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. |
 | 10 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
 | 11 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
-| 12 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. |
+| 12 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. El sistema muestra la conexión de la máquina, la mesa abierta en la caja y las comandas de cada estación. Luego salen las comandas de Parrilla y Barra, y la caja muestra la Mesa 12 con la ronda enviada desde la Getnet. |
 | 13 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. |
 | 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
 

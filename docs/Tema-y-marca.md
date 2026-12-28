@@ -84,7 +84,7 @@ La maqueta representa cada pantalla en un lienzo de 1040 × 660 px, con los dato
 | En el celular | Teléfonos de 390 × 844 lado a lado para autorización de nota de crédito y tablero. | `telefonos` |
 | Máquina Getnet | La app de tamboPOS en la máquina, con pantalla de 360 × 700 dentro de una carcasa roja con impresora. Incluye identificación del garzón con su ID, mis mesas en lista, catálogo (con «Enviar ronda» y su aviso), cuenta, cobro en espera, pago aprobado con la boleta saliendo por arriba, o mesas del salón. Con una sola máquina se muestra al lado lo que pasa en el sistema. | `maquinas`, `flujo` |
 
-Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector. Retail elige entre la caja y Venta en POS Pago, AABB entre el pedido y Venta en POS Pago, Restaurante entre el salón y Venta en POS Pago, Cocina entre pantalla de cocina (en una TV) y comandas impresas, Bodega entre merma en local, kardex, qué reponer y transferencia, y Administración entre tablero, productos, puesta en marcha y celular.
+Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector. Retail elige entre la caja y Venta en POS Pago, AABB entre el pedido y Venta en POS Pago, Restaurante entre el salón y Venta en POS Pago (mesas, ronda enviada y pre cuenta), Cocina entre pantalla de cocina (en una TV) y comandas impresas, Bodega entre merma en local, kardex, qué reponer y transferencia, y Administración entre tablero, productos, puesta en marcha y celular.
 
 Los estilos específicos se agrupan por pantalla para mantener cada conjunto bajo el límite de 24 kB.
 
