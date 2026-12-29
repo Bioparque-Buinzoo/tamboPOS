@@ -7,7 +7,8 @@ Cuando un cliente paga un combo en el mesón, la caja entrega un número de pedi
 tamboPOS conecta estos tres recorridos con el inventario y el cierre de turno. Cada operación conserva el local, la persona responsable y su efecto en caja. Así, Finanzas puede explicar una diferencia y el equipo de cocina puede retomar un pedido sin prepararlo dos veces.
 
 > **Estado del proyecto**
-> Estamos definiendo y probando los flujos con las áreas de operación. La demostración simula las ventas, los cobros y la emisión tributaria. Los requisitos pendientes se validarán en terreno antes del piloto.
+>
+> El proyecto está en la etapa de definición y pruebas de los flujos de operación. La demostración simula las ventas, los cobros y la emisión tributaria. Los requisitos pendientes se validarán en terreno antes del piloto.
 
 ## Un día en la caja
 
@@ -40,7 +41,7 @@ El portal presenta el producto y permite iniciar sesión. El acceso operativo de
 - **Varios destinos.** El portal pregunta **¿Dónde quieres entrar?** y muestra únicamente las opciones autorizadas. Por ejemplo, Restaurante · Karibu y Cocina · Karibu · Parrilla.
 - **Sin asignaciones.** Se propone mostrar un aviso y permitir cambiar de cuenta. Si falla la consulta, se ofrece reintentar.
 
-Se propone agrupar los permisos del mismo módulo, local y estación para evitar tarjetas repetidas. La API comprueba los permisos al entrar y al operar. En un turno de caja ya habilitado, la pérdida de internet se resuelve en el equipo local.
+Los permisos de un mismo módulo, local y estación se agrupan para mostrar una sola opción. La API comprueba los permisos al entrar y al operar. En un turno de caja ya habilitado, la pérdida de internet se resuelve en el equipo local.
 
 ---
 
@@ -85,11 +86,11 @@ La caja muestra el total y mantiene el botón de cobro al alcance del cajero. Un
 
 ## 🍳 Getnet y cocina
 
-**Pruebas de integración.** Empezar por C2C desde caja con el simulador de Getnet y luego probar el terminal del comercio. En paralelo, declarar los modelos de Android y preparar la certificación App-to-App con Ionetech. Ambos canales requieren pruebas en equipos habilitados. Antes de cerrar el terminal hay que resolver los cobros pendientes, porque el cierre elimina las operaciones que se pueden consultar en la máquina por C2C.
+**Pruebas de integración.** Empezar por C2C desde caja con el simulador de Getnet y luego probar el terminal del comercio. En paralelo, declarar los modelos de Android y preparar la certificación App-to-App con Ionetech. Ambos canales requieren pruebas en equipos habilitados. Antes de cerrar el terminal se deben resolver los cobros pendientes. Una vez cerrado el lote, las operaciones dejan de estar disponibles para consulta en el equipo por C2C.
 
 | Canal | Dónde se inicia | Qué debe ocurrir |
 |---|---|---|
-| **Getnet App to App** · A2A | En la aplicación tamboPOS, desarrollada en Android Studio e instalada en la máquina Getnet. | Se conecta solo a las API públicas de tamboPOS, nunca a la caja del local. La app entrega el monto, recibe la respuesta e imprime en esa máquina la boleta emitida con FirmaDTE de Blueline. |
+| **Getnet App to App** · A2A | En la aplicación tamboPOS, desarrollada en Android Studio e instalada en la máquina Getnet. | Se conecta directamente a las API públicas de tamboPOS. La app entrega el monto, recibe la respuesta e imprime en esa máquina la boleta emitida con FirmaDTE de Blueline. |
 | **Getnet C2C** · Cloud to Cloud | En la caja POS, con un terminal asignado. | El importe llega a la máquina sin volver a digitarlo. La respuesta se registra en la cuenta que originó la instrucción. |
 | **APK de cocina** · KDS | En el Android asignado al local y a la estación. | El equipo recibe el pedido confirmado en paralelo a las comandas de papel y actualiza su estado a **En preparación** y luego **Preparado**. |
 
@@ -141,7 +142,7 @@ La solicitud **6629** va de Bodega Central Karibu a Restaurant Karibu. Contiene 
 
 ### Entradas de compra desde Softland
 
-El primer proceso, `BODEGA_SOFTLAND`, lee las entradas del ERP y deja líneas pendientes en MySQL. El segundo, `BODEGA_API_RESTO`, se autentica y envía una línea por petición al POS. El nuevo sistema debe ofrecer la misma interfaz de recepción.
+El servicio de compras lee las entradas del ERP y deja las líneas pendientes en MySQL. El servicio de entrega se autentica y envía una línea por petición. tamboPOS comprueba la sucursal, la bodega de destino y el número de línea antes de actualizar el saldo.
 
 | Origen del ERP | Control intermedio | Sucursal enviada |
 |---|---|---:|
@@ -313,7 +314,7 @@ Cada requisito tiene un identificador estable. RF identifica funciones del negoc
 
 | Perfil | Operación principal | Restricción |
 |---|---|---|
-| Cajero | Vende, declara efectivo y cierra cuentas de Karibu. | No ve el efectivo teórico ni los totales acumulados por forma de pago. |
+| Cajero | Vende, declara efectivo y cierra cuentas de Karibu. | Solo declara lo contado y los importes del cierre del terminal. El efectivo esperado y los acumulados internos quedan reservados para Finanzas. |
 | Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada, el arqueo sorpresa sin aviso y el arqueo al final del día. | Cada arqueo, retiro y autorización queda registrado con su nombre. |
 | Garzón | Abre mesas, envía rondas, emite precuenta y gestiona el cobro no integrado en mesa. | No aplica descuentos ni cierra caja. |
 | Cocina y armado | Consulta pedidos confirmados y registra preparación y término. | Solo opera las estaciones habilitadas de su local. |
@@ -337,7 +338,7 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 
 ## 🛠️ Stack tecnológico
 
-**Equipamiento del piloto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, impresión térmica estándar y su propio DTE Monitor. Las pantallas de cocina usan Android. El equipo tiene experiencia en Android Studio.
+**Equipamiento previsto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, impresión térmica estándar y su propio DTE Monitor. Las pantallas de cocina usan Android. El equipo tiene experiencia en Android Studio.
 
 | Capa | Recomendación para el prototipo | Qué validar |
 |---|---|---|
@@ -345,7 +346,7 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 | Caja | Electron, Angular y TypeScript | Arranque y recuperación con el monitor e impresoras reales. |
 | Persistencia local | SQLite por caja y cola de sincronización | Proteger el último folio disponible y recuperar el pago tras un reinicio. |
 | Administración y API | Angular, Node.js, Express y TypeScript | Un backend modular con contratos comunes para los dos desarrolladores. |
-| Nube AWS | RDS MySQL, ECS con Fargate, S3, CloudFront y CloudWatch | En la configuración comparada ambos motores RDS empatan. MySQL aprovecha conectores vigentes. Ajustar tamaño, región y disponibilidad tras medir. |
+| Nube AWS | RDS MySQL, ECS con Fargate, S3, CloudFront y CloudWatch | RDS MySQL permite reutilizar los conectores vigentes. Ajustar tamaño, región y disponibilidad tras medir. |
 | Android | Kotlin en Android Studio para Getnet y cocina | Dos APK independientes. La boleta de la venta originada en Getnet se imprime en esa máquina. |
 
 **Capacidad de diseño.** La punta indicada es de 10 transacciones por minuto por caja. Con todas las cajas simultáneas son 680 por minuto, unas 11,33 ventas por segundo. La prueba de reconexión debe agregar operaciones pendientes a la carga nueva. Las ventas móviles requieren una medición aparte.
@@ -459,7 +460,7 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 
 ## 🚀 Primer sprint
 
-**Objetivo.** Registrar una boleta con Pago offline en una caja autónoma, reiniciar, recuperar el último folio y sincronizar una sola vez. Demostrar el cierre ciego diferenciando efectivo y comprobantes externos.
+**Objetivo.** Registrar una venta con Pago offline usando el último folio de boleta, reiniciar, recuperar la venta y sincronizarla una sola vez. Demostrar el cierre ciego diferenciando efectivo y comprobantes externos.
 
 | Momento | Trabajo compartido | Evidencia de salida |
 |---|---|---|
@@ -468,7 +469,7 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 | Días 6 a 8 | Enviar dos veces a AWS de laboratorio y conciliar el turno. | Una venta externa. El comprobante no suma efectivo. Preparar la muestra ETL. |
 | Días 9 y 10 | Repetir fallas y demostrar a Finanzas y Operaciones. | Verificar resultados por medio y registrar las brechas de homologación. |
 
-**Guion con dos ventas.** Con fondo de $20.000, hacer una venta de $8.000 en efectivo con la caja conectada. Recibir $10.000 y dar $2.000 de vuelto. Cortar internet y hacer otra venta de $7.000 por Pago offline con el comprobante `000123` y el último folio de prueba. Después del reinicio y dos sincronizaciones hay $15.000 en ventas, $7.000 externos y $28.000 de efectivo esperado. Si el cajero declara $27.500, solo Finanzas ve el faltante de $500.
+**Prueba independiente de la demostración.** Con fondo de $20.000, hacer una venta de $8.000 en efectivo con la caja conectada. Recibir $10.000 y dar $2.000 de vuelto. Cortar internet y hacer otra venta de $7.000 por Pago offline con el comprobante `000123` y el último folio de prueba. Después del reinicio y dos sincronizaciones hay $15.000 en ventas, $7.000 externos y $28.000 de efectivo esperado. Si el cajero declara $27.500, solo Finanzas ve el faltante de $500.
 
 **Alcance.** Simular terminal, conector de emisión y ERP. Comprobar una única comanda con efectivo en las vistas y conservar el pago externo por separado. Ensayar luego el equipo real y los ocho casos de facturación en M3.
 
@@ -482,7 +483,7 @@ Proponemos trabajar en **sprints de dos semanas**, con una demostración al áre
 |---|---|
 | Identidad | Dos proveedores. El backoffice entra con Microsoft Entra ID. El cajero entra con su RUT y una clave de letras y números. La autenticación del cajero es código propio de tamboPOS, entre el front y el backend, y todo vive en AWS. Una API de Buk identifica al usuario con su foto y su cargo y corrige nombres y apellidos. El usuario se puede dar de alta antes en tamboPOS, porque Recursos Humanos tarda hasta 3 semanas en crearlo en Buk, y los honorarios no pasan por Buk. |
 | Bodegas | Las bodegas son todos los restaurantes. Su numeración se exporta del sistema actual. Además hay 4 locales de los que solo se usan sus bodegas. |
-| Beneficios | Las reglas de descuento viven en otro sistema, el motor de descuentos, y solo se inyectan al sistema de alimentos y bebidas. tamboPOS no define porcentajes, cupos ni acumulación. |
+| Beneficios | El motor de descuentos define porcentajes, límites y acumulación. La asignación automática vigente se limita a Alimentos y Bebidas. Antes de activar un beneficio en Retail o Consignaciones se comprueba su cobertura por local. |
 | Perfil Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada. Puede hacer un arqueo sorpresa en el local, sin aviso, contando y dejando registro de ese arqueo anticipado. También hace el arqueo al final del día. |
 | Aviso de folios | La caja avisa cuando quedan 50 boletas o 2 notas de crédito. Ambos umbrales se irán ajustando. |
 | Terminales Getnet | Sistemas ya recibió los equipos, el acceso UAT y lo necesario para C2C y la certificación. |
