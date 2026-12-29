@@ -41,6 +41,7 @@
   --texto-suave-sobre-oscuro: color-mix(in oklab, var(--marca-lima-claro), var(--marca-bosque) 22%);
 
   --acento: var(--marca-lima);
+  --acento-reproductor: color-mix(in oklab, var(--marca-lima) 72%, #dcff72);
   --acento-hover: color-mix(in oklab, var(--marca-lima), white 22%);
   --texto-sobre-acento: var(--marca-tinta);
   --acento-sobre-claro: var(--marca-lima-tinta);

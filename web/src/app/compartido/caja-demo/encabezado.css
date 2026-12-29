@@ -17,8 +17,13 @@
 }
 .pildora .punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .pildora[data-estado='sin-conexion'] { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }
-.pildora[data-estado='sincronizando'] { background: color-mix(in oklab, var(--estado-info) 14%, white); color: var(--estado-info); }
-.pildora[data-estado='sincronizando'] .punto { animation: latido 1s ease-in-out infinite; }
+.aviso.sin-red { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 12px; font-size: 16px; }
+.sin-red .ico { width: 20px; height: 20px; }
+.pildora.envio { height: 38px; width: 274px; position: relative; justify-content: center; padding-bottom: 6px; border-radius: 10px; font-size: 13px; }
+.envio[data-estado='sincronizando'] { background: color-mix(in oklab, var(--estado-info) 14%, white); color: color-mix(in oklab, var(--estado-info), black 36%); }
+.envio .giro { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; }
+.envio .avance { position: absolute; inset: auto 14px 6px; height: 3px; border-radius: 4px; background: color-mix(in oklab, currentColor 18%, transparent); }
+.avance b { display: block; height: 100%; border-radius: inherit; background: currentColor; transition: width 420ms var(--ease-out); }
 .pildora.tenue { background: var(--fondo-claro); color: var(--texto-suave); box-shadow: inset 0 0 0 1px var(--borde-claro); }
 .pildora.acento { background: var(--app-primario); color: var(--texto-sobre-app-primario); }
 .pildora[data-tono='aviso'] { background: var(--estado-aviso-fondo); color: var(--estado-aviso); }

@@ -9,7 +9,7 @@ import { cliente } from '../../tema/activo';
     .marca {
       font-family: var(--fuente-titulo);
       font-weight: var(--peso-titulo);
-      font-size: 1.35rem;
+      font-size: var(--tamano-marca, 1.35rem);
       letter-spacing: -0.02em;
       line-height: 1;
       white-space: nowrap;

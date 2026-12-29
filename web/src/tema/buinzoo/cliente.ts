@@ -4,7 +4,8 @@
  * colaborador del beneficio se conserva tal como se muestra en caja.
  */
 import type {
-  ComandaPapel, Cliente, EleccionCaja, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, SolicitudTraspaso, Telefono, VistaFinanzas, VistaSolicitud,
+  CierreTurno,
+  ComandaPapel, Cliente, Devolucion, EleccionCaja, Fotograma, Gestion, Maquina, MaquinaGetnet, Mesa, Modal, PlanoSalon, Producto, SolicitudTraspaso, Telefono, VistaFinanzas, VistaSolicitud,
 } from '../tipos';
 
 /* ------------------------------------------------- Catálogos de ejemplo */
@@ -85,6 +86,16 @@ const polera = { nombre: 'Polera del parque', detalle: 'Talla M', cantidad: 1, p
 const gorro = { nombre: 'Gorro safari', cantidad: 1, precio: 9990 };
 /** Colaborador del ejemplo de beneficio. */
 const colaborador = 'David Pavez - Subgerencia TI';
+const codigoBeneficio = '20423432564';
+const ventaColaborador: Fotograma = { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche] };
+const ingresoBeneficio = (digitos = codigoBeneficio.length): Fotograma => ({
+  ...ventaColaborador, modal: { tipo: 'beneficio', estado: 'ingreso', codigo: codigoBeneficio, digitos },
+});
+const beneficioAplicado: Fotograma = {
+  ...ventaColaborador, ticketDetalle: 'Colaborador identificado',
+  colaborador: { nombre: colaborador, nota: 'Beneficio reservado · Quedan 3 usos este mes' },
+  descuento: { nombre: 'Descuento colaborador 20 %', monto: 5596 },
+};
 
 /** RUT de la cajera de ejemplo (persona ficticia). */
 const rutCajera = '18.447.215-5';
@@ -138,6 +149,11 @@ const voucherEjemplo = {
   tarjeta: 'Débito ****4821',
   autorizacion: '58A2C1',
 };
+const cajaSinConexion: Fotograma = {
+  ...cajaTienda, conexion: 'sin-conexion', folios: 410, pendientes: 2, lineas: [gorro], accion: 'Pago offline',
+};
+const pagoOffline = { tipo: 'cobro', medio: 'Pago offline', comprobante: '000123', voucher: voucherEjemplo } as const;
+const cajaReconectada: Fotograma = { ...cajaTienda, folios: 409 };
 
 /* Plano del restaurante (área de 836×528 px): 10 mesas, dos árboles y la barra con 6 asientos. */
 type EstadoMesa = Pick<Mesa, 'estado' | 'servidaHace' | 'detalle' | 'seleccionada'>;
@@ -264,14 +280,15 @@ const bodegaRetail: Gestion = {
 };
 
 /* Devolución de una venta de ayer, pagada con tarjeta: el reembolso es un reverso. */
-const devolucion = (estado: 'eligiendo' | 'autorizando' | 'nota'): Modal => ({
+const devolucion = (estado: Devolucion['estado']): Devolucion => ({
   tipo: 'devolucion', estado,
   boleta: 'Boleta 000119 · Caja 1',
   detalle: '20/12/26 · 17:41 · $12.990 · Débito · Cobrada en Retail',
   vuelve: [ { nombre: 'Peluche jaguar', precio: 12990, cantidad: 1, maximo: 1 } ],
   reembolso: 'Reverso en tarjeta',
-  motivo: 'Regalo repetido',
-  supervisor: estado === 'eligiendo' ? undefined : 'paula.soto',
+  motivos: ['Producto defectuoso', 'Regalo repetido', 'Compra por error'],
+  motivo: estado === 'eligiendo' ? undefined : 'Regalo repetido',
+  supervisor: estado === 'autorizando' ? 'paula.soto' : undefined,
   nota: estado === 'nota'
     ? { folio: 'Nota de crédito 000041', fecha: '21/12/26 12:43', atendio: 'Camila Rojas', autorizo: 'Paula Soto · Supervisora', bodega: 'Retail' }
     : undefined,
@@ -286,13 +303,32 @@ const retiro = (paso: 'pendiente' | 'pidiendo' | 'autorizado'): Modal => ({
   registro: paso === 'autorizado' ? [ { hora: '17:31', motivo: 'Retiro a caja fuerte', monto: -40000 } ] : [],
 });
 
-/* Revisión de Finanzas del turno de Caja 1. Una venta con débito quedó como efectivo. */
+/* Cierre ciego. La cajera cuenta el cajón y recibe el cierre del terminal. */
+const cierreGetnet = { lote: '0042', debito: 73860, credito: 25980 };
+const cierreTurno = (estado: CierreTurno['estado']): CierreTurno => {
+  const grupos: CierreTurno['grupos'] = [
+    { nombre: 'Billetes', piezas: [
+      { valor: 20000, cantidad: 1 }, { valor: 10000, cantidad: 1 }, { valor: 5000, cantidad: 2 },
+      { valor: 2000, cantidad: 2 }, { valor: 1000, cantidad: 3 },
+    ] },
+    { nombre: 'Monedas', piezas: [
+      { valor: 500, cantidad: 2 }, { valor: 100, cantidad: 4 }, { valor: 50, cantidad: 1 }, { valor: 10, cantidad: 0 },
+    ].map(p => estado === 'contando' ? { ...p, cantidad: undefined } : p) },
+  ];
+  const contado = grupos.flatMap(g => g.piezas).reduce((s, p) => s + p.valor * (p.cantidad ?? 0), 0);
+  return { tipo: 'cierre', estado, grupos, contado, getnet: cierreGetnet };
+};
+const declaracionCierre = cierreTurno('enviado');
+
+/* Finanzas conserva el comprobante 000123 de la venta #1051. El error fue en la anterior. */
+const ventaPorCorregir = { hora: '11:45', numero: '#1050', medio: 'Pago offline', monto: 3490 };
+const ventaRespaldo = { hora: '11:46', numero: '#1051', medio: pagoOffline.medio, monto: gorro.precio };
 const ventasTurno: VistaFinanzas['ventas'] = [
   { hora: '18:12', numero: '#1094', medio: 'Efectivo', monto: 9990 },
-  { hora: '17:05', numero: '#1088', medio: 'Tarjeta', monto: 25980 },
-  { hora: '16:12', numero: '#1074', medio: 'Tarjeta', monto: 22384 },
-  { hora: '14:47', numero: '#1063', medio: 'Efectivo', monto: 3490 },
-  { hora: '11:46', numero: '#1051', medio: 'Pago offline', monto: 9990 },
+  { hora: '17:05', numero: '#1088', medio: 'Crédito', monto: 25980 },
+  { hora: '16:12', numero: '#1074', medio: 'Débito', monto: 22384 },
+  ventaRespaldo,
+  ventaPorCorregir,
   { hora: '08:02', numero: '#1032', medio: 'Efectivo', monto: 21980 },
 ];
 const finanzas = (estado: VistaFinanzas['estado']): Gestion => {
@@ -307,17 +343,17 @@ const finanzas = (estado: VistaFinanzas['estado']): Gestion => {
     vista: {
       tipo: 'finanzas', estado,
       turno: 'Retail · Caja 1 · Turno mañana y tarde',
-      fondo: 20000,
-      ventasEfectivo: corregida ? { monto: 68950, ventas: 6 } : { monto: 72440, ventas: 7 },
+      fondo: conteoCompleto.reduce((s, b) => s + b.valor * b.cantidad, 0),
+      ventasEfectivo: { monto: 64960 + (corregida ? ventaPorCorregir.monto : 0), ventas: corregida ? 7 : 6 },
       salidas: [ { motivo: 'Retiro a caja fuerte', monto: 40000 } ],
-      contado: 48450,
-      medios: [
-        corregida ? { medio: 'Efectivo', monto: 68950, ventas: 6 } : { medio: 'Efectivo', monto: 72440, ventas: 7 },
-        corregida ? { medio: 'Tarjeta', monto: 99840, ventas: 10 } : { medio: 'Tarjeta', monto: 96350, ventas: 9 },
-        { medio: 'Transferencia', monto: 0, ventas: 0 },
-      ],
-      externos: [ { medio: 'Pago offline · 000123', monto: 9990 } ],
-      ventas: ventasTurno.map((v) => (marcada && v.numero === '#1063' ? { ...v, medio: 'Tarjeta', antes: 'Efectivo' } : v)),
+      contado: declaracionCierre.contado,
+      getnet: cierreGetnet,
+      offline: {
+        monto: ventaRespaldo.monto + (corregida ? 0 : ventaPorCorregir.monto), ventas: corregida ? 1 : 2,
+        comprobante: pagoOffline.comprobante, numero: ventaRespaldo.numero,
+      },
+      correccion: { numero: ventaPorCorregir.numero, supervisor: 'paula.soto', hora: '20:10' },
+      ventas: ventasTurno.map((v) => (marcada && v.numero === ventaPorCorregir.numero ? { ...v, medio: 'Efectivo', antes: v.medio } : v)),
     },
   };
 };
@@ -493,9 +529,12 @@ const voucherGarzon = {
   autorizacion: '208417',
 };
 const cajaCierreMesa: Fotograma = {
-  ...cajaSalon, operador: 'Isidora León', ticket: 'Mesa 7', ticketDetalle: 'Garzón Diego · 2 personas',
+  ...cajaSalon, operador: 'Isidora León', ticket: 'Mesa 7', ticketDetalle: 'Garzón Diego · 2 personas', accion: 'Cerrar mesa',
   lineas: [...rondaUno, ...rondaDos.map((l) => ({ ...l, estado: 'enviada' as const }))],
 };
+const garzonMesa = cajaSalon.operador;
+const garzones = [garzonMesa, 'Camila Rojas'];
+const comprobanteMesa = '000187';
 
 /* App de tamboPOS en la máquina Getnet (App to App). */
 const combo = { nombre: 'Combo hamburguesa', detalle: 'Bebida 500 ml', cantidad: 1, precio: 8900 };
@@ -633,34 +672,17 @@ export const cliente: Cliente = {
       { texto: 'Preguntas', ancla: 'preguntas' },
     ],
     intro: {
-      antetitulo: 'Punto de venta con boleta electrónica',
-      titulo: 'Un día de todo el negocio.',
-      bajada: 'Lo que pasa en las tiendas, en los mesones, en la cocina y en la bodega, desde que abre la caja hasta el cierre.',
-      enlace: 'Iniciar sesión',
-      pantalla: {
-        ...cajaTienda,
-        lineas: [peluche, polera, botella],
-        // La caja pierde la conexión, pasa horas sin ella y vuelve; los folios bajan y se reponen.
-        ciclo: {
-          conexion: [
-            { texto: 'Sin conexión', tono: 'aviso' },
-            { texto: 'Sin conexión hace 3 horas', tono: 'error', alerta: true },
-            { texto: 'En línea', tono: 'ok' },
-          ],
-          folios: [
-            { texto: 'Quedan 40 folios', tono: 'aviso' },
-            { texto: 'Quedan 5 folios', tono: 'error', alerta: true },
-            { texto: '412 folios', tono: 'ok' },
-          ],
-        },
-      },
+      titulo: 'Ponle play a un día completo en tamboPOS',
+      cartel: '/tema/buinzoo/caja-retail.webp',
+      narracion: '/tema/buinzoo/un-dia.mp3?v=202',
     },
 
     dia: [
       {
         hora: '08:00', horaFin: '08:01', lugar: 'Retail',
-        titulo: 'El cajero entra y declara con cuánto efectivo abre.',
-        texto: 'Inicia sesión, ve a qué tiene acceso, elige su tienda y su caja, cuenta el efectivo del cajón y abre. Desde ese momento el turno queda a su nombre.',
+        capitulo: 'Apertura', duracion: 12, entrada: 'Son las ocho.',
+        titulo: 'Ingreso a caja',
+        texto: 'Camila llega a la tienda, elige su caja y cuenta el fondo. Con veinte mil pesos en el cajón, abre el turno.',
         pasos: [
           { tipo: 'ingreso', rut: rutCajera, clave: 0 },
           { tipo: 'ingreso', rut: rutCajera, clave: 10, entrando: true },
@@ -672,8 +694,9 @@ export const cliente: Cliente = {
       },
       {
         hora: '08:01', horaFin: '08:02', lugar: 'Retail',
-        titulo: 'La caja abre y vende en el primer minuto.',
-        texto: 'El cajero ve su local, su turno y los folios disponibles. Escanea, suma y el total queda siempre a la vista.',
+        capitulo: 'Ventas', duracion: 8, entrada: 'Y ahora…',
+        titulo: 'Primera venta',
+        texto: 'Llega el primer cliente. Un peluche de jaguar y una botella. Camila los escanea y ya tiene el total.',
         pasos: [
           { ...cajaTienda, guia: 'buscador', aviso: { tipo: 'ok', texto: 'Caja 1 abierta · Efectivo declarado $20.000' } },
           { ...cajaTienda, lineas: [peluche] },
@@ -683,8 +706,9 @@ export const cliente: Cliente = {
       },
       {
         hora: '08:02', horaFin: '08:03', lugar: 'Retail',
-        titulo: 'Cobra, entrega el vuelto y sigue con el siguiente cliente.',
-        texto: 'El pago, la boleta y la impresión tienen su propio estado. Si la impresora falla, se reimprime la misma venta.',
+        duracion: 9, entrada: 'Para luego…',
+        titulo: 'Pago en efectivo',
+        texto: 'Cobrar en efectivo, entregar el vuelto y pasar la boleta. El jaguar ya tiene dueño.',
         pasos: [
           { ...cajaTienda, lineas: [peluche, botella], modal: { tipo: 'cobro', medio: 'Efectivo', recibido: 20000, estado: 'ingresando' } },
           { ...cajaTienda, lineas: [peluche, botella], modal: { tipo: 'cobro', medio: 'Efectivo', recibido: 30000, estado: 'listo' } },
@@ -695,42 +719,55 @@ export const cliente: Cliente = {
       },
       {
         hora: '11:42', horaFin: '11:50', lugar: 'Retail',
-        titulo: 'Se corta internet y la fila sigue avanzando.',
-        texto: 'La caja guarda cada venta en el equipo. Emite boletas y cobra con Pago offline: el cajero anota el número de operación del voucher.',
+        capitulo: 'Sin internet', duracion: 15, entrada: 'Se corta internet.',
+        titulo: 'Pago sin conexión',
+        texto: 'Hay dos ventas guardadas en el equipo. Se interrumpe el pago integrado con la máquina.',
+        relato: [
+          { desde: 7.15, texto: 'Camila elige Pago offline, cobra en el terminal de respaldo, anota el número del comprobante y entrega la boleta.' },
+        ],
+        instantes: [0, 5.95, 9.5, 12.1],
         pasos: [
-          { ...cajaTienda, conexion: 'sin-conexion', pendientes: 2, lineas: [gorro], aviso: { tipo: 'aviso', texto: 'Sin conexión · 2 ventas guardadas en el equipo · 410 folios' } },
-          { ...cajaTienda, conexion: 'sin-conexion', pendientes: 2, lineas: [gorro], aviso: { tipo: 'aviso', texto: 'Sin conexión · 2 ventas guardadas en el equipo · 410 folios' },
-            modal: { tipo: 'cobro', medio: 'Pago offline', comprobante: '000123', estado: 'listo', voucher: voucherEjemplo } },
-          { ...cajaTienda, conexion: 'sin-conexion', pendientes: 3, lineas: [gorro], aviso: { tipo: 'aviso', texto: 'Sin conexión · 3 ventas guardadas en el equipo · 409 folios' },
+          cajaSinConexion,
+          { ...cajaSinConexion, modal: { ...pagoOffline, estado: 'ingresando' } },
+          { ...cajaSinConexion, modal: { ...pagoOffline, estado: 'listo' } },
+          { ...cajaSinConexion, folios: 409, pendientes: 3,
             modal: { tipo: 'resultado', titulo: 'Venta registrada', boleta: 'Boleta 000127', pedido: '1051', pagadoCon: 'Pago offline · N° operación 000123',
               impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ], nota: 'Guardada en la caja. Se enviará al volver la conexión.' } },
         ],
       },
       {
         hora: '12:25', horaFin: '12:26', lugar: 'Retail',
-        titulo: 'Vuelve la conexión y todo se envía una sola vez.',
-        texto: 'Cada envío confirmado baja el contador. Repetir un envío no duplica ventas, cobros ni movimientos de bodega.',
+        duracion: 9, entrada: 'Vuelve la señal.',
+        titulo: 'Sincronización',
+        texto: 'Las tres ventas se sincronizan en segundo plano. Camila ve el avance en la barra superior y sigue atendiendo.',
         pasos: [
-          { ...cajaTienda, conexion: 'sincronizando', pendientes: 3, modal: { tipo: 'sincronizar', pendientes: 3, total: 3 } },
-          { ...cajaTienda, conexion: 'sincronizando', pendientes: 2, modal: { tipo: 'sincronizar', pendientes: 2, total: 3 } },
-          { ...cajaTienda, conexion: 'sincronizando', pendientes: 1, modal: { tipo: 'sincronizar', pendientes: 1, total: 3 } },
-          { ...cajaTienda, pendientes: 0, aviso: { tipo: 'ok', texto: 'En línea · Sin ventas pendientes' }, modal: { tipo: 'sincronizar', pendientes: 0, total: 3 } },
+          { ...cajaReconectada, conexion: 'sincronizando', pendientes: 3, totalEnvios: 3 },
+          { ...cajaReconectada, conexion: 'sincronizando', pendientes: 2, totalEnvios: 3, lineas: [botella] },
+          { ...cajaReconectada, conexion: 'sincronizando', pendientes: 1, totalEnvios: 3, lineas: [botella, polera] },
+          { ...cajaReconectada, pendientes: 0, totalEnvios: 3, lineas: [botella, polera] },
         ],
       },
       {
         hora: '12:40', horaFin: '12:43', lugar: 'Retail',
-        titulo: 'Una devolución pide permiso y deja su nota de crédito.',
-        texto: 'El Supervisor autoriza con su usuario. La nota de crédito queda unida a la boleta original y el artículo vuelve a la bodega.',
+        capitulo: 'Cambios', duracion: 12, entrada: '¿Un cambio?',
+        titulo: 'Devolución',
+        texto: 'Le regalaron dos peluches iguales. Camila selecciona el motivo.',
+        relato: [
+          { desde: 6.4, texto: 'La supervisora autoriza la devolución y el jaguar vuelve al inventario.' },
+        ],
+        instantes: [0, 3.95, 6.8, 9.45],
         pasos: [
-          { ...cajaTienda, modal: devolucion('eligiendo') },
-          { ...cajaTienda, modal: devolucion('autorizando') },
-          { ...cajaTienda, modal: devolucion('nota') },
+          { ...cajaReconectada, modal: devolucion('eligiendo') },
+          { ...cajaReconectada, modal: devolucion('elegido') },
+          { ...cajaReconectada, modal: devolucion('autorizando') },
+          { ...cajaReconectada, modal: devolucion('nota') },
         ],
       },
       {
         hora: '13:05', horaFin: '13:08', lugar: 'AABB · Fast Food',
-        titulo: 'En el mesón, el pago confirmado envía el pedido a cocina.',
-        texto: 'El cliente paga en la máquina Getnet y recibe su número. Cocina y armado reciben cada uno su comanda.',
+        capitulo: 'Mesón y cocina', duracion: 10, entrada: '¿Comer dentro del parque?',
+        titulo: 'Pedido en el mesón',
+        texto: 'Es hora de almuerzo. Apenas se confirma el pago, cocina y armado reciben el pedido de Martín.',
         pasos: [
           { ...cajaMeson, lineas: pedidoMeson },
           { ...cajaMeson, lineas: pedidoMeson, modal: { tipo: 'cobro', medio: 'Getnet', estado: 'esperando' } },
@@ -743,8 +780,9 @@ export const cliente: Cliente = {
       },
       {
         hora: '13:20', horaFin: '13:23', lugar: 'AABB · Fast Food',
-        titulo: 'En la fila, la máquina Getnet también es una caja.',
-        texto: 'La app de tamboPOS en la máquina toma el pedido y cobra sin volver a digitar el monto. La boleta sale por la misma máquina.',
+        duracion: 11, entrada: 'Mientras tanto…',
+        titulo: 'Venta en Getnet',
+        texto: 'Crece la fila. Con la máquina Getnet en la mano, Martín toma otro pedido, cobra e imprime la boleta ahí mismo.',
         pasos: [
           getnetDia(maquinaCatalogo([combo, papas], '13:20'), 0),
           getnetDia(maquinaCuenta, 1),
@@ -754,22 +792,33 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '16:10', horaFin: '16:12', lugar: 'Retail',
-        titulo: 'El beneficio se reserva antes de cobrar.',
-        texto: 'La caja aplica el descuento del colaborador y cobra solo el neto. Un pago dudoso se recupera sin descontar dos veces.',
+        hora: '16:11', horaFin: '16:13', lugar: 'Retail',
+        capitulo: 'Beneficios', duracion: 20, entrada: 'De vuelta en una tienda de Retail',
+        titulo: 'Consulta de descuento',
+        texto: 'Un cliente elige una polera y un peluche. Tiene un descuento.',
+        relato: [
+          { desde: 6.35, texto: 'En caja seleccionan Descuento y digitan el código según las instrucciones del establecimiento.' },
+          { desde: 13.4, texto: 'Al pulsar Consultar descuento, aparece «Aplicado» y la cuenta se actualiza con un veinte por ciento de rebaja.' },
+        ],
+        instantes: [0, 6.6, 8.4, 9.3, 9.85, 10.4, 10.95, 13.65, 15.5, 17.7],
         pasos: [
-          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], guia: 'descuento' },
-          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], ticketDetalle: 'Colaborador identificado', guia: 'descuento',
-            colaborador: { nombre: colaborador, nota: 'Beneficio disponible · 20 % de descuento' } },
-          { ...cajaTienda, operador: 'Tomás Vera', lineas: [polera, peluche], ticketDetalle: 'Colaborador identificado',
-            colaborador: { nombre: colaborador, nota: 'Beneficio reservado · Quedan 3 usos este mes' },
-            descuento: { nombre: 'Descuento colaborador 20 %', monto: 5596 } },
+          { ...ventaColaborador, guia: 'descuento' },
+          { ...ventaColaborador, modal: { tipo: 'beneficio', estado: 'seleccion', codigo: codigoBeneficio } },
+          ingresoBeneficio(0),
+          ingresoBeneficio(3),
+          ingresoBeneficio(6),
+          ingresoBeneficio(9),
+          ingresoBeneficio(),
+          { ...ventaColaborador, modal: { tipo: 'beneficio', estado: 'consulta', codigo: codigoBeneficio } },
+          { ...beneficioAplicado, modal: { tipo: 'beneficio', estado: 'aplicado', codigo: codigoBeneficio } },
+          beneficioAplicado,
         ],
       },
       {
         hora: '17:30', horaFin: '17:32', lugar: 'Retail',
-        titulo: 'Retiros de efectivo de caja.',
-        texto: 'Para sacar efectivo se piden el usuario y la clave del Supervisor y los del cajero que trabaja en la caja. Cada retiro queda con monto, motivo, destino y responsable.',
+        capitulo: 'Cierre de caja', duracion: 9, entrada: 'Cae la tarde.',
+        titulo: 'Retiro de efectivo',
+        texto: 'Camila y su supervisora autorizan un retiro de cuarenta mil pesos. El efectivo va a la caja fuerte.',
         pasos: [
           { ...cajaTienda, modal: retiro('pendiente') },
           { ...cajaTienda, modal: retiro('pidiendo') },
@@ -777,19 +826,25 @@ export const cliente: Cliente = {
         ],
       },
       {
-        hora: '18:30', horaFin: '18:36', lugar: 'Retail',
-        titulo: 'Cierre ciego: el cajero cuenta sin ver lo esperado.',
-        texto: 'Declara lo que contó y lo confirma una vez.',
-        pasos: [
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, enviado: false } },
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, confirmar: true, enviado: false } },
-          { ...cajaTienda, modal: { tipo: 'cierre', contado: 48450, enviado: true } },
+        hora: '18:31', horaFin: '18:36', lugar: 'Retail',
+        duracion: 20, entrada: 'Termina el turno.',
+        titulo: 'Cierre de turno',
+        texto: 'Camila cuenta los billetes y las monedas de cada denominación.',
+        relato: [
+          { desde: 5.85, texto: 'En la caja queda el fondo de apertura más las ventas en efectivo, menos el retiro.' },
+          { desde: 11.7, texto: 'Al pulsar Generar cierre en Getnet, la máquina imprime el voucher y los totales de débito y crédito se completan en pantalla.' },
         ],
+        instantes: [0, 3.8, 12.4, 14.6, 16.25, 18.5],
+        pasos: [
+          cierreTurno('contando'), cierreTurno('contada'), cierreTurno('imprimiendo'),
+          cierreTurno('debito'), cierreTurno('credito'), declaracionCierre,
+        ].map(modal => ({ ...cajaTienda, modal })),
       },
       {
         hora: '18:40', horaFin: '18:52', lugar: 'Restaurante',
-        titulo: 'El garzón abre la mesa y envía las rondas a cocina.',
-        texto: 'Abre la mesa desde el plano, envía la primera ronda y después la segunda. Solo viaja lo nuevo y las rondas enviadas siguen en la cuenta.',
+        capitulo: 'Restaurante', duracion: 12, entrada: '¿Y en el salón?',
+        titulo: 'Las rondas de la mesa 7',
+        texto: 'Dos personas llegan a la mesa siete. Diego les toma el pedido. Cuando piden otra ronda, cocina recibe solo los platos nuevos.',
         pasos: [
           planoAbrirMesa,
           { ...cajaSalon, ticket: 'Mesa 7 · Ronda 1', lineas: rondaUno.map((l) => ({ ...l, estado: 'nueva' as const })) },
@@ -804,8 +859,9 @@ export const cliente: Cliente = {
       },
       {
         hora: '19:05', horaFin: '19:11', lugar: 'Restaurante',
-        titulo: 'El garzón opera la mesa en la máquina Getnet.',
-        texto: 'Se identifica, abre una mesa y envía la ronda. Cada plato se imprime en la estación de su destino y la caja ve la mesa.',
+        duracion: 12, entrada: 'Unos pasos más allá…',
+        titulo: 'Comandas desde la mesa',
+        texto: 'Diego abre la mesa doce desde su máquina. La comanda sale en la barra y en la parrilla. En caja ya ven la mesa.',
         pasos: [
           garzonEnGetnet({ tipo: 'identificacion', digitos: 4, largo: 4 }, '19:05', 1),
           garzonEnGetnet({ tipo: 'asignadas', mesas: mesasDeDiego }, '19:06', 1),
@@ -818,24 +874,47 @@ export const cliente: Cliente = {
       },
       {
         hora: '19:50', horaFin: '19:52', lugar: 'Restaurante',
-        titulo: 'El cajero cierra la mesa con el voucher del garzón.',
-        texto: 'El garzón cobró en su máquina Getnet y entrega el voucher. El cajero anota el N° de operación y cierra la mesa.',
+        duracion: 18, entrada: 'La cuenta, por favor.',
+        titulo: 'Cierre de mesa',
+        texto: '¿Qué garzón cobró la mesa? En caja seleccionan a Diego y luego el medio de pago.',
+        relato: [
+          { desde: 6.45, texto: 'Si fue en efectivo, ingresan el monto recibido y la caja calcula el vuelto.' },
+          { desde: 12.6, texto: 'Si fue con tarjeta, aparece el comprobante y confirman el cierre de la mesa.' },
+        ],
+        instantes: [0, 2.9, 4.85, 6.6, 8.1, 9.1, 12.45, 14.65, 16.4],
         pasos: [
-          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', comprobante: '000187', estado: 'listo', voucher: voucherGarzon } },
+          { ...cajaCierreMesa, modal: { tipo: 'cierreMesa', estado: 'garzon', garzones } },
+          { ...cajaCierreMesa, modal: { tipo: 'cierreMesa', estado: 'garzon', garzones, garzon: garzonMesa } },
+          { ...cajaCierreMesa, modal: { tipo: 'cierreMesa', estado: 'medio', garzon: garzonMesa } },
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Efectivo', garzon: garzonMesa, estado: 'ingresando' } },
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Efectivo', garzon: garzonMesa, estado: 'ingresando', recibido: 5000 } },
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Efectivo', garzon: garzonMesa, estado: 'listo', recibido: 50000 } },
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', garzon: garzonMesa, comprobante: comprobanteMesa, estado: 'ingresando', voucher: voucherGarzon } },
+          { ...cajaCierreMesa, modal: { tipo: 'cobro', medio: 'Voucher del garzón', garzon: garzonMesa, comprobante: comprobanteMesa, estado: 'listo', voucher: voucherGarzon } },
           { ...cajaCierreMesa, modal: { tipo: 'resultado', titulo: 'Mesa 7 cerrada', boleta: 'Boleta 000321', pedido: '',
-            pagadoCon: 'Voucher del garzón · N° operación 000187', impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ] } },
+            pagadoCon: 'Tarjeta · Voucher ' + comprobanteMesa, impresiones: [ { nombre: 'Impresión de boleta', hechas: 1, total: 1 } ] } },
         ],
       },
       {
         hora: '20:05', horaFin: '20:12', lugar: 'Finanzas',
-        titulo: 'Finanzas ve la diferencia y la explica.',
-        texto: 'Una venta con débito quedó como efectivo. Finanzas la corrige con permiso de Supervisor y queda auditada, sin otro cobro.',
+        capitulo: 'Finanzas', duracion: 14, entrada: '¿Por qué sobra efectivo?',
+        titulo: 'Cuadre del día',
+        texto: 'El cajero registró por error una venta en efectivo como Pago offline.',
+        relato: [
+          { desde: 7.85, texto: 'Con autorización de la supervisora, Finanzas corrige el medio de pago y la caja cuadra.' },
+        ],
+        instantes: [0, 6.5, 10.5],
         pasos: [ finanzas('revisando'), finanzas('cambiada'), finanzas('autorizada') ],
       },
+      {
+        hora: '20:12', horaFin: '20:12', lugar: 'tamboPOS',
+        duracion: 11, entrada: 'Eso fue un día en la caja.',
+        titulo: 'Más de tamboPOS',
+        texto: 'tamboPOS también lleva la bodega, el efectivo, los permisos de cada persona y los números de cada local.',
+        despedida: true,
+        pasos: [],
+      },
     ],
-
-    puente:
-      'Eso fue un día en la caja. tamboPOS también lleva la bodega, el efectivo, los permisos de cada persona y los números de cada local.',
 
     inventario: {
       antetitulo: 'Inventario',

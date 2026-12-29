@@ -2,6 +2,13 @@
 
 .d-boton.oscuro { background: var(--fondo-oscuro); color: var(--texto-sobre-oscuro); }
 .medios.dos { grid-template-columns: repeat(2, 1fr); }
+.pregunta { font-size: 16px; font-weight: 600; }
+.medio.garzon { display: flex; justify-content: space-between; padding-inline: 14px; font-size: 15px; height: 44px; }
+.beneficio .colaborador { margin: 0; }
+.beneficio .colaborador strong { font-size: 15px; }
+.beneficio .colaborador small, .codigo span { font-size: 13px; }
+.campo-form.codigo b { height: 58px; font-size: 32px; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.digitando::after { content: ''; width: 2px; height: 1em; background: var(--app-primario); }
 .botones-dos { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .fichas { display: flex; flex-wrap: wrap; gap: 6px; }
 .fichas span { padding: 5px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--borde-claro); color: var(--texto-suave); }
@@ -17,6 +24,14 @@
 .dv-col.lleva { background: color-mix(in oklab, var(--app-seleccion) 55%, white); border-left: 1px solid var(--borde-claro); }
 .dv-fila { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--borde-claro); }
 .dv-fila.elegida { background: var(--app-seleccion); box-shadow: inset 0 0 0 1.5px var(--app-primario); }
+.dv-motivos { margin: 0; padding: 0; list-style: none; border: 1px solid var(--borde-claro); border-radius: 10px; overflow: hidden; }
+.dv-motivos label { display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.dv-motivos li + li { border-top: 1px solid var(--borde-claro); }
+.dv-motivos input { appearance: none; flex: none; margin: 0; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--texto-suave); }
+.dv-motivos .elegido { background: var(--app-seleccion); font-weight: 600; }
+.dv-motivos label:has(input:enabled) { pointer-events: auto; cursor: pointer; }
+.dv-motivos input:focus-visible { outline: 3px solid var(--app-primario); outline-offset: 3px; }
+.dv-motivos input:checked { border-color: var(--app-primario); background: var(--app-primario); box-shadow: inset 0 0 0 2px var(--fondo-blanco); }
 .mini-foto { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--categoria-3); font-size: 15px; }
 .tope { padding: 5px 9px; border-radius: 8px; font-weight: 700; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); }
 .dv-buscar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 11px; border-radius: 10px; background: var(--fondo-blanco); box-shadow: inset 0 0 0 1px var(--borde-claro); font-size: 12px; color: var(--texto-suave); }

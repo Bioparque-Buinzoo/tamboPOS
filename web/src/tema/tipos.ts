@@ -26,11 +26,9 @@ export interface ContenidoPortada {
   tituloPagina: string;
   descripcionPagina: string;
   navegacion: { texto: string; ancla: string }[];
-  /** pantalla: lo que muestra la maqueta en la apertura, antes de empezar el recorrido. */
-  intro: { antetitulo: string; titulo: string; bajada: string; enlace: string; pantalla: Pantalla };
+  intro: { titulo: string; cartel: string; narracion: string };
   /** Escenas del recorrido «Un día». */
   dia: Escena[];
-  puente: string;
   inventario: BloqueInventario;
   dinero: BloqueDinero;
   tablero: BloqueTablero;
@@ -42,12 +40,21 @@ export interface ContenidoPortada {
 }
 
 export interface Escena {
+  /** Agrupa escenas contiguas bajo una marca de la línea de tiempo. */
+  capitulo?: string;
+  duracion: number; // segundos de reproducción
+  entrada: string; // texto grande del relato
   hora: string; // «08:00»
   horaFin: string; // hora al terminar la escena (el reloj avanza entre ambas)
   lugar: string;
   titulo: string;
   texto: string;
-  /** Estados de la maqueta que se suceden al desplazarse dentro de la escena. */
+  /** Las entradas posteriores sustituyen al primer texto en el segundo indicado. */
+  relato?: { desde: number; texto: string }[];
+  /** Segundo de inicio de cada paso, relativo a la escena. Por defecto son equidistantes. */
+  instantes?: number[];
+  despedida?: boolean;
+  /** Estados de la maqueta que se suceden durante la escena. */
   pasos: Pantalla[];
 }
 
@@ -68,20 +75,30 @@ export interface Linea {
 }
 
 export type Modal =
-  | { tipo: 'cobro'; medio: 'Efectivo' | 'Getnet' | 'Pago offline' | 'Voucher del garzón'; recibido?: number; comprobante?: string; voucher?: Voucher; estado: 'ingresando' | 'listo' | 'esperando' | 'aprobado' }
+  | { tipo: 'cobro'; medio: 'Efectivo' | 'Getnet' | 'Pago offline' | 'Voucher del garzón'; garzon?: string; recibido?: number; comprobante?: string; voucher?: Voucher; estado: 'ingresando' | 'listo' | 'esperando' | 'aprobado' }
+  | { tipo: 'beneficio'; estado: 'seleccion' | 'ingreso' | 'consulta' | 'aplicado'; codigo: string; digitos?: number }
+  | { tipo: 'cierreMesa'; estado: 'garzon'; garzones: string[]; garzon?: string }
+  | { tipo: 'cierreMesa'; estado: 'medio'; garzon: string }
   | Resultado
   /** Apertura de caja: el cajero cuenta el efectivo del cajón y declara el fondo. */
   | { tipo: 'apertura'; turno: string; billetes: { valor: number; cantidad?: number }[]; estado: 'contando' | 'lista' }
-  | { tipo: 'sincronizar'; pendientes: number; total: number }
   | { tipo: 'kds'; estacion: string; pedidos: { titulo: string; detalle: string[]; estado: 'Confirmado' | 'En preparación' | 'Preparado'; minutos: number }[] }
-  /** Cierre ciego. confirmar: pide confirmar lo contado antes de enviarlo (no se puede cambiar después). */
-  | { tipo: 'cierre'; contado?: number; confirmar?: boolean; enviado: boolean }
+  | CierreTurno
   | Devolucion
   | MovimientoEfectivo;
 
+/** El cierre ciego solo recibe lo contado y los importes del voucher del terminal. */
+export interface CierreTurno {
+  tipo: 'cierre';
+  estado: 'contando' | 'contada' | 'imprimiendo' | 'debito' | 'credito' | 'enviado';
+  grupos: { nombre: string; piezas: { valor: number; cantidad?: number }[] }[];
+  contado: number;
+  getnet: { lote: string; debito: number; credito: number };
+}
+
 /**
  * Devolución de una venta anterior. Siempre pide permiso de Supervisor y genera una nota de crédito
- * unida a la boleta original. estado: eligiendo → autorizando → nota.
+ * unida a la boleta original. estado: eligiendo → elegido → autorizando → nota.
  */
 export interface Devolucion {
   tipo: 'devolucion';
@@ -89,8 +106,9 @@ export interface Devolucion {
   detalle: string; // fecha, monto y medio de la venta original
   vuelve: { nombre: string; precio: number; cantidad: number; maximo: number }[];
   reembolso: 'Efectivo' | 'Reverso en tarjeta';
-  motivo: string;
-  estado: 'eligiendo' | 'autorizando' | 'nota';
+  motivos: string[];
+  motivo?: string;
+  estado: 'eligiendo' | 'elegido' | 'autorizando' | 'nota';
   supervisor?: string;
   /** Nota de crédito emitida (estado «nota»). */
   nota?: { folio: string; fecha: string; atendio: string; autorizo: string; bodega: string };
@@ -127,6 +145,8 @@ export interface Fotograma {
   conexion: 'en-linea' | 'sin-conexion' | 'sincronizando';
   folios?: number;
   pendientes?: number;
+  /** Ventas guardadas al volver la conexión. El avance aparece en el encabezado. */
+  totalEnvios?: number;
   /**
    * Estados que se repiten solos, cada pocos segundos, en las píldoras de conexión y de folios
    * (las dos listas avanzan juntas). Reemplazan a conexion y folios en el encabezado.
@@ -432,8 +452,9 @@ export interface VistaFinanzas {
   ventasEfectivo: { monto: number; ventas: number };
   salidas: { motivo: string; monto: number }[];
   contado: number;
-  medios: { medio: string; monto: number; ventas: number }[];
-  externos: { medio: string; monto: number }[];
+  getnet: CierreTurno['getnet'];
+  offline: { monto: number; ventas: number; comprobante: string; numero: string };
+  correccion: { numero: string; supervisor: string; hora: string };
   ventas: { hora: string; numero: string; medio: string; monto: number; antes?: string }[];
   estado: 'revisando' | 'cambiada' | 'autorizada';
 }

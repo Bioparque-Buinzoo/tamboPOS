@@ -8,6 +8,20 @@ tamboPOS conecta estos tres recorridos con el inventario y el cierre de turno. C
 
 > **Estado del proyecto**
 > Estamos definiendo y probando los flujos con las áreas de operación. La demostración simula las ventas, los cobros y la emisión tributaria. Los requisitos pendientes se validarán en terreno antes del piloto.
+
+## Un día en la caja
+
+La demostración sigue a Camila desde el conteo del fondo hasta la revisión de Finanzas. El relato dura 3 minutos y 22 segundos. Se puede pausar, avanzar, volver atrás o elegir uno de los nueve capítulos. Durante la devolución se puede cambiar el motivo y comprobar que la nota de crédito conserve la selección.
+
+| Hora en la jornada | Qué se puede comprobar |
+|---|---|
+| 08:00 · Apertura | Camila elige su tienda y su caja. El fondo declarado suma $20.000. |
+| 11:42 · Sin internet | La caja conserva dos ventas. Camila cobra la siguiente con el terminal de respaldo, registra el comprobante y entrega la boleta. Al volver la señal, la barra superior muestra la sincronización de las tres ventas. |
+| 16:11 · Beneficios | El código de ejemplo aplica un 20 % de descuento a una polera y un peluche. El total baja de $27.980 a $22.384. |
+| 18:31 · Cierre de turno | El conteo incluye el fondo y las ventas en efectivo, descontando los retiros. El comprobante de cierre de Getnet aporta los totales de débito y crédito. |
+| 19:50 · Restaurante | El cajero identifica al garzón antes de registrar el medio de pago. Si recibe $50.000 por una cuenta de $49.400, entrega $600 de vuelto. Si el pago se hizo en el terminal, verifica el comprobante. |
+| 20:05 · Finanzas | Una venta en efectivo de $3.490 quedó anotada como Pago offline. Finanzas corrige el registro con autorización y conserva el comprobante de la venta externa. |
+
 ## 🔐 Portal y accesos de tamboPOS
 
 El portal presenta el producto y permite iniciar sesión. El acceso operativo depende del perfil de la persona, el local y la estación asignada.

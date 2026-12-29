@@ -108,3 +108,11 @@ a { color: inherit; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* La pausa también detiene los indicadores animados dentro de la maqueta. */
+app-dia .en-pausa .marco *,
+app-dia .en-pausa .marco *::before,
+app-dia .en-pausa .marco *::after {
+  animation-delay: -10s !important;
+  animation-play-state: paused !important;
+}

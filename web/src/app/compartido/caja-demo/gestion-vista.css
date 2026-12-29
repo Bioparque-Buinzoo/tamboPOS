@@ -88,25 +88,26 @@ p { margin: 0; }
 /* Finanzas */
 .finanzas { flex-direction: row; }
 .finanzas .columna { flex: none; width: 360px; gap: 10px; }
-.fila { display: flex; justify-content: space-between; font-size: 12.5px; }
+.finanzas .rotulo { font-size: 12px; }
+.finanzas small { font-size: 12px; }
+.fila { display: flex; justify-content: space-between; font-size: 15px; }
 .fila.esperado { color: var(--texto-suave); border-top: 1px dashed var(--borde-claro); padding-top: 6px; }
 .resultado-f { font-family: var(--fuente-titulo); font-size: 26px; font-weight: 700; padding: 6px 12px; border-radius: 12px; }
 .resultado-f.falta { color: var(--estado-error); background: var(--estado-error-fondo); }
 .resultado-f.sobra { color: var(--estado-aviso); background: var(--estado-aviso-fondo); }
 .resultado-f.cuadra { color: var(--estado-ok); background: var(--estado-ok-fondo); }
-.medios-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.medios-f span { padding: 9px 10px; border-radius: 12px; background: var(--fondo-blanco); box-shadow: 0 0 0 1px var(--borde-claro); }
-.medios-f b { display: block; font-size: 14px; margin: 2px 0; }
 .ventas-f { flex: 1; min-width: 0; gap: 0; }
 .ventas-f .p-cabeza { margin-bottom: 6px; }
 .buscar-f { font-size: 11.5px; color: var(--texto-suave); padding: 6px 11px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--borde-claro); }
-.venta-f { display: grid; grid-template-columns: 44px 1fr auto 80px; align-items: center; gap: 8px; padding: 9px 8px; border-bottom: 1px solid var(--borde-claro); font-size: 12.5px; }
+.venta-f { display: grid; grid-template-columns: 48px 1fr auto 80px; align-items: center; gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--borde-claro); font-size: 14px; }
 .venta-f b { text-align: right; }
 .venta-f .numero { color: var(--acento-sobre-claro); font-weight: 600; }
 .venta-f.cambiada { background: var(--app-seleccion); border-radius: 10px; box-shadow: inset 3px 0 0 var(--app-primario); }
-.antes { grid-column: 2 / -1; color: var(--texto); font-weight: 600; }
-.medio-f { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--fondo-claro); }
+.venta-f.revisar { background: var(--estado-aviso-fondo); border-radius: 10px; box-shadow: inset 3px 0 0 var(--estado-aviso); }
+.finanzas .antes { grid-column: 2 / -1; color: var(--texto); font-size: 15px; font-weight: 600; }
+.medio-f { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--fondo-claro); }
 .medio-f[data-medio='Efectivo'] { background: var(--estado-ok-fondo); color: var(--estado-ok); }
-.medio-f[data-medio='Tarjeta'] { background: color-mix(in oklab, var(--estado-info) 12%, white); color: var(--estado-info); }
+.medio-f[data-medio='Débito'], .medio-f[data-medio='Crédito'] { background: var(--categoria-4); }
 .pie-f { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.supervisor { font-size: 12px; padding: 8px 11px; border-radius: 10px; background: var(--estado-aviso-fondo); }
+.supervisor { padding: 8px 11px; border-radius: 10px; background: var(--estado-aviso-fondo); }
+.pie-f p { font-size: 14px; }

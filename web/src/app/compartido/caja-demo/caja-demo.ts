@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  effect,
   signal,
   viewChild,
 } from '@angular/core';
@@ -28,17 +29,18 @@ export const ALTO_LIENZO = 660;
 /**
  * Maqueta de una pantalla de tamboPOS con datos ficticios.
  * Se dibuja a 1040×660 y se escala al ancho de su contenedor.
- * Es solo una ilustración: no tiene botones funcionales.
+ * El selector de motivos del recorrido es local. Ninguna acción se registra en caja.
  */
 @Component({
   selector: 'app-caja-demo',
   imports: [DineroPipe, Marca, NgTemplateOutlet, PlanoSalonComponent, ComandasPapel, IngresoCaja, GestionVista, MovilDemo, GetnetDemo],
   templateUrl: './caja-demo.html',
-  styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css', './tv.css'],
-  host: { 'aria-hidden': 'true', '[style.--alto-lienzo.px]': 'alto' },
+  styleUrls: ['./caja-demo.css', './encabezado.css', './dialogos.css', './tv.css', './cierre-turno.css'],
+  host: { '[attr.aria-hidden]': 'permiteMotivo() ? null : true', '[style.--alto-lienzo.px]': 'alto' },
 })
 export class CajaDemo {
   readonly pantalla = input.required<Pantalla>();
+  readonly segundosEscena = input<number>();
 
   protected readonly alto = ALTO_LIENZO;
   protected readonly impuesto = cliente.impuesto;
@@ -65,6 +67,18 @@ export class CajaDemo {
     () => (this.f()?.lineas ?? []).filter((l) => l.estado === 'nueva').reduce((s, l) => s + l.cantidad, 0),
   );
   protected readonly modal = computed<Modal | null>(() => this.f()?.modal ?? null);
+
+  protected readonly permiteMotivo = computed(() => {
+    const m = this.modal();
+    return this.segundosEscena() != null && m?.tipo === 'devolucion'
+      && (m.estado === 'eligiendo' || m.estado === 'elegido');
+  });
+
+  protected readonly eleccion = signal<string | undefined>(undefined);
+  protected readonly motivo = computed(() => {
+    const m = this.modal();
+    return m?.tipo === 'devolucion' ? this.eleccion() ?? m.motivo : undefined;
+  });
 
   /** Apertura de caja: suma de lo contado hasta ahora. */
   protected readonly fondoDeclarado = computed(() => {
@@ -112,6 +126,11 @@ export class CajaDemo {
   });
 
   constructor() {
+    // Conservar la elección hasta la nota y reiniciarla al cambiar de escena.
+    effect(() => {
+      if (this.modal()?.tipo !== 'devolucion') this.eleccion.set(undefined);
+    });
+
     const host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
     const destroy = inject(DestroyRef);
     afterRenderEffect({ read: () => this.medirFlecha() });

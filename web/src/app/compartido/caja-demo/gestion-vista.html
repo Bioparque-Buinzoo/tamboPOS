@@ -211,38 +211,48 @@
           } @else {
             <p class="resultado-f cuadra">✓ Cuadra $0</p>
           }
-          <small>{{ v.estado === 'autorizada' ? 'Queda registrada en el turno. Se informa a la jefatura de Retail.' : 'Siguiente paso: revisar las ventas en efectivo del turno.' }}</small>
+          <small>{{ v.estado === 'autorizada' ? 'El efectivo esperado coincide con la declaración.' : 'Revisar los pagos offline y sus comprobantes.' }}</small>
         </section>
-        <div class="medios-f">
-          @for (m of v.medios; track m.medio) {
-            <span><small>{{ m.medio }}</small><b class="cifra">{{ m.monto | dinero }}</b><small>{{ m.ventas }} ventas</small></span>
-          }
-        </div>
         <section class="panel">
-          <p class="rotulo">Pagos con terminal externo informados</p>
-          @for (x of v.externos; track x.medio) { <p class="fila"><span>{{ x.medio }}</span><span class="cifra">{{ x.monto | dinero }}</span></p> }
-          <small>No suman efectivo.</small>
+          <p class="rotulo">Cierre de Getnet · Lote {{ v.getnet.lote }}</p>
+          <p class="fila"><span>Débito</span><span class="cifra">{{ v.getnet.debito | dinero }}</span></p>
+          <p class="fila"><span>Crédito</span><span class="cifra">{{ v.getnet.credito | dinero }}</span></p>
+          <p class="fila esperado"><span>Total Getnet</span><b class="cifra">{{ v.getnet.debito + v.getnet.credito | dinero }}</b></p>
+        </section>
+        <section class="panel">
+          <p class="rotulo">Terminal de respaldo</p>
+          <p class="fila"><span>Pago offline · {{ v.offline.ventas }}</span><b class="cifra">{{ v.offline.monto | dinero }}</b></p>
+          <small>Comprobante verificado · {{ v.offline.comprobante }} de la venta {{ v.offline.numero }}</small>
         </section>
       </div>
       <section class="panel ventas-f">
         <header class="p-cabeza"><strong>Ventas del turno</strong><span class="buscar-f">Monto, autorización o folio</span></header>
         @for (x of v.ventas; track x.numero) {
-          <div class="venta-f" [class.cambiada]="x.antes">
+          <div class="venta-f" [class.cambiada]="x.antes" [class.revisar]="x.numero === v.correccion.numero && !x.antes">
             <span class="cifra tenue">{{ x.hora }}</span>
             <span class="cifra numero">{{ x.numero }}</span>
             <span class="medio-f" [attr.data-medio]="x.medio">{{ x.medio }}</span>
             <b class="cifra">{{ x.monto | dinero }}</b>
-            @if (x.antes) { <small class="antes">Antes: {{ x.antes }} · venta con débito que quedó como efectivo</small> }
+            @if (x.antes) {
+              <small class="antes">{{ x.antes }} → {{ x.medio }}</small>
+            } @else if (x.numero === v.correccion.numero) {
+              <small class="antes">Sin cargo en el terminal de respaldo</small>
+            }
           </div>
         }
         <footer class="pie-f">
           @switch (v.estado) {
-            @case ('revisando') { <span class="boton grande apagado">Autorizar cambios y cerrar revisión</span> }
+            @case ('revisando') {
+              <p class="aviso-ambar">La cajera registró la venta {{ v.correccion.numero }} como Pago offline. El cliente pagó en efectivo.</p>
+              <span class="boton grande">Corregir medio de pago</span>
+            }
             @case ('cambiada') {
-              <p class="supervisor">Supervisor: <b>paula.soto</b> · Motivo: <b>Venta con débito registrada como efectivo</b></p>
+              <p class="supervisor">Supervisora · <b>{{ v.correccion.supervisor }}</b><br>Venta en efectivo registrada por error como Pago offline.</p>
               <span class="boton grande">Autorizar 1 cambio y cerrar revisión</span>
             }
-            @case ('autorizada') { <p class="cuadra">✓ Corrección autorizada y auditada · Rosa Fuentes · 18:51 · Antes: Efectivo → Tarjeta. No genera otro cobro.</p> }
+            @case ('autorizada') {
+              <p class="cuadra">✓ Corrección registrada a las {{ v.correccion.hora }} · Autorizó {{ v.correccion.supervisor }}.<br>Se conserva la venta {{ v.correccion.numero }} sin repetir el cobro.</p>
+            }
           }
         </footer>
       </section>

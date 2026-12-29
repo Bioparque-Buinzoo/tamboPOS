@@ -1,0 +1,57 @@
+/* La cifra del cajón proviene del conteo. El terminal aporta solo sus dos medios. */
+.dialogo.cierre-turno { width: 656px; padding: 22px; gap: 16px; }
+.cierre-turno .d-cabeza strong { font-size: 21px; }
+.cierre-turno .d-cabeza span { font-size: 14px; color: var(--texto-suave); }
+.cierre-ayuda { font-size: 16px; padding: 12px 14px; background: var(--fondo-claro); border-radius: 12px; }
+.cierre-conteo { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 22px; }
+.cierre-conteo .conteo { table-layout: fixed; }
+.cierre-conteo .conteo th { font-size: 12px; padding: 6px; letter-spacing: .025em; }
+.cierre-conteo .conteo td { font-size: 16px; padding: 5px 6px; }
+.cierre-conteo .celda { width: 60px; height: 30px; line-height: 30px; text-align: center; vertical-align: middle; }
+.cierre-conteo .pendiente:first-child .celda { box-shadow: inset 0 0 0 2px var(--app-primario); }
+.cierre-contado {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-radius: 12px; background: var(--app-seleccion);
+  font-weight: 600; font-size: 16px;
+}
+.cierre-contado b { font-size: 25px; }
+.cierre-turno .d-boton, .cierre-turno .ok-texto { font-size: 16px; }
+.cierre-turno .ok-texto { text-align: center; padding: 12px; }
+
+/* El voucher sale por la ranura y destaca el medio que se está cargando. */
+.cierre-getnet { display: grid; grid-template-columns: 272px 1fr; gap: 28px; align-items: center; }
+.cierre-terminal { padding-top: 12px; background: var(--fondo-claro); border-radius: 14px; overflow: hidden; }
+.cierre-rollo { width: 214px; margin: auto; overflow: hidden; }
+.cierre-rollo .voucher {
+  font-size: 14px; padding: 18px 14px 12px; line-height: 1.65;
+  mask: none; border-inline: 1px solid var(--borde-claro); border-top: 2px dashed var(--borde-claro);
+}
+.cierre-rollo .v-fila { padding: 3px; }
+.cierre-turno[data-paso='imprimiendo'] .voucher { animation: imprimir-cierre 1.7s steps(32) both; }
+@keyframes imprimir-cierre { from { transform: translateY(95%); } }
+.cierre-maquina {
+  position: relative; margin: auto; width: 246px;
+  padding: 22px 14px 0; border-radius: 18px 18px 0 0;
+  background: linear-gradient(150deg, #ed3338, #d8161d 55%, #ad1118);
+}
+.cierre-maquina::before {
+  content: ''; position: absolute; top: 0; left: 9px; right: 9px;
+  height: 7px; border-radius: 6px; background: #291315;
+}
+.cierre-maquina b {
+  display: block; text-align: center; padding: 14px 4px; border-radius: 12px 12px 0 0;
+  border: 7px solid var(--texto); border-bottom: 0;
+  color: var(--estado-ok); background: var(--estado-ok-fondo); font-size: 16px;
+}
+.cierre-totales { display: grid; gap: 12px; font-size: 15px; }
+.cierre-totales strong { font-size: 20px; }
+.cierre-totales > div {
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 11px; padding: 11px 14px; font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--borde-claro);
+}
+.cierre-totales b { font-size: 22px; }
+.cierre-turno[data-paso='debito'] .cierre-debito,
+.cierre-turno[data-paso='credito'] .cierre-credito {
+  background: var(--app-seleccion); box-shadow: inset 0 0 0 2px var(--app-primario);
+}

@@ -1,8 +1,10 @@
 # Diseño de pantallas de tamboPOS
 
-**Especificación visual de cada pantalla** · 23 de diciembre de 2026 · Uso interno de Desarrollo
+**Especificación visual de cada pantalla** · actualizada el 29 de diciembre de 2026 · Uso interno de Desarrollo
 
-La maqueta de tamboPOS muestra la venta, el cobro, el corte de internet, la reconexión, Getnet en mesón, rondas y cocina, el beneficio, el traspaso y su conteo, la devolución con nota de crédito, el retiro de efectivo, el cierre ciego, la revisión de Finanzas, la merma, el kardex, qué reponer, el tablero, la puesta en marcha, las vistas en el celular, la app en la máquina Getnet, el cierre de mesa con el voucher del garzón, la solicitud de traspaso 6629 en Inventario y los paneles de la portada. Los flujos representan una jornada de trabajo y no realizan operaciones reales.
+tamboPOS mantiene los productos, el total y la acción principal a la vista mientras el operador trabaja. Este diseño cubre la venta en tiendas, el mesón de Alimentos y Bebidas (AABB), el restaurante, la cocina, el inventario y la gestión del dinero.
+
+La demostración «Un día» simula operaciones de una jornada en Buinzoo. El prototipo de caja deberá responder a la lectura de productos, las decisiones de cada perfil y las confirmaciones del terminal y del facturador.
 
 Los montos de ejemplo están en CLP. El **color de acción** indica selección, botón principal o foco. El **ámbar** señala una advertencia o algo pendiente. El **verde** confirma un resultado o destaca el vuelto. El **rojo** destaca faltantes, stock bajo, errores y acciones de eliminación. Acompañar cada estado de texto y símbolo.
 
@@ -32,9 +34,9 @@ Los montos de ejemplo están en CLP. El **color de acción** indica selección, 
 - **Chips de categoría.** Fila de píldoras. La activa va oscura con texto claro. Las demás, blancas con borde fino.
 - **Tarjeta de producto.** Rejilla de 3 columnas con 10 px de separación. Arriba, un bloque de color pastel de 78 px con la inicial grande. Una píldora de existencias en la esquina superior derecha, que pasa a rojo suave con stock bajo. Abajo, nombre, precio en negrita y categoría en texto suave.
 - **Línea de la cuenta.** Ficha con la inicial a la izquierda. Al centro, nombre y precio unitario en suave. A la derecha, el importe en negrita y, debajo, el control de cantidad («−», cifra y «+» en un recuadro de borde fino). Junto a él, una papelera de 26 px con fondo rojo muy suave.
-- **Bloque del total.** Separador superior. Filas de subtotal e impuesto en 12 px suave. Línea punteada. «Total» en 14 px y el monto en 30 px. Debajo, el botón principal de 50 px, de ancho completo, con icono y «Cobrar» a la izquierda y el atajo «F9» a la derecha en una insignia translúcida. Debajo, «Descuento» y «Ventas del turno» miden 32 px y llevan un borde fino.
-- **Globos de ayuda guiada.** Fondo del color de acción o muy oscuro, radio de 10 px y ancho máximo de 270 a 330 px. Arriba, una barra segmentada de 4 tramos que marca el paso. Título en negrita, texto de 12 px y una franja interior con la acción pedida («Toca un producto»). Abajo a la derecha, «Saltar paso». Arriba a la derecha, «×». La flecha es un rombo de 12 px sobre el borde, apuntando al elemento. El globo va debajo del elemento, o encima si falta espacio. El elemento guiado recibe un halo de 4 px del color de acción al 40 a 55 %.
-- **Diálogos.** Velo oscuro al 50 % sobre toda la caja. Panel blanco centrado de 360 px, 400 px con formulario y 560 a 650 px con comprobante. Encabezado con rótulo corto en mayúsculas, título y botón «×» de 26 px. El cobro presenta el total sobre fondo suave, medios de pago en tres botones de 34 px, campo de monto de 40 px, montos rápidos en 4 botones de 30 px («Exacto» con su atajo), líneas de resultado y acción principal de 46 px abajo del todo.
+- **Bloque del total.** IVA incluido, «Total» en 14 px y monto en 30 px. Cuando hay descuento, se agregan el subtotal y la rebaja. Debajo, botón principal de 50 px de alto, importe y «F9». En Retail y AABB, **Pago** va sobre Propina, Descuento y Cobrar con QR. Sin conexión queda **Pago offline**. En Restaurante, la acción principal depende de la ronda y la mesa. Abajo van Dividir cuenta, Transferir mesa, Descuento y Pago.
+- **Globos de ayuda.** Fondo oscuro, radio de 10 px, ancho máximo de 270 px y texto de 12 px. La flecha es un rombo de 12 px sobre el borde. El globo se coloca bajo el buscador o sobre el botón de pago.
+- **Diálogos.** Velo oscuro sobre la caja y panel blanco centrado. El ancho base es 360 px. El resultado usa 380 px, la apertura 400 px y el comprobante con su formulario 650 px. En un pago se ve el total, los medios disponibles, el campo de importe o de comprobante, el resultado y la acción de confirmación.
 - **Avisos.** Franja bajo el encabezado, de ancho completo y con texto de 12 px en negrita. El ámbar indica advertencia y el verde confirma el resultado. Dentro de un diálogo, el mensaje va como línea de texto verde bajo el botón.
 - **Estados vacíos.** Icono grande y tenue, centrado en la zona. Título corto y una línea de instrucción en suave. La cuenta indica «Cuenta vacía · Escanea o toca un producto para comenzar».
 
@@ -49,36 +51,58 @@ Los montos de ejemplo están en CLP. El **color de acción** indica selección, 
 
 ## Portada de tambopos.app
 
-La portada de tamboPOS avanza con el desplazamiento del visitante. La cabecera permite iniciar sesión desde cualquier escena.
+En `/`, la portada dedica una pantalla al recorrido «Un día». La demostración cubre la jornada de las 08:00 a las 20:12 en **3 min 22 s (202 s)**.
 
 | Bloque | Diseño |
 |---|---|
-| Barra superior | Fija, de 64 px, translúcida con desenfoque de 14 px. Ancho máximo de 88 rem. Marca de texto a la izquierda, enlaces a las secciones al centro (se ocultan bajo 760 px) e **Iniciar sesión** con el color de acento a la derecha. Sin logos. |
-| Recorrido «Un día» | Sección alta (unas 55 pantallas) con una escena fija de pantalla completa. La distribución reserva dos columnas para el texto a la izquierda (1 parte) y la caja dentro de un marco a la derecha (1,65 partes). Al abrir se ven el antetítulo, el titular grande, la bajada y un enlace a ingresar, con la caja entera y difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de las 8:00. El panel izquierdo solo dice «Bienvenido a tamboPOS», sin local ni caja, y el formulario pide RUT y clave. Tras entrar, una tarjeta flotante muestra «Tienes acceso a Retail» y pide la tienda y la caja, con su estado abierta o cerrada. Luego cada escena muestra el lugar con un punto de acento, un reloj grande, el título del capítulo y su texto. Abajo, una barra de avance segmentada de 3 px por escena. Botón «Saltar el recorrido» para teclado. Abajo al centro, una sola píldora oscura y translúcida muestra en reposo «Desplázate para avanzar el día» con un ratón animado. Al desplazarse cambia a «Salta el día completo», con una flecha en círculo de acento, que pasa a la sección siguiente. Vuelve a «Desplázate» tras 3 s quieto y no cambia mientras el puntero o el foco están encima. En la última escena muestra solo «Volver al inicio del día», con una flecha hacia arriba, que lleva a las 8:00. Restaurante va al final de la tarde, entre el cierre ciego y Finanzas. Fondo animado de bloques. |
-| Cámara | En cada paso la caja se acerca a la zona que importa (buscador, cuenta, cobro, diálogo, apertura, voucher, panel lateral, máquina Getnet con su flujo) en 950 ms. El inicio de sesión y el plano del restaurante se ven enteros. |
-| Puente | Fondo oscuro profundo. Una frase grande centrada (1,9 a 3,7 rem) se enciende palabra a palabra al desplazar, del 22 % de opacidad al 100 %. |
-| Zona clara | Inventario, Dinero y Tablero. Dos columnas (1,15 y 1 partes). Inventario destaca una cifra gigante (6 a 10 rem) en el color de la aplicación y, debajo, una maqueta que muestra el traspaso 6629 desde la bandeja de solicitudes, la fila que se abre y el detalle con bodegas, log de eventos y líneas, con flechas grandes «Avanzar» a la derecha y «Retroceder» a la izquierda. Inventario y Dinero llevan el nombre del módulo en grande, como el lugar del recorrido. Dinero avanza por pasos con forma de botón. El elegido se ve presionado. Tablero muestra tarjetas de indicadores con su serie. |
-| Lo que hace | Fondo oscuro. Titular grande centrado (2,4 a 4,6 rem) y grupos Caja, Bodega, Cocina y Control con sus funciones. |
-| Rubros | Fondo oscuro. Pestañas navegables con flechas del teclado y un panel por rubro con su pantalla y, si tiene varias, un selector de vistas para Retail (caja y venta en POS Pago), AABB (pedido y venta en POS Pago), Restaurante (salón y Comandar y Precuenta en POS Pago), Cocina (comandas impresas de Pastas, Parrilla y Postres con la de Armado que junta todo saliendo de la impresora, y la pantalla de cocina dibujada como una TV), Bodega (merma en local, kardex, qué reponer y transferencia) y Administración (tablero, productos, puesta en marcha y celular). |
-| Preguntas | Título fijo a la izquierda mientras se desplazan las preguntas a la derecha. |
-| Cierre | Fondo animado de bloques. Titular centrado y dos tarjetas en columnas (máximo 52 rem) que llevan a **Iniciar sesión**. Pie al final. |
+| Barra superior | Marca a la izquierda, **Un día** y enlaces de producto en el centro e **Iniciar sesión** a la derecha. Hasta 820 px de ancho aparece el botón de menú. La marca y **Un día** vuelven a la apertura. El acceso abre `/ingresar`. |
+| Apertura | Foto de la caja de Retail, titular «Ponle play a un día completo en tamboPOS» y **Reproducir**. La jornada espera la decisión del visitante. Al empezar, la foto se atenúa. |
+| Recorrido | A la izquierda, hora y lugar en color de acento, titular y relato. A la derecha, maqueta en un marco de proporción 1040 × 660. En vertical, el texto se centra sobre la maqueta. El texto puede cambiar varias veces durante una escena. |
+| Navegación | La línea de tiempo tiene 9 capítulos. El índice **Escenas** lista 15 escenas de operación y una despedida, cada una con hora, título y posición. Hasta 960 px de ancho o 520 px de alto, la hora y el título actuales abren el índice. |
+| Controles | Reproducir o pausar, saltar diez segundos en ambos sentidos, silenciar o reactivar la voz, arrastrar la barra, cambiar la velocidad de 0,75× a 2× y ampliar a pantalla completa si el navegador lo permite. |
+| Narración | La narración pregrabada marca el tiempo incluso silenciada. Ante un error de carga, el relato continúa en pantalla y un aviso ofrece reintentar desde el altavoz. Ocultar la pestaña pausa la reproducción. |
+| Cámara | El encuadre cambia en 550 ms a velocidad normal. El aviso sin conexión y **Descuento** se presentan primero en la caja completa, con un acercamiento de un segundo. El ingreso y el plano se ven enteros. Con movimiento reducido, la cámara cambia de inmediato. |
+| Despedida | A los 03:11 la maqueta da paso a «Eso fue un día en la caja.» y un resumen de bodega, efectivo, permisos y cifras por local. A los 03:22 siguen visibles **Explorar el producto** y **Volver a ver**. |
 
-Titulares de sección de 2,1 a 3,9 rem con interlineado de 1,02. La composición pasa a una columna bajo 1024 px y se compacta bajo 768 px. Con movimiento reducido el recorrido se lee sin animaciones.
+### Página de producto (`/producto`)
+
+La vista de producto comienza en Inventario. **Explorar el producto** y **Lo que hace** llevan a `/producto#inventario`. El visitante puede seguir leyendo al desplazarse o saltar a `/producto#rubros` y `/producto#preguntas`.
+
+| Bloque | Diseño |
+|---|---|
+| Cabecera | Barra fija translúcida de 64 px con marca, enlaces e **Iniciar sesión**. Hasta 759 px de ancho, los enlaces ocupan una segunda fila. |
+| Inventario (`#inventario`) | El contador sube a 47 peluches de jaguar en Retail. Se recibieron 60, se vendieron 11 y se registraron 2 mermas. Al entrar en pantalla, la bandeja destaca la solicitud 6629 tras 1,6 s y muestra su detalle 1,1 s después. **Avanzar** abre la solicitud y **Retroceder** vuelve a la bandeja. Con movimiento reducido aparece el detalle directamente. |
+| Dinero (`#dinero`) | Alterna cada 5 s entre **Cierre ciego** y **Revisión de Finanzas** mientras el panel está visible. Seleccionar una pestaña detiene el avance. Hay controles de pausa y reanudación. Con movimiento reducido empieza en pausa. |
+| Tablero (`#tablero`) | Cuatro tarjetas sobre fondo claro para ventas, folios, pendientes de envío y ticket promedio. |
+| Funciones (`#que-hace`) | Fondo oscuro. Titular grande centrado y grupos Caja, Bodega, Cocina y Control con sus funciones. |
+| Rubros (`#rubros`) | Pestañas navegables con clic o flechas del teclado. Cada rubro abre su primera vista. Retail y AABB muestran caja y venta en POS Pago. Restaurante incluye salón, comandas y precuenta. Cocina permite comparar pantalla y comandas impresas. Bodega incluye merma, kardex, reposición y transferencia. Administración ofrece tablero, productos, puesta en marcha y celular. |
+| Preguntas (`#preguntas`) | En escritorio, título fijo a la izquierda y preguntas desplegables a la derecha. |
+| Cierre | Fondo animado de bloques. Titular centrado y dos tarjetas en columnas (máximo 52 rem) que llevan a **Iniciar sesión** y **Ver preguntas**. Pie al final. |
+
+Titulares de sección de 2,1 a 3,9 rem con interlineado de 1,02. Bajo 1024 px, el tablero y los grupos de funciones pasan de cuatro a dos columnas. Bajo 768 px, las secciones se apilan en una columna.
 
 ## Venta guiada y pago
 
-**Distribución.** La pantalla incluye el lateral, encabezado, catálogo a la izquierda (buscador, chips, 3 columnas de producto) y cuenta de 330 px a la derecha.
+**Apertura, 08:00.** En la maqueta, Camila entra con RUT y clave, ve su acceso a Retail y elige Tienda Acceso principal y Caja 1. Cada caja indica si está abierta o cerrada. El recuento inicial deja un fondo de $20.000. Este ingreso de caja es independiente del formulario web en `/ingresar`.
 
-1. **Caja vacía.** Encabezado «Punto de venta», «Retail · Caja 02». La cuenta muestra su estado vacío. Subtotal y total en $0. «Cobrar» y «Descuento» apagados. «Ventas del turno» activo. El catálogo ofrece Peluche jirafa $12.990, Polera Buinzoo $9.990, Botella térmica $7.490, Gorro explorador $5.990.
-2. **Ayuda sobre el producto.** Globo bajo el buscador, con flecha hacia arriba y el paso 1 de 4. Título «Agrega lo que se lleva». Texto «Pasa el producto por el lector o tócalo en la lista». «Saltar paso» y «×» cierran la ayuda sin perder la cuenta. Halo sobre la rejilla. Sin velo.
-3. **Primera línea.** Entra el peluche con cantidad 1 y $12.990. El total pasa a $12.990 y el botón de cobro se activa. Subtotal y neto aparecen sobre el total.
-4. **Más líneas.** Entra la polera con su control de cantidad. Con tres artículos, la cuenta dice «3 líneas» y el total de ejemplo es $30.470. La lista se desplaza sola. El total y el botón no se mueven.
-5. **Ayuda sobre Cobrar.** El globo pasa sobre el total, con flecha hacia abajo y el paso 3 de 4. Título «Cobrar». Texto «Cuando esté todo en la cuenta, toca Cobrar». Halo sobre el botón.
-6. **Importe insuficiente.** Diálogo de 360 px. Rótulo «Cobro», título «Registrar pago» y «×». Caja suave «Total a cobrar $30.470». Los medios son Efectivo (activo), Débito y Crédito. Campo «Efectivo recibido». Los montos rápidos incluyen Exacto (F8), $20.000, $50.000 y $100.000. Opción «Imprimir comprobante · Sí / No». Si lo digitado no alcanza, una línea ámbar dice «Faltan $10.470» y el botón apagado dice «Cubre el total para confirmar».
-7. **Vuelto.** Con $50.000 recibidos aparece «Vuelto a entregar $19.530» en verde, con la cifra en 20 px. El botón verde indica «Confirmar venta · $30.470», con el icono de Enter. Tras el primer toque queda deshabilitado con el círculo giratorio. Un segundo toque o un segundo Enter no generan otro cobro.
-8. **Venta registrada.** Diálogo de 380 px, sin «×». Círculo verde con visto, «Venta registrada» y «$30.470 · vuelto $19.530». Caja suave con la boleta en cifras de ancho fijo. Hay indicadores separados para pago, boleta e impresión. Si algo falta, va tenue con «Imprime después». Botones «Otra copia» (borde) y «Siguiente venta» (color de acción), que deja la cuenta vacía.
+**Primera venta, 08:01.** El encabezado identifica Retail y Caja 1. La ayuda señala el buscador. El peluche jaguar agrega $12.990 a la cuenta y la botella reutilizable suma $8.990. Al ingresar la segunda línea, el total y **Pago $21.980** siguen visibles. La ayuda se desplaza sobre el botón.
 
-Con tarjeta, antes del resultado aparece el paso de Getnet con los estados Esperando terminal, Aprobado, Rechazado y Por conciliar. Sin internet, se habilita solo la boleta con «Pago offline» y se pide el comprobante del terminal externo.
+**Pago en efectivo, 08:02.** El diálogo muestra el total y tres medios, Efectivo, Getnet y Pago offline. En Efectivo, el campo «Recibido» tiene accesos rápidos de $10.000, $20.000, $30.000 y «Exacto».
+
+1. Con $20.000 se indica «Faltan $1.980» en ámbar y **Confirmar pago** queda deshabilitado.
+2. Con $30.000 se destaca el vuelto de $8.020 en verde y se habilita la confirmación.
+3. «Venta registrada» identifica la boleta `000124`, el pedido 1032, el medio, el vuelto y la impresión de boleta 1/1. **Nueva venta** permite continuar.
+
+**Mesón y cocina, 13:05 y 13:20.** En la primera escena, la caja envía el monto a Getnet por C2C. Durante «Confirmando el pago con el banco» ofrece **Revisar el intento**. «Pago aceptado» da paso al pedido 47 y la boleta `000318`. El resultado distingue la impresión de boleta 1/1 de la impresión de comandas 2/2. En la segunda escena, Martín toma el pedido 48 en la máquina Getnet, cobra con App to App e imprime la boleta `000319` en el mismo equipo.
+
+**Restaurante, 18:40 y 19:05.** El plano y la cuenta de la mesa 7 distinguen las rondas enviadas de los platos nuevos que recibe Cocina. Desde la máquina, Diego elige la mesa 12 y envía la comanda a Parrilla y Barra. La caja identifica la mesa y el equipo de origen.
+
+**Cierre de mesa, 19:50.** Para la mesa 7, **Cerrar mesa** muestra $49.400 y pregunta qué garzón cobró la cuenta. Tras elegir a Diego se presentan dos alternativas.
+
+- **Efectivo.** Al ingresar $50.000 se muestra un vuelto de $600. El aviso aclara que es un ejemplo y que la mesa sigue abierta.
+- **Tarjeta con voucher.** El pago del garzón ya fue aprobado. La flecha une el N° de operación con el campo. Al completar `000187` se habilita **Cerrar mesa y emitir boleta**. Aparecen «Mesa 7 cerrada», la boleta `000321` y **Volver al salón**. La caja no inicia un segundo cargo a Getnet.
+
+**Para el prototipo.** Evitar que un segundo toque o Enter duplique el cobro. Distinguir rechazo de pago por conciliar. Si hay un intento pendiente, permitir consultarlo antes de cobrar el saldo. Para una venta nueva sin internet, habilitar solo boleta con Pago offline cuando haya folios disponibles y exigir el comprobante del terminal de respaldo.
 
 ## Recepción de compra y despacho
 
@@ -93,72 +117,40 @@ Con tarjeta, antes del resultado aparece el paso de Getnet con los estados Esper
 
 ## Pérdida de internet
 
-**Distribución.** La caja de siempre. Bajo el encabezado aparece una franja de aviso de ancho completo y unos 36 px de alto, que empuja el contenido sin taparlo y siempre ocupa el mismo lugar.
+**Escena de las 11:42.** La caja mantiene el catálogo y la cuenta visibles. Primero se ve la pantalla completa y luego la cámara acerca el aviso ámbar bajo el encabezado. «Sin conexión · 2 ventas guardadas en el equipo» informa sobre esta caja. Arriba se ven 410 folios.
 
-**Componentes.** A la derecha del encabezado van la píldora de conexión, la de folios («12 folios») y el icono de sincronización con una insignia ámbar con el número de ventas pendientes. La franja ámbar lleva un triángulo y el texto «Sin internet · 12 folios disponibles · 3 ventas pendientes». Desde la insignia se abre el panel «Estado de la caja», una tarjeta flotante de unos 380 px anclada en la esquina inferior derecha.
+1. **Pago offline · Boleta.** Para una venta nueva de $9.990, Efectivo y Getnet aparecen tachados y deshabilitados. Se elige Pago offline y se cobra en el terminal de respaldo.
+2. **Comprobante aprobado.** A la izquierda, el voucher destaca el N° de operación. Una flecha lo une al campo de la derecha. **Guardar venta y emitir boleta** queda deshabilitado hasta ingresar `000123` como texto, con los ceros iniciales.
+3. **Venta registrada.** Boleta `000127`, pedido 1051, medio y operación, impresión 1/1 y aviso de envío al recuperar la conexión. Ahora hay tres ventas guardadas y 409 folios.
 
-- «Esta caja» muestra un punto de color y «Último envío confirmado a las 11:42».
-- «Pendientes» muestra ventas con boleta, hora y monto, por ejemplo `000123 · 11:44 · $18.900`.
-- Botón secundario «Reintentar envío».
+**Casos para el prototipo.** Si no hay folios válidos, detener el flujo antes de solicitar otro pago e indicar «Sin folios disponibles para esta caja». Con un intento de resultado desconocido, mostrar «Pago por confirmar · Revisa el intento anterior». Nunca ofrecer Pago offline como segundo cargo por el mismo saldo.
 
-**Estados.**
-
-1. **Aviso inicial.** Punto ámbar y «Sin internet. Las ventas se guardan en esta caja».
-2. **Pendientes.** La insignia y la franja suben con cada venta. Desde la tercera se agrega la antigüedad, por ejemplo «la más antigua, hace 8 min».
-3. **Sin folios.** Franja roja «Sin folios disponibles para esta caja». El botón de cobro se deshabilita.
-4. **Pago por confirmar.** Franja ámbar «Pago por confirmar · Revisa el intento anterior».
-5. **Envío atrasado.** Punto rojo y «sin enviar desde las 11:42».
-
-**Acciones.** «Cobrar» sigue en su lugar y habilita solo la boleta con «Pago offline». Antes de cerrar la venta, la caja pide el comprobante del terminal externo como texto, para conservar los ceros. Las opciones secundarias permiten abrir el panel y elegir «Reintentar envío».
-
-**Señales.** Ámbar con triángulo para pendiente. Rojo con círculo y exclamación para atraso o falta de folios. Verde con visto para enviado. La insignia numérica nunca va sola.
-
-**Microinteracciones.** La insignia hace un pulso corto al sumar una venta. La franja baja en 200 ms. El panel se cierra con Esc o tocando fuera. El lector sigue activo.
-
-**Regla.** El panel muestra solo esta caja y la hora de su último envío confirmado. Durante el corte no se listan otras cajas ni su estado.
+**Consulta opcional.** Desde el indicador de conexión, «Estado de esta caja» puede mostrar el último envío confirmado, la antigüedad de los pendientes y cada boleta con hora, monto y opción de reintentar el envío. Cerrar con Esc o tocando fuera. Durante el corte la información se limita al equipo local.
 
 ## Recuperación de la conexión
 
-**Distribución.** La misma caja del corte. La franja se transforma en vez de desaparecer, y el panel «Estado de la caja» se abre en el mismo lugar.
+**Escena de las 12:25.** El progreso está en el encabezado, en un indicador de 274 × 38 px con un símbolo giratorio y una barra de 3 px. El cambio de estado ocurre en segundo plano. La cuenta y el catálogo conservan su posición y el lector sigue disponible.
 
-**Componentes.** La franja pasa de ámbar al color de acción e indica «Conexión recuperada · Quedan 2 ventas por enviar». Al terminar pasa a verde e indica «Todo sincronizado · último envío 12:26». El icono de sincronización gira mientras envía y su insignia baja. En el panel, cada pendiente lleva su etiqueta de estado («En espera», «Enviando», «Recibida») y puede mostrar por separado venta, terminal y boleta electrónica. Botón de texto «Actualizar ahora».
+| Estado del indicador | Qué ocurre en caja |
+|---|---|
+| Sincronizando · 0 de 3 ventas | Vuelve la conexión. No se abre ningún panel. |
+| Sincronizando · 1 de 3 ventas | Se confirma el primer envío mientras Camila agrega una botella. |
+| Sincronizando · 2 de 3 ventas | Se confirma el segundo envío mientras agrega una polera. |
+| ✓ En línea · 3 ventas sincronizadas | El indicador pasa a verde y conserva la cuenta actual. |
 
-**Estados.**
-
-1. **Recién vuelve.** Franja «Conexión recuperada · Quedan 3 ventas por enviar» e insignia en 3.
-2. **Enviando.** Las filas pasan a «Enviando» con una barra fina animada.
-3. **Parcial.** La insignia baja solo con el acuse de recepción de cada venta. Una venta enviada sin acuse sigue en «Enviando».
-4. **Error.** La fila se tiñe de rojo con símbolo, «No se pudo enviar» y «Reintentar». La franja vuelve a ámbar.
-5. **Sin pendientes.** La insignia desaparece, la franja pasa a verde con visto y se pliega sola a los 5 s.
-
-**Acciones.** No hay acción obligatoria para el cajero. Nunca aparece un botón para cobrar de nuevo esas ventas.
-
-**Señales por fila.** Ámbar con reloj para «En espera», color de acción con flechas para «Enviando», verde con visto para «Recibida» y rojo con exclamación para error, siempre con su texto. Las recibidas se atenúan y se agrupan al final.
+**Para el prototipo.** Avanzar solo con el acuse de cada venta. En la consulta opcional, distinguir «En espera», «Enviando», «Recibida» y «No se pudo enviar». En caso de error, ofrecer reintentar el envío y conservar por separado los estados de la venta, la respuesta del terminal y la boleta. La sincronización nunca exige volver a cobrar.
 
 ## Cambio, devolución y autorización
 
-**Distribución.** Diálogo central de unos 760 px sobre la caja atenuada. El diálogo se divide en encabezado (20 % del alto), cuerpo en dos columnas iguales (50 %) y pie (30 %). La columna «Vuelve» va sobre fondo blanco y la columna «Se lleva», sobre un tono muy claro del color de acción.
+**Escena de las 12:40.** El capítulo **Cambios** abre la escena **Devolución** con el titular «¿Un cambio?». Sobre la caja atenuada, el diálogo de 700 px identifica «Boleta 000119 · Caja 1», fecha, importe y medio de origen.
 
-**Componentes.**
+1. **Artículo.** En «Vuelve» aparece un peluche jaguar de $12.990 con cantidad 1 de 1. «Se lleva» tiene buscador y lista vacía. El pie muestra el importe a favor del cliente y el reembolso por reverso en tarjeta.
+2. **Motivo.** Bajo el artículo se ofrecen tres botones de opción, «Producto defectuoso», «Regalo repetido» y «Compra por error». Solo se puede marcar uno. Hasta elegirlo, **Pedir autorización · devolver $12.990** se ve deshabilitado.
+3. **Selección.** El guion marca «Regalo repetido». El visitante puede elegir otra opción antes de la autorización. La fila elegida se resalta y el botón queda marcado. El cambio es local, se conserva hasta la nota de crédito y se reinicia al salir de la escena.
+4. **Autorización.** El diálogo superpuesto identifica el monto y la boleta, muestra el motivo elegido y solicita usuario y contraseña del Supervisor.
+5. **Resultado.** «Devolución registrada» muestra la nota de crédito `000041`, la boleta de origen, fecha, quién atendió y autorizó, motivo, artículo, monto y reverso en tarjeta. El cierre indica «Vuelve a bodega Retail».
 
-- **Encabezado.** Rótulo «Cambio o devolución» y la boleta original en cifras de ancho fijo, por ejemplo «Boleta 000214 · Caja 2». Debajo, fecha, hora, monto y «Cobrada en Retail». Botón de cerrar.
-- **Vuelve.** Una fila por artículo con miniatura, nombre («Peluche jaguar mediano»), precio unitario y selector de cantidad con tope («0 / 1»).
-- **Se lleva.** Campo para escanear o buscar y una lista vacía con «Lo que se lleva aparece aquí».
-- **Pie.** «A favor del cliente» con el monto grande en verde. El selector ofrece «Efectivo» o «Reverso en tarjeta». Botón principal ancho.
-
-**Estados.**
-
-1. **Inicial.** Cantidades en 0, monto en $0 y botón deshabilitado con el texto «Elige qué vuelve».
-2. **Artículo elegido.** La fila se resalta, el monto sube y el botón dice «Pedir autorización · devolver $12.990».
-3. **Cambio.** Con un artículo nuevo, la diferencia queda en verde «A favor del cliente» o ámbar «Cliente paga $3.000».
-4. **Autorización.** Un diálogo menor sobre el primero, con etiqueta ámbar «Requiere autorización de Supervisor», el título «Devolver $12.990 de la boleta 000214», motivo, usuario del Supervisor, contraseña y botón oscuro «Autorizar».
-5. **Error.** Campo con borde rojo y «Este usuario no tiene permiso de Supervisor». El diálogo no se cierra.
-6. **Confirmado.** Comprobante de la nota de crédito con folio propio, «De la boleta 000214», fecha, quién atendió, quién autorizó, la línea devuelta, el total y «Vuelve a bodega Retail».
-7. **Sin la venta original.** Durante un corte, el aviso ámbar indica «No se encontró la venta original en esta caja. Se validará al volver internet».
-
-**Microinteracciones.** El monto cambia con una transición de 150 ms. El diálogo de autorización entra con una leve escala y el foco parte en el usuario. Tras el primer toque, «Autorizar» queda en «Procesando…».
-
-**Regla.** Toda devolución genera una nota de crédito unida a la venta original y guarda el motivo, el operador y el número de la venta original. No hay vales de saldo a favor salvo que Operaciones lo apruebe.
+**Para el prototipo.** Sin unidades seleccionadas, deshabilitar la solicitud. Si el cliente se lleva otro artículo, mostrar el saldo a favor o lo que debe pagar. Un Supervisor sin permiso recibe un aviso junto al campo. Si falta la venta original durante un corte, indicar que se validará cuando vuelva la conexión. Conservar el número de la venta original, el motivo y el operador de cada devolución. Los vales de saldo a favor requieren aprobación de Operaciones.
 
 ## Conteo de un traspaso
 
@@ -178,9 +170,18 @@ Con tarjeta, antes del resultado aparece el paso de Getnet con los estados Esper
 
 ## Solicitud y aplicación del descuento
 
-Se coordinan la cuenta en la caja y el teléfono del autorizador.
+**Consulta de descuento, 16:11.** La caja muestra una polera y un peluche por $27.980. La cámara parte con la pantalla completa y destaca **Descuento** debajo de **Pago**.
 
-**En la caja.** La cuenta conserva el título «Cuenta», líneas, totales fijos, «Cobrar» y, debajo, «Descuento» y «Ventas del turno». Los totales muestran «Subtotal», la línea de descuento cuando corresponde, el IVA y el total de 30 px.
+1. **Elegir el origen.** El diálogo ofrece **Beneficios** y **Pedir autorización**. La escena sigue la primera opción.
+2. **Ingresar el código.** En «Código del beneficio» aparecen los dígitos en grupos. **Consultar descuento** se habilita cuando el código está completo.
+3. **Consultar.** Durante «Consultando descuento…» se conserva el total de la cuenta.
+4. **Aplicar.** «✓ Aplicado» acompaña al nombre del colaborador, los tres usos restantes del mes y la rebaja del 20 %. La cuenta desglosa el subtotal, el descuento de $5.596, el IVA incluido y el total de $22.384.
+
+### Alternativa por validar con autorización desde el teléfono
+
+**Pedir autorización** abre una vía distinta de la consulta por código. Este ejemplo de una solicitud del 10 % describe la interacción propuesta entre la caja y el teléfono del autorizador.
+
+**En la caja.** Mantener el orden de la cuenta y el botón **Pago** visibles.
 
 1. **Original.** Total $68.700 y «Descuento» disponible.
 2. **Solicitado.** El botón pasa a «Solicitud enviada…» y se deshabilita. El total no cambia. Una línea ámbar indica «Descuento 10 % · esperando autorización».
@@ -201,59 +202,56 @@ Al responder, una confirmación breve de 2 s («Autorizaste el descuento») y la
 
 ## Movimientos de efectivo
 
-**Distribución.** Diálogo centrado de unos 460 px, radio de 16 px, sobre la caja atenuada. Una sola columna reúne el título «Movimientos de efectivo», frase de ayuda, sentido, importe, motivo, origen y destino, responsable, acción principal, registro del turno y «Listo».
+**Distribución.** Diálogo centrado de unos 460 px, radio de 16 px, sobre la caja atenuada. Bajo «Movimientos de efectivo» se ordenan en una sola columna la ayuda, el sentido, el importe, el motivo, el origen, el destino, el responsable, la acción principal, el registro del turno y **Listo**.
 
 **Componentes.**
 
 - **Sentido.** Dos botones iguales, «Retiro» e «Ingreso». El activo lleva borde y relleno suave del color de acción.
 - **Importe.** Campo grande en CLP sin decimales. Toma el foco al abrir y el lector no escribe en él.
-- **Motivo.** Campo de texto con fichas rápidas. El retiro ofrece «Retiro a caja fuerte». El ingreso ofrece «Cambio recibido» y «Reposición de fondo».
+- **Motivo.** El campo ofrece «Retiro a caja fuerte» para una salida y «Cambio recibido» o «Reposición de fondo» para un ingreso.
 - **Origen y destino.** Línea de solo lectura, por ejemplo «Caja 1 → Caja fuerte de Retail». Con otro motivo, el destino se elige de una lista corta.
 - **Responsable.** El usuario en sesión, de solo lectura.
 - **Registrar.** Botón oscuro de 50 px y ancho completo. Se habilita con importe mayor que cero y motivo.
-- **Autorización del retiro.** Un retiro abre, sobre el diálogo, la etiqueta ámbar «Requiere autorización de Supervisor», el monto y la caja, usuario y contraseña del Supervisor, usuario y contraseña del cajero que trabaja en la caja, y «Autorizar retiro». El aviso identifica a quien autorizó el retiro.
-- **Registro del turno.** Bajo una línea fina, solo se muestran la hora, motivo, el responsable y el monto del movimiento. Retiro en rojo con signo menos e ingreso en verde con signo más.
+- **Autorización del retiro.** Un retiro abre, sobre el diálogo, la etiqueta ámbar «Requiere autorización de Supervisor», el monto y la caja, usuario y contraseña del Supervisor, usuario y contraseña del cajero que trabaja en la caja, y «Autorizar retiro». El aviso identifica a la persona que autorizó el retiro.
+- **Registro del turno.** Bajo una línea fina aparecen la hora, el motivo, el responsable y el monto de cada movimiento del turno. Retiro en rojo con signo menos e ingreso en verde con signo más.
 
-**Estados.** Vacío y deshabilitado · con importe · con motivo y habilitado · registrado, con una línea nueva y «✓ Retiro registrado» · al cerrar con «Listo», un aviso flotante «Retiro de Caja 1 · M. Ramos · 18:30 · $2.000» que desaparece solo.
+**Escena de las 17:30.** Camila registra un retiro de $40.000 desde Caja 1 a la caja fuerte de Retail. La supervisora y la cajera se identifican en el diálogo de autorización. El registro del turno incorpora la salida de $40.000 a las 17:31.
 
-**Regla.** El registro no muestra saldo de caja ni efectivo esperado. Un movimiento nunca se edita ni se borra. Un error se corrige con otro movimiento en sentido contrario.
+**Regla.** El registro no muestra saldo de caja ni efectivo esperado. Si hay un error, se conserva el movimiento original y se registra otro en sentido contrario.
 
 ## Cierre de turno del cajero
 
-**Distribución.** Diálogo centrado de unos 420 px, todo visible sin desplazarse. Sigue el diálogo de cierre ciego de la maqueta.
+**Escena de las 18:31.** Diálogo de 656 px con «Cierre de turno», local, caja y operador. El contenido pasa del conteo a la revisión del voucher y luego al resultado.
 
-**Componentes.** Título «Cerrar turno» y la caja («Caja 1»). Una nota fija indica «Cierre ciego · Cuenta el efectivo del cajón. No se muestra el monto esperado.» Campo «Efectivo contado», grande y con cifras de ancho uniforme. Ayuda opcional «Contar por billetes y monedas», que abre la misma tabla de denominaciones de la apertura. Botón oscuro «Cerrar turno» de 50 px.
+1. **Conteo ciego.** Dos tablas, Billetes y Monedas, muestran denominación, cantidad y monto. Una celda vacía indica que queda por contar y su monto es «—». Una cantidad 0 indica que se revisó esa denominación y no había piezas. El total solo refleja lo contado.
+2. **Conteo completo.** Los billetes suman $47.000 y las monedas $1.450. Con $48.450 contados se habilita **Generar cierre en Getnet**.
+3. **Cierre del terminal.** A la izquierda sale el voucher del lote `0042`. A la derecha, «Totales de Getnet» se completa primero con débito por $73.860 y luego crédito por $25.980. El voucher suma $99.840. El efectivo contado sigue visible.
+4. **Declaración.** **Volver a contar** permite revisar el efectivo. **Confirmar y cerrar** se habilita cuando llegaron ambos importes. Al confirmar aparece «✓ Turno cerrado. Tu declaración quedó registrada.».
 
-**Estados.**
-
-1. **Vacío.** Acción deshabilitada.
-2. **Monto digitado.** «$284.000». Si se usó la tabla de billetes, el campo muestra el total y no se edita a mano.
-3. **Confirmación.** «¿Confirmas $284.000 como efectivo contado? No podrás cambiarlo», con «Volver a contar» y «Confirmar y cerrar».
-4. **Cerrado.** Un visto verde acompaña a «Turno cerrado. Tu declaración quedó registrada». «Imprimir constancia» y «Salir». La constancia trae solo lo declarado, el nombre, la caja, la hora y la firma.
-
-**Regla.** No existe forma de ver el esperado. Tampoco se muestran acumulados por medio de pago ni diferencias, ni en la pantalla, ni en la constancia, ni en los textos de ayuda o para lectores de pantalla.
+La maqueta simula la impresión y la lectura automática del cierre. Validar estas capacidades con Getnet antes de integrarlas. La caja muestra los importes informados por el terminal. El efectivo esperado, los acumulados de ventas del sistema y las diferencias se reservan a Finanzas. Mantener esa separación en la constancia, la ayuda y los textos accesibles.
 
 ## Revisión de Finanzas
 
-**Distribución.** Pantalla completa dentro de Dinero, solo para el perfil Finanzas. El menú izquierdo (22 %) incluye «Turnos por revisar», «Cuadre» y «Comprobantes». Panel a la derecha.
+**Cuadre del día, 20:05.** La vista «Turnos por revisar» identifica Retail, Caja 1, la cajera y el horario. A la izquierda se comparan el efectivo contado y el esperado, el cierre de Getnet y el terminal de respaldo. A la derecha se ven las ventas con hora, número, medio, monto y buscador por monto, autorización o folio.
 
-**Diferencia del turno.** Tarjeta ancha de fondo suave, «Efectivo contado frente a esperado», con el esperado en gris y la diferencia en cifra grande. Debajo aparecen las fichas de Efectivo, Tarjeta y Transferencia, con monto y número de ventas. Luego, los pagos con terminal externo informados.
+**Origen del sobrante.** El cliente pagó la venta `#1050` de $3.490 en efectivo. La cajera la registró por error como Pago offline y no hay cargo en el terminal de respaldo. La venta `#1051` de $9.990 sí tiene el comprobante verificado `000123`.
 
-| Resultado | Señal |
-|---|---|
-| Falta | Rojo, «▼ Falta $120.000» |
-| Sobra | Ámbar, «▲ Sobra $40.000» |
-| Cuadra | Verde, «✓ Cuadra $0» |
+| Concepto | Revisión inicial y cambio pendiente | Tras la autorización |
+|---|---|---|
+| Fondo inicial | $20.000 | $20.000 |
+| Ventas en efectivo | 6 por $64.960 | 7 por $68.450 |
+| Retiro a caja fuerte | −$40.000 | −$40.000 |
+| Efectivo esperado | $44.960 | $48.450 |
+| Efectivo contado | $48.450 | $48.450 |
+| Diferencia | ▲ Sobra $3.490 | ✓ Cuadra $0 |
+| Pago offline | 2 por $13.480 | 1 por $9.990 |
+| Getnet · lote `0042` | $99.840 | $99.840 |
 
-Cada resultado indica el turno y la siguiente acción, por ejemplo «Revisar ventas en efectivo del turno».
+**Corrección.** Al elegir **Corregir medio de pago**, la fila `#1050` muestra **Pago offline → Efectivo**. Al pie aparecen el usuario de la supervisora, el motivo y la acción **Autorizar 1 cambio y cerrar revisión**. Los totales se recalculan solo tras la autorización de las 20:10. El estado pasa de ámbar a verde. Se conservan las ventas y el comprobante de la `#1051` sin repetir cobros ni reenviar operaciones al terminal.
 
-**Revisión del medio de pago.** Buscador «Monto, autorización o folio». La lista ordena las ventas del turno de más reciente a más antigua y muestra hora, número (`#0187`), medio de pago en etiqueta y monto. Al tocar una fila se despliega un selector con Efectivo, Tarjeta, Transferencia y Mixto. Una fila cambiada queda destacada con el medio anterior y el nuevo medio.
+**Para el prototipo.** La bitácora debe registrar responsable, autorización, fecha, hora, motivo, valor anterior y valor nuevo. El resumen impreso para Finanzas lleva local, caja, cajero, fecha, horario, fondo, ventas en efectivo, entradas, salidas, esperado, contado y diferencia. Detallar los demás medios aparte y dejar espacio para identificar quién cerró y quién revisó.
 
-**Pie.** «Autorizar 1 cambio y cerrar revisión», deshabilitado si no hay cambios. Al tocarlo se piden la clave de un Supervisor y un motivo obligatorio. Al autorizar aparece «✓ Corrección autorizada y auditada». La bitácora guarda quién, cuándo, valor anterior y valor nuevo.
-
-**Resumen impreso del turno.** En ancho de cinta térmica y cifras de ancho fijo. Local, caja, cajero, fecha y horario. Fondo inicial, ventas en efectivo con su cantidad, entradas, salidas y efectivo esperado. Ventas con tarjeta y transferencia («no cuentan en efectivo»). Efectivo contado y diferencia con su texto. Cierra con «Cerró», «Revisó Finanzas» y línea de firma.
-
-**Regla.** Corregir un medio de pago es solo una anotación contable. Nunca genera otro cobro ni otro envío al terminal.
+**Ejemplo independiente en `/producto#dinero`.** La vista abreviada contrapone lo que ve el cajero a lo que revisa Finanzas. El fondo de $20.000 más las ventas en efectivo por $68.950 menos un retiro de $40.000 dejan $48.950 esperados. La declaración de $48.450 muestra en rojo un faltante de $500.
 
 ## Dinero · cuadre, regularización y caja fuerte
 
@@ -325,8 +323,8 @@ Cada movimiento pide sentido, monto, motivo, origen, destino y responsable. El c
 - **Izquierda.** Búsqueda, «+ Nuevo cliente», selector de local y filas con iniciales, nombre, RUT, local y total gastado.
 - **Derecha.**
   - Cabecera con nombre, local, RUT y la etiqueta «Datos para facturar completos» (verde, o ámbar si faltan datos). Botones «Vender», «Editar» y «⋯».
-  - Tres cifras indican «Ha gastado», «Compras» y «Última compra».
-  - «Sus compras», con pestañas que llevan contador para Todas, Con factura, Por resolver y Sin factura.
+  - Tres cifras resumen «Ha gastado», «Compras» y «Última compra».
+  - En «Sus compras», cada pestaña lleva un contador para Todas, Con factura, Por resolver y Sin factura.
   - Filas con fecha, glosa, comprobante, medio de pago, local y monto. Si la compra no tiene factura, la fila lleva «Pedir factura».
 
 ## Resumen de varios locales
@@ -380,7 +378,7 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 
 ## Vistas móviles
 
-**Patrón general a 390 × 844 px.**
+**Propuesta para el prototipo a 390 × 844 px.**
 
 - **Encabezado.** Fijo, de unos 64 px. Lleva el botón de menú, el título, el local y la caja con su punto de conexión, la sincronización (con un contador ámbar si hay envíos pendientes) y el avatar.
 - **Contenido.** Una sola columna con márgenes de 16 px y tarjetas de ancho completo.
@@ -391,18 +389,18 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Vista | Diseño |
 |---|---|
 | Catálogo | Lector con «+» y botón de cliente, búsqueda, chips con desplazamiento horizontal y tarjetas de producto de ancho completo con iniciales, nombre, precio y existencia. |
-| Carro | Tarjeta «Cuenta» con líneas (iniciales, nombre, precio unitario, cantidad, papelera), subtotal y total, con «Cobrar» fijo abajo. |
-| Pago | Hoja con total, Efectivo, Débito o Crédito, efectivo recibido, montos rápidos, vuelto en verde, opción de boleta y «Confirmar venta» en verde. |
-| Resultado | Hoja con visto verde «Venta registrada», boleta, pago e impresión por separado, «Otra copia» y «Siguiente venta». |
+| Carro | Tarjeta «Cuenta» con líneas, cantidad, papelera, subtotal y total. **Pago** queda fijo abajo. |
+| Pago | Hoja con total y medios disponibles según la conexión. Con efectivo, mostrar importe recibido, montos rápidos y vuelto. Con Pago offline, solicitar el número del comprobante del terminal de respaldo. |
+| Resultado | Hoja con visto verde «Venta registrada», boleta, pago e impresión por separado y **Nueva venta**. |
 | Despacho | Buscador, chips «Lo que sueles mandar», líneas con código, «hay N» y cantidad editable, y el pie fijo «2 productos · 36 piezas · Despachar». |
 | Pendientes | Hoja «Estado de esta caja» con la hora del último envío confirmado y la lista de ventas pendientes. No muestra otras cajas. |
 | Autorización | Diálogo con la etiqueta ámbar «Requiere autorización de Supervisor», la acción y el monto, el usuario, la contraseña y «Autorizar» en oscuro. |
-| Conexión | En la misma hoja, al volver internet, el contador baja con cada acuse y la caja pasa a verde con «Todo sincronizado». |
+| Conexión | El encabezado muestra el avance de los envíos confirmados y vuelve a verde al terminar. La cuenta sigue disponible y la consulta de pendientes es opcional. |
 | Recepción | Líneas con lo despachado, el campo de lo contado y «cuadra» en verde o «faltan 2» en rojo. Un recuadro rojo tenue explica la incidencia, con «Declarar recepción». |
 | Descuento | En el teléfono del autorizador, la tarjeta ámbar «Esperando tu autorización» con porcentaje, local, caja, quién lo pide, la cuenta regresiva y «Rechazar» / «Autorizar». |
-| Resumen con descuento | Subtotal, la línea verde «Descuento 10 % · autorizado», IVA y total grande, con «Cobrar», «Descuento» y «Ventas del turno». |
+| Resumen con descuento | Subtotal, rebaja autorizada, IVA incluido, total grande y acción **Pago**. |
 | Retiro | Diálogo «Efectivo del turno» con «Retiro» / «Ingreso», importe, motivo con fichas, autorización con usuario y contraseña del Supervisor y del cajero, «Registrar» y «Listo». No muestra saldo. |
-| Cierre ciego | Diálogo «Cerrar turno» con un único campo, «Efectivo contado», y «Confirmar declaración» en oscuro. Sin esperado, acumulados ni diferencias. |
+| Cierre ciego | Conteo por denominación, total contado y cierre del terminal antes de confirmar la declaración. Reservar el efectivo esperado y las diferencias a Finanzas. |
 | Tablero | Indicadores apilados por prioridad (venta de hoy, ventas por local, por reponer), sin desplazamiento horizontal y con un color por local. |
 
 **App en la máquina Getnet.** La caja en formato vertical usa una pantalla de unos 360 × 700 px. Bajo la barra de estado de Android, el encabezado muestra el local, la máquina y la cuenta («Getnet 2 · Pedido 48»), el estado de conexión y el avatar.
@@ -410,7 +408,7 @@ Abajo, el botón «Terminar y abrir caja», de ancho completo y 50 px de alto. Q
 | Vista | Diseño |
 |---|---|
 | Catálogo | Lector con «+», chips de grupos y productos en dos columnas con el mismo color por categoría que la caja. El producto elegido lleva borde de color de acción y su cantidad. Barra inferior con la cuenta, el total y «Ver cuenta». |
-| Cuenta | Líneas con cantidad, nombre, detalle y monto. Al pie figuran el subtotal, el IVA incluido y el total destacado. Una nota explica que el importe se envía automáticamente a la aplicación de pago. «Cobrar $…» a lo ancho y «Seguir agregando». |
+| Cuenta | Cada línea muestra cantidad, nombre, detalle e importe. El pie presenta subtotal, IVA incluido y total destacado. Una nota indica que el importe se envía automáticamente a la aplicación de pago. «Cobrar $…» a lo ancho y «Seguir agregando». |
 | Cobro | Total grande, indicador giratorio y «Esperando el pago». Los pasos indican el registro del intento, el envío del monto y la espera de respuesta. Un aviso ámbar explica que, si la aplicación se cierra, tamboPOS consulta primero el estado del pago. Sin botón para cobrar de nuevo. |
 | Pago aprobado | Visto verde, total, tarjeta enmascarada y N° de aprobación. Estado de la boleta («imprimiendo aquí» o «impresa en esta máquina») y del pedido o la cuenta. La máquina imprime la boleta con el timbre electrónico del SII en forma de código de barras apilado. La precuenta no lleva timbre. «Nueva venta» y «Reimprimir boleta». |
 | Identificación | El garzón escribe su ID en cuatro casillas con teclado numérico. «Ingresar» se activa al completar el ID. |

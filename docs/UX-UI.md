@@ -1,38 +1,43 @@
 # UX/UI de tamboPOS
 
-**Diseño de las pantallas de tamboPOS** · 20 de diciembre de 2026 · Uso interno de Desarrollo
+**Diseño de las pantallas de tamboPOS** · actualizado el 29 de diciembre de 2026 · Uso interno de Desarrollo
 
 En tamboPOS, el operador debe poder reconocer **qué está vendiendo, cuánto va a cobrar y en qué estado está la operación** sin cambiar de pantalla. La maqueta de Buinzoo usa pesos chilenos y permite probar las decisiones de diseño con situaciones de tienda, mesón, restaurante y bodega.
 
 **Caja inicial.** El catálogo y la cuenta comparten la pantalla. La ubicación del total y del botón de cobro se mantiene cuando se agregan productos.
 
-**Cómo leer la guía.** Cada flujo describe los estados de pantalla que el operador recorre, en orden. Usar esos nombres en las historias de desarrollo. El recorrido «Un día» simula los flujos disponibles en esta etapa del diseño.
+**Alcance.** Los ejemplos del recorrido simulan una jornada de trabajo. En la caja operativa, cada cambio de estado dependerá de una acción del operador o de una confirmación del sistema. Las pruebas del prototipo deben cubrir ambos casos y las situaciones en que se interrumpe la conexión.
 
 ## Portada de tambopos.app e inicio de sesión
 
-El sitio público de **tamboPOS** presenta el producto con una cabecera fija, un titular grande, la caja como protagonista y el recorrido «Un día de todo el negocio», que avanza con el desplazamiento. El equipo valida las transiciones desplazándose en ambos sentidos. Una captura estática de la cabecera no permite evaluarlas.
+En `/`, «Un día» ocupa la pantalla. Entre las 08:00 y las 20:12, el recorrido muestra **15 escenas y una despedida en 9 capítulos**. Dura **3 min 22 s (202 s)** a velocidad normal. El índice incluye la despedida como entrada 16.
 
-| Tramo | Qué construir | Cómo revisar la maqueta |
+| Tramo | Qué debe poder hacer el visitante | Cómo revisar la maqueta |
 |---|---|---|
-| Entrada | Cabecera con marca, navegación por secciones e **Iniciar sesión**. Debajo, una presentación breve y una vista de la caja. | Comprobar la posición de la cabecera y la escala inicial. Comprobar que se pueda iniciar sesión antes de cargar la demostración. |
-| Recorrido de un día | Mantener visible el marco de la demostración. Al avanzar, cambiar el texto, la hora, el foco y los estados de la interfaz. | Detenerse en la venta, en la pérdida de conexión y en su recuperación. Retroceder y comprobar que cada escena vuelva a su estado anterior. |
-| Funciones y rubros | Mostrar vistas de Administración, Retail, AABB, Restaurante y Cocina con datos de ejemplo. | Mantener visibles las opciones de navegación entre paneles y pestañas. Incluir preguntas frecuentes al cierre. |
-| Móvil y movimiento reducido | Conservar el orden de lectura y el acceso visible. Mostrar la explicación junto a la vista correspondiente. | Probar teclado, zoom y navegación con movimiento reducido. El usuario puede saltar la demostración. |
-| Tras autenticarse | Abrir el único destino disponible o preguntar **¿Dónde quieres entrar?** al haber varios. | Comparar un usuario de tienda con uno de Karibu habilitado para Restaurante y Cocina. Mostrar el local y, en Cocina, la estación. |
+| Entrada | Elegir cuándo empezar sobre la foto de la caja de Retail. | Confirmar que la marca y **Un día** restablezcan la portada. Probar **Iniciar sesión** antes de reproducir. |
+| Recorrido | Reproducir, pausar, saltar desde **Escenas**, arrastrar la barra y cambiar la velocidad. | Pausar en el corte de internet, avanzar a la sincronización y retroceder diez segundos. Verificar que hora, texto, encuadre y estado de la caja correspondan al punto elegido. |
+| Narración | Escuchar la pista pregrabada o leer el relato con la voz silenciada. | Cambiar de escena y de velocidad, volver a activar la voz y comprobar la sincronía. Ocultar la pestaña debe pausar la reproducción. Si falla la pista, verificar el texto y el reintento desde el altavoz. |
+| Despedida | Desde 03:11, elegir **Explorar el producto** o **Volver a ver**. | Al llegar a 03:22, comprobar que las dos acciones sigan disponibles. La primera abre `/producto#inventario` y la segunda vuelve a las 08:00. |
+| Producto | Recorrer Inventario, Dinero, Tablero, funciones, rubros, preguntas y cierre. | Probar **Lo que hace** en `/producto#inventario`, cambiar las vistas de `/producto#rubros` y abrir una respuesta en `/producto#preguntas`. |
+| Móvil y movimiento reducido | Leer la explicación sobre la maqueta y abrir el índice desde la hora y el título. | Probar el menú, los atajos de teclado y los cambios de encuadre inmediatos con movimiento reducido. |
+| Ingreso público | Abrir `/ingresar` e ingresar correo y contraseña. | La maqueta responde «Este usuario no existe en el sistema.» y borra la contraseña. El RUT y la clave del recorrido corresponden al ingreso del cajero. |
+| Tras autenticarse (previsto) | Abrir el único destino disponible o preguntar **¿Dónde quieres entrar?** al haber varios. | Comparar un usuario de tienda con uno de Karibu habilitado para Restaurante y Cocina. Mostrar el local y, en Cocina, la estación. |
 
-**Criterio de aceptación de la portada.** El botón de ingreso sigue disponible al inicio, a mitad del recorrido y al final, tanto en escritorio como en móvil. Las acciones de demostración usan datos ficticios y nunca envían un pedido, un cobro o una boleta real.
+**Prueba con teclado.** Espacio o K alternan la reproducción y la pausa. J o flecha izquierda retroceden diez segundos. L o flecha derecha avanzan diez. Inicio y Fin llevan a los extremos del recorrido. M controla el sonido, F alterna la pantalla completa cuando está disponible y Esc cierra el panel abierto.
+
+**Criterio de aceptación de la portada.** La cabecera mantiene visible **Iniciar sesión** desde la apertura hasta la despedida, en escritorio y móvil. En pantalla completa se muestra solo el reproductor. El visitante puede cambiar el motivo de la devolución. Las demás acciones de caja se representan mediante animaciones. La demostración nunca envía pedidos, cobros ni boletas reales.
 
 ## Primera maqueta en Windows
 
-Empezar por la caja vacía, la cuenta con varios artículos, el cobro, la venta registrada y el aviso de venta sin internet. La misma pantalla debe pasar de una cuenta vacía a un cobro confirmado y seguir siendo comprensible al perder internet. La animación de la web explica el producto. En caja cada cambio responde a una acción del operador o a una confirmación real.
+Empezar por la caja vacía, la cuenta con varios artículos, el cobro, la venta registrada y el aviso de venta sin internet. La misma pantalla debe pasar de una cuenta vacía a un cobro confirmado y seguir siendo comprensible al perder internet. En la prueba, confirmar que el operador distingue una venta guardada en el equipo de una ya recibida por el servidor.
 
-| Zona | Qué debe tener | Regla de Buinzoo |
+| Zona | Qué debe tener | Comportamiento esperado |
 |---|---|---|
 | Menú lateral | Icono y nombre, sección activa destacada, posibilidad de contraer. | Mostrar solo los módulos autorizados para el perfil. |
 | Encabezado | Identidad del operador, caja y conexión a la vista. | Mostrar local, caja, turno y estado de sincronización. En contingencia, agregar folios disponibles. |
 | Catálogo | Lector y búsqueda arriba, categorías y productos debajo. | Devolver el foco al lector después de agregar un artículo. Cuando se abra un diálogo, bloquear la entrada del lector en los campos de monto o autorización. |
 | Cuenta | Cantidad, descripción e importe por línea. | Mostrar también variantes, extras, exclusiones y descuentos. Diferenciar líneas nuevas de rondas ya enviadas. |
-| Total y acción | Importe destacado junto a una acción principal. | Probar «Cobrar $7.600» en CLP. Deshabilitar el cobro si la cuenta está vacía o existe un intento sin resolver. |
+| Total y acción | Importe destacado junto a una acción principal. | Probar «Pago $21.980» en CLP. Deshabilitar el cobro si la cuenta está vacía o existe un intento sin resolver. |
 | Resultado | Confirmación inequívoca y camino a la siguiente venta. | Separar pago, boleta e impresión. Si falta imprimir, ofrecer recuperación sobre la venta existente. |
 
 ### Una estructura para los tres rubros
@@ -62,11 +67,13 @@ Medidas de la maqueta de tamboPOS en escritorio. Son puntos de partida para el p
 
 En la primera venta, una ayuda breve señala dónde empezar. Debe poder cerrarse sin perder el carro. Al sumar una línea, mover solo el contenido necesario para que el operador pueda reconocer lo que acaba de ingresar.
 
-**Estados de pantalla.** Ayuda sobre el producto · Primera línea y total activo · Segunda línea con controles de cantidad · Detalle de tres artículos · Ayuda sobre **Cobrar**.
+**Escenas de apertura y venta.** Camila elige tienda y caja, declara un fondo de $20.000 y escanea el peluche y la botella. La ayuda pasa del buscador al botón **Pago $21.980**.
 
-**De cobrar a continuar.** El botón queda deshabilitado mientras el importe recibido no alcanza. Luego se muestra el vuelto con la acción habilitada y, al confirmar, la venta registrada con el camino a la siguiente. Para Getnet, usar estados separados de «Esperando terminal», «Aprobado», «Rechazado» y «Por conciliar». Si se pierde la respuesta, ofrecer revisar el intento en curso y bloquear un segundo pago por el mismo saldo.
+**Pago en efectivo.** Con $20.000 recibidos, faltan $1.980 y **Confirmar pago** sigue deshabilitado. Con $30.000, se muestran $8.020 de vuelto. Tras confirmar, aparecen la boleta `000124`, el pedido 1032 y el estado de impresión.
 
-**Estados de pantalla.** Importe aún insuficiente · Vuelto y acción habilitada · Venta registrada y venta siguiente.
+**Pagos con Getnet.** En el mesón, la caja envía el importe a la máquina y espera la confirmación del pago por C2C antes de enviar el pedido 47 a cocina y armado. Con App to App, Martín toma el pedido 48, cobra e imprime en la máquina. En el prototipo, separar «Esperando terminal», «Aprobado», «Rechazado» y «Por conciliar». Si se pierde la respuesta, ofrecer revisar el intento en curso y bloquear un segundo pago por el mismo saldo.
+
+**Cierre de mesa.** En Restaurante se elige al garzón que cobró y se registra un solo medio. Para la mesa 7, la demostración de efectivo calcula el vuelto y deja la mesa abierta. La alternativa **Tarjeta con voucher** registra la operación `000187` ya aprobada, cierra la mesa y emite la boleta `000321` sin iniciar otro cobro.
 
 ## 02 · Recepción de compra y despacho
 
@@ -82,32 +89,30 @@ En un traspaso deben leerse origen, destino, unidad y cantidades antes del despa
 
 Reservar una franja fija para el estado de la caja. El operador debe saber si puede seguir vendiendo, si sus operaciones quedaron guardadas y qué está pendiente.
 
-**Estados de pantalla.** Aviso de venta local · Un envío pendiente · Dos envíos pendientes · Tres pendientes y su antigüedad.
+**Escena de las 11:42.** La cámara enfoca «Sin conexión · 2 ventas guardadas en el equipo». Quedan 410 folios. Camila elige **Pago offline · Boleta** y registra el número de operación `000123` de un pago aprobado en el terminal de respaldo. La caja guarda la venta `#1051`, emite la boleta `000127` y muestra tres ventas guardadas y 409 folios.
 
-**Estado de la caja.** En Buinzoo cada PC funciona de forma independiente. Mostrar el estado de esta caja y la hora del último envío confirmado. Un tablero central puede informar el último dato recibido de las demás. Durante el corte no prometer información en vivo de otra caja.
+| Condición | Respuesta de la caja |
+|---|---|
+| Venta nueva con folios disponibles | Habilitar solo Pago offline con boleta. Mantener **Guardar venta y emitir boleta** deshabilitado hasta ingresar el comprobante como texto, conservando los ceros iniciales. |
+| Sin capacidad de emisión verificable | Mostrar «Sin folios disponibles para esta caja». Detener el flujo antes de pedir un nuevo cobro. |
+| Resultado de pago desconocido | Mostrar «Pago por confirmar · Revisa el intento anterior» y conservar el intento sin iniciar otro cargo al mismo saldo. |
+| Vuelve internet | Mostrar el número de envíos confirmados en la barra superior sin interrumpir la venta en curso. |
 
-| Condición | Texto sugerido para la caja de Buinzoo | Acción |
-|---|---|---|
-| Hay folios y la venta es nueva | «Sin internet · 12 folios disponibles · 3 ventas pendientes» | Habilitar solo boleta con Pago offline. Solicitar el comprobante aprobado del terminal externo. |
-| No hay capacidad de emisión verificable | «Sin folios disponibles para esta caja» | Detener el flujo antes de pedir un nuevo cobro. |
-| Resultado de pago desconocido | «Pago por confirmar · Revisa el intento anterior» | Conservar el intento, sin iniciar otro cargo al mismo saldo. |
-| Vuelve internet | «Conexión recuperada · Quedan 2 ventas por enviar» | Reducir el contador únicamente con acuses de recepción. |
-
-Los números de los mensajes son ejemplos. Mantener el comprobante como texto para conservar los ceros de `000123`.
+**Estado de la caja.** En Buinzoo cada PC funciona de forma independiente. En el prototipo, incluir la hora del último envío confirmado. Un tablero central puede informar el último dato recibido de las demás cajas. Durante el corte no prometer información en vivo de otra caja.
 
 ## 04 · Cambio, devolución y autorización
 
-Encabezar con el comprobante original. Distinguir artículos que vuelven, artículos nuevos y monto resultante. Exigir el permiso de Supervisor y conservar el motivo, el operador y el número de la operación original.
+Encabezar con el comprobante original. Distinguir artículos que vuelven, artículos nuevos y monto resultante. Exigir el permiso de Supervisor y conservar el motivo, el operador y el número de la venta original.
 
-**Estados de pantalla.** Venta de origen y selección · Cantidad y saldo a favor · Alternativa seleccionada · Autorización del Supervisor · Comprobante del ajuste.
+**Escena de las 12:40.** En el capítulo **Cambios**, la escena **Devolución** abre con «¿Un cambio?». Para la boleta `000119`, el visitante puede elegir un solo motivo entre «Producto defectuoso», «Regalo repetido» y «Compra por error». El guion elige «Regalo repetido». Revisar que la selección sea visible, habilite la solicitud de autorización y figure en la nota de crédito `000041`. El peluche de $12.990 vuelve a la bodega Retail.
 
 Si la venta original no está disponible durante un corte, indicar que se requiere validarla al recuperar conexión. Usar el procedimiento aprobado de devolución y nota de crédito.
 
 ## 05 · Recuperación de la conexión
 
-Diferenciar «Volvió internet» de «Todo sincronizado». La venta enviada, la respuesta del terminal y la emisión del DTE tienen resultados independientes. Al recuperar una sesión, mostrar lo que queda por resolver sin invitar al cajero a volver a cobrar.
+Diferenciar «Volvió internet» de «Todo sincronizado». La venta enviada, la respuesta del terminal y la emisión del documento tributario electrónico (DTE) tienen resultados independientes. Al recuperar una sesión, mostrar lo que queda por resolver sin invitar al cajero a volver a cobrar.
 
-**Estados de pantalla.** El equipo vuelve a reportar · Panel sin alerta.
+**Escena de las 12:25.** El encabezado avanza desde «Sincronizando · 0 de 3 ventas» hasta «✓ En línea · 3 ventas sincronizadas». El contador aumenta con cada acuse. En paralelo, Camila agrega una botella y una polera a otra cuenta. Comprobar que la sincronización no abra diálogos, desplace el catálogo ni quite el foco al lector.
 
 ## 06 · Conteo de un traspaso
 
@@ -115,13 +120,15 @@ Mostrar por línea lo despachado y lo contado. Cuando llegan 10 de 12 unidades, 
 
 **Estados de pantalla.** Cantidades por declarar · Primera línea conforme · Segunda línea con faltante · Confirmación e incidencia.
 
-**Caso 6629.** Si el operador pidió 6 y recibe 7,56, primero mostrar la presentación y su equivalencia. Calcular un faltante exige cantidades en una unidad comparable. Conservar los estados **ABIERTA → ENVIADA → EN PROCESO → DESPACHADA → RECEPCIONADA** y el número de cada comprobante.
+**Ejemplo de traspaso.** Si la solicitud es por seis envases de 1,26 kg y el destino registra 7,56 kg, ambas cantidades coinciden. Antes de declarar la recepción, comprobar la unidad solicitada y la equivalencia vigente de la presentación. Conservar los estados **ABIERTA → ENVIADA → EN PROCESO → DESPACHADA → RECEPCIONADA** y el número de cada comprobante.
 
 ## 07 · Solicitud y aplicación del descuento
 
 Hacer visible el importe original, el estado de la solicitud y el resultado aplicado. En la precuenta de Karibu el garzón conserva su perfil. El cajero aplica la rebaja autorizada según las reglas del motor de beneficios. La autorización desde el teléfono requiere una decisión de alcance.
 
-**Estados de pantalla.** Total antes de la rebaja · Solicitud en el teléfono del autorizador · Solicitud resuelta · Rebaja visible en el carro.
+**Escena de las 16:11.** **Descuento** → **Beneficios** → código del establecimiento → **Consultar descuento**. La cuenta de $27.980 mantiene el total mientras aparece «Consultando descuento…». Al ver «✓ Aplicado», comprobar la rebaja de $5.596 (20 %), el total de $22.384 y los tres usos restantes del mes.
+
+**Alternativa por validar.** **Pedir autorización** es otra opción del diálogo. Para una solicitud por teléfono, probar la notificación, la respuesta del autorizador y la rebaja visible en el carro.
 
 **Prueba de interacción.** Cambiar el producto elegible por otro de igual precio que esté excluido. Recalcular el beneficio y pedir confirmación del nuevo total antes de enviar el monto al terminal. Una solicitud que desaparece del teléfono no basta para acreditar el descuento.
 
@@ -129,17 +136,17 @@ Hacer visible el importe original, el estado de la solicitud y el resultado apli
 
 El formulario diferencia el sentido del movimiento y registra importe y motivo. Si Operaciones adopta este flujo, la confirmación debe identificar origen, destino y responsable. El control de caja fuerte queda pendiente de validación.
 
-**Estados de pantalla.** Tipo de movimiento · Ingreso del monto · Motivo seleccionado · Movimiento registrado · Último movimiento en destino.
+**Escena de las 17:30.** Retiro de $40.000 de Caja 1 hacia la caja fuerte de Retail. La supervisora y la cajera se identifican para autorizarlo. El movimiento registrado muestra el monto y el motivo sin revelar el saldo.
 
 ## 09 · Cierre de turno
 
-**Cierre ciego.** El cajero ingresa lo contado y confirma su declaración. El efectivo esperado, los acumulados por medio de pago y las diferencias quedan reservados a Finanzas. La pantalla del cajero tiene solo el campo de monto y nunca ofrece revelar el esperado.
+**Cierre ciego.** El cajero cuenta el efectivo por denominación y confirma su declaración. El efectivo esperado, los acumulados de ventas del sistema y las diferencias quedan reservados a Finanzas.
 
-**Estados de pantalla.** Campo de declaración · Monto digitado.
+**Escena de las 18:31.** Billetes y monedas suman $48.450. **Generar cierre en Getnet** muestra la impresión del voucher y la carga de los totales informados por el terminal. Cuando están completos, se puede volver a contar o confirmar el cierre. La obtención automática de estos importes se simula en la maqueta y necesita validación con Getnet.
 
-**Vista de Finanzas.** Organiza la lectura de diferencias y comprobantes. Corregir un medio de pago requiere autorización y auditoría. Evitar que una corrección local produzca otro cobro.
+**Revisión de Finanzas a las 20:05.** La declaración supera en $3.490 el efectivo esperado. La venta `#1050` se pagó en efectivo y se anotó como Pago offline. La `#1051` tiene su comprobante `000123` verificado. Finanzas propone **Pago offline → Efectivo** solo para la primera. Cuando la supervisora autoriza el cambio, los totales se actualizan y la diferencia queda en $0. La corrección conserva la venta y deja registro de auditoría sin repetir el cobro.
 
-**Estados de pantalla.** Diferencia del turno · Revisión del medio de pago · Cambio pendiente de autorizar · Resumen impreso del turno.
+**Ejemplo de producto.** El panel `/producto#dinero` contrasta el cierre ciego con la revisión de Finanzas en otro turno de ejemplo. Allí se muestra un faltante de $500.
 
 ## 10 · Resumen al finalizar el día
 
@@ -159,7 +166,7 @@ Administración se organiza por pestañas. Para la primera vista, empezar por **
 
 El kardex reconstruye un saldo, por ejemplo 47 unidades a partir de una entrada de 60, ventas de 11 y una merma de 2. Vincular cada movimiento a una bodega, fecha y comprobante. Una reposición sugerida se presenta como recomendación pendiente de revisión.
 
-**Puesta en marcha.** Un asistente guía la instalación de una caja. TI comprueba el local, el terminal, las impresoras, DTE Monitor de Blueline y los folios. Mostrar qué falta y qué prueba permitió dar por listo cada paso.
+**Puesta en marcha.** Un asistente guía la instalación de una caja. TI comprueba el local, el terminal, las impresoras, el estado de DTE Monitor de Blueline y los folios disponibles para emitir boletas. Mostrar qué falta y qué prueba permitió dar por listo cada paso.
 
 ### Caja, dinero y tableros
 
@@ -200,6 +207,4 @@ Ninguna acción principal debe quedar fuera de vista al avanzar en el carro. En 
 | Perder la confirmación de un pago | El intento se reconoce al reabrir. El operador puede consultar su estado sin crear un nuevo cobro. |
 | Declarar el efectivo con perfil Cajero | Ni la vista, ni los cuadros de ayuda, ni el resumen accesible al cajero revelan el esperado o la diferencia. |
 
-## Alcance
-
-El diseño de tamboPOS usa los datos, la identidad, la moneda, los perfiles, los medios de pago y las reglas tributarias de Buinzoo. Las medidas deben probarse en el dispositivo de destino.
+**Registro de resultados.** Anotar la tarea, el tipo de dispositivo, el perfil, la resolución, la escala y el paso donde surgió la duda. Repetir el flujo con el mismo perfil y comprobar que la solución conserve la venta, los permisos y el estado del pago.

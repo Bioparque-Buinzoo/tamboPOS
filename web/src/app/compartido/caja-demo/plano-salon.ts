@@ -56,6 +56,7 @@ function sillas(m: Mesa): Silla[] {
 })
 export class PlanoSalonComponent {
   readonly plano = input.required<PlanoSalon>();
+  readonly segundosEscena = input<number>();
 
   protected readonly ancho = ANCHO_PLANO;
   protected readonly alto = ALTO_PLANO;
@@ -82,20 +83,21 @@ export class PlanoSalonComponent {
   constructor() {
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
+      if (this.segundosEscena() != null) return;
       const id = setInterval(() => this.tic.update((t) => t + 1), 1000);
       destroy.onDestroy(() => clearInterval(id));
     });
   }
 
   protected reloj(m: Mesa): string {
-    const s = (m.servidaHace ?? 0) + this.tic();
+    const s = (m.servidaHace ?? 0) + (this.segundosEscena() ?? this.tic());
     const mm = Math.floor(s / 60);
     const ss = s % 60;
     return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
   }
 
   protected largo(m: Mesa): boolean {
-    return (m.servidaHace ?? 0) + this.tic() >= AVISO_SEGUNDOS;
+    return (m.servidaHace ?? 0) + (this.segundosEscena() ?? this.tic()) >= AVISO_SEGUNDOS;
   }
 
   /** Copas de un árbol visto desde arriba: varios círculos alrededor del centro. */

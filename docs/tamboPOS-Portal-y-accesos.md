@@ -1,12 +1,12 @@
 # tamboPOS · Portal e inicio de sesión
 
-**Diseño v0.6 · Subgerencia de Sistemas · 20 de diciembre de 2026**
+**Diseño de acceso y navegación** · actualizado el 29 de diciembre de 2026
 
-Una persona entra a `tambopos.app` y elige **Iniciar sesión**. Con un destino autorizado, tamboPOS lo abre directamente. Con varios, pregunta **¿Dónde quieres entrar?** y muestra solo los accesos de esa persona.
+La portada de tamboPOS permite explorar el producto y elegir **Iniciar sesión**. En la demostración, el formulario valida el formato de los campos y borra la clave sin autenticar a nadie. El acceso operativo requiere verificar la identidad y consultar los permisos vigentes.
 
-Los cinco módulos comparten una entrada común. AABB corresponde a la venta en mesón de Alimentos y Bebidas y KDS a la pantalla de pedidos de una estación de cocina.
+En el diseño del portal, cada destino reúne un módulo y su ámbito de trabajo. Si la persona tiene uno solo, tamboPOS lo abre directamente. Si tiene varios, pregunta **¿Dónde quieres entrar?** y presenta únicamente las opciones autorizadas.
 
-**Propuesta para validar.** Agrupar las opciones por módulo, local y estación, contemplar cuentas sin asignaciones y probar cómo se abre el cliente de caja desde el navegador. Los ejemplos de permisos ilustran el comportamiento esperado y no asignan privilegios reales.
+**Aspectos por validar.** Probar la agrupación por módulo, local y estación, el tratamiento de cuentas sin asignaciones y la apertura del cliente de caja desde el navegador. Los permisos de los ejemplos sirven para reproducir esos casos.
 
 ## Mapa de accesos
 
@@ -19,46 +19,48 @@ Los cinco módulos comparten una entrada común. AABB corresponde a la venta en 
 | `retail.tambopos.app` | Retail | Venta de artículos de tienda, búsqueda por código y devoluciones sujetas a permiso. |
 | `rest.tambopos.app` | Restaurante | Atención de mesas, garzones, rondas, precuentas y cobro en salón. |
 
-**Un solo dominio.** Todos los accesos, incluida Cocina, cuelgan de `tambopos.app`.
+**Módulos y ámbitos.** Los cinco módulos comparten el dominio de tamboPOS. AABB identifica la venta en mesón de Alimentos y Bebidas. KDS identifica la pantalla de pedidos de una estación de cocina.
 
 **Ejemplo en el parque.** En Karibu, el garzón abre Restaurante para enviar una ronda. Parrilla la recibe en Cocina. En un local de mesón, AABB envía el pedido después de confirmar el pago. La misma operación puede pasar por dos pantallas sin convertirse en dos ventas.
 
 ## Sitio público y acceso en línea
 
-La portada presenta el producto mediante un recorrido que avanza al desplazarse por la pantalla. **Iniciar sesión** permanece visible durante la demostración. Las operaciones de ejemplo no generan ventas.
+La demostración pública está disponible sin cuenta. Permite recorrer las tres rutas y observar cómo se registrarían los pedidos, pagos y boletas. Los ejemplos no envían operaciones a caja, a Getnet ni al facturador Blueline.
 
-| Parte de la página | Comportamiento previsto en tamboPOS |
+| Ruta | Qué encuentra el visitante |
 |---|---|
-| Cabecera fija | Marca a la izquierda, navegación por secciones y botón **Iniciar sesión** destacado a la derecha. Con poco espacio, mantener marca y acceso visibles. Permitir entrar de inmediato desde cualquier escena. |
-| Apertura | Titular breve, presentación de los tres formatos y vista de caja. |
-| Recorrido de la jornada | Al desplazarse, mantener el marco de demostración y actualizar hora, explicación, interfaz y avance. En móvil, apilar la pantalla y la explicación. Ofrecer navegación por secciones y lectura sin movimiento. |
-| Funciones y rubros | Organizar la información por tarea. Permitir comparar Retail, AABB y Restaurante. Mostrar cómo se conectan con Administración y Cocina. |
-| Cierre | Resolver preguntas frecuentes y repetir **Iniciar sesión**. Para una eventual sección comercial se necesitan condiciones propias aprobadas. No publicar precios, testimonios ni promesas de terceros. |
+| `/` | Sobre la foto de la caja de Retail, «Ponle play a un día completo en tamboPOS» y **Reproducir**. La marca y **Un día** vuelven a la portada y restablecen el recorrido. |
+| `/producto` | Comienza en Inventario. **Lo que hace** abre `/producto#inventario`. **Rubros** abre `/producto#rubros` para comparar Retail, AABB, Restaurante, Cocina, Bodega y Administración. **Preguntas** abre `/producto#preguntas`. El cierre ofrece **Iniciar sesión** y **Ver preguntas**. |
+| `/ingresar` | **Iniciar sesión** pide correo y después contraseña. **Cambiar** permite revisar el correo. Con datos válidos, **Entrar** borra la clave y responde «Este usuario no existe en el sistema.». La maqueta no envía credenciales. El ingreso con RUT y clave que aparece en el recorrido corresponde a la caja. |
 
-### Secuencia visual propuesta
+Verificar en escritorio y móvil que el acceso siga visible en la cabecera mientras carga el recorrido, durante la jornada y en la despedida. En pantalla completa solo se ve el reproductor. Reservar los precios, los testimonios y las condiciones comerciales para una oferta aprobada de tamboPOS.
 
-La demostración sigue una jornada de trabajo. Cada escena identifica la tarea y su resultado visible.
+### Escenas de «Un día»
 
-| Escena | Demostración con datos ficticios |
-|---|---|
-| 1 · Apertura | El inicio de sesión solo dice «Bienvenido a tamboPOS» y pide RUT y clave. Al entrar, una tarjeta flotante saluda al cajero, muestra a qué tiene acceso (Retail) y le pregunta en qué tienda y en qué caja trabaja, con cada caja abierta o cerrada. Luego declara el efectivo con que abre. |
-| 2 · Primera venta | Elige artículos, comprueba total, cobra y ve el resultado. |
-| 3 · Corte de internet | La caja indica folios y operaciones guardadas. |
-| 4 · Reconexión | El contador disminuye con cada envío confirmado. |
-| 5 · Devolución | El Supervisor autoriza y queda la nota de crédito unida a la boleta. |
-| 6 · Atención en mesón | AABB confirma el pago y muestra el número para retiro. |
-| 7 · Máquina Getnet | En AABB, la app de tamboPOS en la máquina toma el pedido, cobra sin volver a digitar el monto e imprime la boleta en la misma máquina. A su lado se ve cada paso en el sistema y al final la cámara se acerca a la boleta. |
-| 8 · Beneficio | Una marca sutil sobre «Descuento» indica desde dónde se usa. La cuenta muestra la rebaja y el neto autorizado. |
-| 9 · Retiros de efectivo de caja | Para sacar efectivo se piden usuario y clave del Supervisor y del cajero que trabaja en la caja. Sin mostrar saldo. |
-| 10 · Cierre | El cajero declara el efectivo y lo confirma, sin ver lo esperado. |
-| 11 · Salón y cocina | El garzón agrega una ronda y Cocina actualiza su estado. |
-| 12 · Garzón en la Getnet | El garzón se identifica con su ID, ve sus mesas asignadas en una lista, abre una mesa y envía la ronda. El sistema muestra la conexión de la máquina, la mesa abierta en la caja y las comandas de cada estación. Luego salen las comandas de Parrilla y Barra, y la caja muestra la Mesa 12 con la ronda enviada desde la Getnet. |
-| 13 · Cierre de mesa | El cajero anota el N° de operación del voucher del cobro del garzón y cierra la mesa, lo que emite la boleta. En Restaurante la caja no ofrece Getnet como medio. |
-| 14 · Finanzas | Finanzas ve la diferencia y corrige un medio de pago con permiso de Supervisor. |
+La jornada va de las **08:00 a las 20:12** y dura **3 min 22 s (202 s)** a velocidad normal. La barra divide la reproducción en **9 capítulos**. El índice **Escenas** contiene 16 entradas, las **15 escenas de operación** y **una despedida** al final del capítulo Finanzas. La primera columna indica dónde saltar en el reproductor. La hora en la tercera columna corresponde al día de trabajo.
 
-En el centro del borde inferior, cuando el usuario se queda quieto, aparece «Desplázate para avanzar el día». Mientras se desplaza aparece el botón «Salta el día completo», que pasa de un salto a la sección que sigue al día. En la última escena solo ofrece «Volver al inicio del día». El Restaurante va al final de la tarde, entre el cierre ciego y Finanzas.
+| Inicio y duración | Capítulo | Hora y título del índice | Qué ocurre |
+|---|---|---|---|
+| 00:00 · 12 s | Apertura | 08:00 · Ingreso a caja | Camila entra con RUT y clave, elige tienda y Caja 1 en Retail y cuenta $20.000 de fondo. |
+| 00:12 · 8 s | Ventas | 08:01 · Primera venta | Escanea un peluche de jaguar y una botella. La cuenta suma $21.980. |
+| 00:20 · 9 s | Ventas | 08:02 · Pago en efectivo | Con $20.000 faltan $1.980. Al recibir $30.000 entrega $8.020 de vuelto y la boleta `000124`. |
+| 00:29 · 15 s | Sin internet | 11:42 · Pago sin conexión | Hay dos ventas guardadas. Para la nueva venta de $9.990, Camila registra el comprobante `000123` del terminal de respaldo en Pago offline. La boleta `000127` corresponde a la venta `#1051`. Quedan tres ventas en el equipo. |
+| 00:44 · 9 s | Sin internet | 12:25 · Sincronización | El encabezado muestra los envíos confirmados, de cero a tres. Camila atiende otra venta sin cerrar la cuenta ni repetir los cobros. |
+| 00:53 · 12 s | Cambios | 12:40 · Devolución | Camila elige «Regalo repetido». El visitante puede cambiar el motivo antes de la autorización de la supervisora. La nota de crédito `000041` queda ligada a la boleta `000119` y el peluche vuelve a inventario. |
+| 01:05 · 10 s | Mesón y cocina | 13:05 · Pedido en el mesón | La caja de AABB envía el importe a la máquina Getnet por C2C y espera su confirmación. Al aprobarse el pago, cocina y armado reciben el pedido 47. |
+| 01:15 · 11 s | Mesón y cocina | 13:20 · Venta en Getnet | Martín toma el pedido 48, cobra e imprime la boleta `000319` en la misma máquina con App to App. |
+| 01:26 · 20 s | Beneficios | 16:11 · Consulta de descuento | En **Descuento** → **Beneficios**, Camila consulta el código. El beneficio de colaborador rebaja un 20 % y deja el total en $22.384. |
+| 01:46 · 9 s | Cierre de caja | 17:30 · Retiro de efectivo | Camila y su supervisora autorizan un retiro de $40.000 hacia la caja fuerte. |
+| 01:55 · 20 s | Cierre de caja | 18:31 · Cierre de turno | Camila cuenta $48.450 sin ver el esperado. El cierre de Getnet imprime el voucher y completa los importes de débito y crédito antes de confirmar la declaración. |
+| 02:15 · 12 s | Restaurante | 18:40 · Las rondas de la mesa 7 | Diego agrega una ronda. Cocina recibe únicamente los platos nuevos. |
+| 02:27 · 12 s | Restaurante | 19:05 · Comandas desde la mesa | El garzón se identifica en Getnet y elige la mesa 12. La ronda llega a Parrilla y Barra y queda visible en caja. |
+| 02:39 · 18 s | Restaurante | 19:50 · Cierre de mesa | Caja elige a Diego y muestra dos alternativas para la mesa 7. En efectivo calcula el vuelto. Con tarjeta registra el voucher `000187` y emite la boleta `000321`. La mesa se cierra una sola vez. |
+| 02:57 · 14 s | Finanzas | 20:05 · Cuadre del día | Sobran $3.490. Finanzas corrige la venta `#1050` de **Pago offline** a **Efectivo** con autorización de la supervisora. El comprobante `000123` de la `#1051` se conserva. |
+| 03:11 · 11 s | Finanzas | 20:12 · Más de tamboPOS | La despedida resume bodega, efectivo, permisos y cifras por local. **Explorar el producto** abre `/producto#inventario`. **Volver a ver** repite la jornada desde las 08:00. |
 
-**Reglas de la operación.** La operación de Buinzoo conserva cajas independientes, boleta con Pago offline y cierre ciego. Verificar en la maqueta de escritorio y móvil que el botón de acceso siga disponible aunque la demostración no haya terminado de cargar.
+La voz pregrabada, el relato en pantalla y la maqueta siguen la posición del reproductor. Se puede saltar a una escena, arrastrar la barra, cambiar la velocidad o silenciar el audio. Al ocultar la pestaña se pausa la jornada. A los 03:22 quedan visibles las dos acciones de la despedida y el sitio espera la elección del visitante.
+
+**Atajos del recorrido.** Espacio y K alternan reproducción y pausa. J y flecha izquierda retroceden diez segundos. L y flecha derecha avanzan diez. Inicio y Fin van a los extremos, M controla el sonido, F cambia la pantalla completa y Esc cierra el panel abierto.
 
 ## Del inicio de sesión al módulo
 
@@ -116,20 +118,20 @@ Opción secundaria **Cambiar de cuenta**. El ejemplo usa una persona ficticia co
 
 **Personal de caja.** El cajero usa su RUT y una clave alfanumérica. La aplicación y el servicio de autenticación de tamboPOS se comunican en AWS. La integración con Buk permite completar la foto y el cargo y corregir nombres y apellidos. El alta en tamboPOS puede preceder al registro en Buk para admitir contrataciones que tardan hasta tres semanas en aparecer allí y personal a honorarios sin ficha en Buk.
 
-La siguiente es una propuesta técnica para el prototipo. Los cinco nombres de acceso pueden compartir servicios y componentes de negocio.
+### Flujo propuesto para el prototipo
 
 1. El sitio público inicia la autenticación. El servidor obtiene la identidad verificada y consulta las asignaciones activas de módulo, ámbito, rol y dispositivo.
-2. El cliente recibe identificadores de opciones, etiquetas y contexto visible. Para elegir, devuelve el identificador de la opción. El servidor vuelve a comprobar la autorización y resuelve la dirección mediante un catálogo cerrado. Una URL suministrada por el navegador nunca decide el destino.
-3. Para el backoffice, inicio de sesión único con Microsoft Entra ID por OpenID Connect, flujo de código y PKCE. Registrar explícitamente los retornos admitidos. Cada aplicación mantiene su sesión local. Evitar credenciales o tokens de acceso en los enlaces. No depender de una cookie general compartida por los subdominios.
+2. El cliente recibe identificadores de opciones, etiquetas y contexto visible. Para elegir, devuelve el identificador de la opción. El servidor vuelve a comprobar la autorización y obtiene la dirección de un catálogo cerrado de destinos permitidos. Rechaza cualquier dirección ajena al catálogo.
+3. Para Administración, usar inicio de sesión único con Microsoft Entra ID por OpenID Connect, flujo de código y PKCE. Registrar explícitamente los retornos admitidos. Cada aplicación mantiene su sesión local. Evitar credenciales o tokens de acceso en los enlaces. No depender de una cookie general compartida por los subdominios.
 4. El módulo comprueba el contexto y la API valida cada operación sobre su recurso. Entrar a Administración no concede por sí solo permisos de Finanzas. El acceso a Cocina no habilita para cobrar.
 5. Registrar fecha, usuario, módulo, local, dispositivo, estación cuando corresponda, resultado y motivo de denegación. Excluir credenciales y secretos de los registros.
 
 | Superficie | Qué se propone en línea | Qué ocurre durante un corte |
 |---|---|---|
 | Portal y Administración | Presentación pública y sesión central. Publicar menús y precios según permisos. | No depender del portal para operar un turno de caja ya autorizado. No confirmar cambios centrales pendientes como si se hubieran publicado. |
-| AABB, Retail y Restaurante | La dirección identifica el módulo. En la caja Windows registrada, asociar la sesión con el cliente local que controla SQLite, periféricos y DTE Monitor de Blueline. | Conservar el turno y el ámbito ya habilitados. Solo boletas con Pago offline, folios válidos y comprobante del terminal externo. No cambiar de local sin validación. |
+| AABB, Retail y Restaurante | La dirección identifica el módulo. En la caja Windows registrada, asociar la sesión con el cliente local que controla SQLite, los periféricos y DTE Monitor de Blueline. | Conservar el turno y el ámbito ya habilitados. Solo boletas con Pago offline, folios válidos y comprobante del terminal externo. No cambiar de local sin validación. |
 | Cocina | La dirección identifica la pantalla de pedidos del restaurante. La APK Android comparte local, estación, identidad del pedido y su estado. | Mantener las comandas impresas y conciliar al volver. Evitar que la pantalla vuelva a pedir una preparación terminada. |
-| Getnet | La APK de cobro mantiene su asignación de local. App to App y C2C usan el mismo control del saldo. | Ante un resultado incierto, conciliar antes de volver a cobrar. El acceso a otro módulo no libera el intento. |
+| Getnet | La aplicación de la máquina conserva su local. App to App inicia el pago en el dispositivo y C2C lo solicita desde caja. Ambos controlan el mismo saldo. | Ante un resultado incierto, conciliar antes de volver a cobrar. El acceso a otro módulo no libera el intento. |
 
 ### Cómo abrir el módulo de venta
 
@@ -139,9 +141,9 @@ En Cocina, la asignación vincula estación y local. El mismo pedido visible en 
 
 **Puntos para el prototipo.** Validar la apertura o reanudación del cliente Windows desde el navegador. Una sesión web sola no equivale a una caja habilitada. Comprobar el retorno a Electron y Android mediante el navegador del sistema y el mecanismo autorizado para cada plataforma. En el reinicio sin red, proteger los pendientes. Acordar con Operaciones cómo verificar al operador si ya no existe una sesión recuperable, sin ampliar sus permisos ni fijar un límite de horas a la venta por folios.
 
-**Despliegue pendiente.** Configurar por ambiente el catálogo de destinos permitido, confirmar dominio, DNS, certificados y retornos, y ensayar el cierre en equipos compartidos. Estas páginas documentan el diseño. No acreditan la publicación de servicios.
+**Despliegue pendiente.** Configurar por ambiente el catálogo de destinos permitido, confirmar dominio, DNS, certificados y retornos, y ensayar el cierre en equipos compartidos. Comprobar cada destino con un perfil de prueba antes de habilitarlo para operación.
 
-## Pruebas para la demostración
+## Pruebas del portal y los módulos
 
 | Caso | Preparación | Resultado que debe observarse |
 |---|---|---|

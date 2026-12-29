@@ -32,14 +32,26 @@
               </span>
             }
           } @else {
-            <span class="pildora" [attr.data-estado]="f.conexion">
-              <b class="punto"></b>
-              @switch (f.conexion) {
-                @case ('en-linea') { En línea }
-                @case ('sin-conexion') { Sin conexión }
-                @case ('sincronizando') { Enviando {{ f.pendientes }} }
-              }
-            </span>
+            @if (f.totalEnvios && f.pendientes != null) {
+              @let enviadas = f.totalEnvios - f.pendientes;
+              <span class="pildora envio cifra" [attr.data-estado]="f.conexion">
+                @if (f.pendientes) {
+                  <i class="giro"></i>Sincronizando · {{ enviadas }} de {{ f.totalEnvios }} ventas
+                } @else {
+                  ✓ En línea · {{ enviadas }} ventas sincronizadas
+                }
+                <span class="avance"><b [style.width.%]="100 * enviadas / f.totalEnvios"></b></span>
+              </span>
+            } @else {
+              <span class="pildora" [attr.data-estado]="f.conexion">
+                <b class="punto"></b>
+                @switch (f.conexion) {
+                  @case ('en-linea') { En línea }
+                  @case ('sin-conexion') { Sin conexión }
+                  @case ('sincronizando') { Sincronizando }
+                }
+              </span>
+            }
             @if (f.folios != null) { <span class="pildora tenue">{{ f.folios }} folios</span> }
           }
           <span class="operador"><b>{{ iniciales(f.operador) }}</b><span>{{ f.operador }}<small>{{ f.caja }}</small></span></span>
@@ -47,7 +59,11 @@
         </div>
       </header>
 
-      @if (f.aviso; as aviso) {
+      @if (f.conexion === 'sin-conexion' && f.pendientes != null) {
+        <p class="aviso sin-red" animate.enter="entra-arriba">
+          <i class="ico ico-alerta"></i>Sin conexión · {{ f.pendientes }} ventas guardadas en el equipo
+        </p>
+      } @else if (f.aviso; as aviso) {
         <p class="aviso" [attr.data-tipo]="aviso.tipo" animate.enter="entra-arriba">{{ aviso.texto }}</p>
       }
 
@@ -137,7 +153,7 @@
             </div>
             @if (f.modo === 'salon') {
               <div class="secundarias cuatro"><span>Dividir cuenta</span><span>Transferir mesa</span><span [class.marcado]="f.guia === 'descuento'">Descuento</span><span>Pago</span></div>
-            } @else {
+            } @else if (f.conexion !== 'sin-conexion') {
               <div class="secundarias tres"><span>Propina</span><span [class.marcado]="f.guia === 'descuento'">Descuento</span><span>Cobrar con QR</span></div>
             }
           </footer>
@@ -147,29 +163,86 @@
 
     <!-- Diálogos -->
     @if (modal(); as m) {
-      <div class="velo" [class.lateral-der]="m.tipo === 'sincronizar' || m.tipo === 'kds'" animate.enter="entra-velo" animate.leave="sale-velo">
+      <div class="velo" [class.lateral-der]="m.tipo === 'kds'" animate.enter="entra-velo" animate.leave="sale-velo">
         @switch (m.tipo) {
-          @case ('cobro') {
-            @let garzon = m.medio === 'Voucher del garzón';
-            <div class="dialogo" [class.con-voucher]="(m.medio === 'Pago offline' || garzon) && m.voucher">
-              <header class="d-cabeza"><strong>{{ garzon ? 'Cerrar ' + f.ticket : 'Pago' }}</strong><span class="cerrar">×</span></header>
+          @case ('beneficio') {
+            <div class="dialogo beneficio">
+              <header class="d-cabeza"><strong>{{ m.estado === 'seleccion' ? 'Descuento' : 'Beneficios' }}</strong><span class="cerrar">×</span></header>
+              @if (m.estado === 'seleccion') {
+                <p class="pregunta">¿Cómo quieres aplicar el descuento?</p>
+                <span class="d-boton">Beneficios</span>
+                <span class="d-boton secundario">Pedir autorización</span>
+              } @else {
+                @let codigo = m.codigo.slice(0, m.digitos);
+                <label class="campo-form codigo">
+                  <span>Código del beneficio</span>
+                  <b class="cifra" [class.digitando]="m.estado === 'ingreso'">{{ codigo }}</b>
+                </label>
+                @if (m.estado === 'aplicado' && f.colaborador && f.descuento) {
+                  <div class="colaborador">
+                    <b>{{ iniciales(f.colaborador.nombre) }}</b>
+                    <span><strong>{{ f.colaborador.nombre }}</strong><small>{{ f.colaborador.nota }}</small></span>
+                  </div>
+                  <p class="vuelto"><span><b>✓ Aplicado</b><small>{{ f.descuento.nombre }}</small></span><b class="cifra">−{{ f.descuento.monto | dinero }}</b></p>
+                  <p class="total"><span>Total a pagar</span><b class="cifra">{{ total() | dinero }}</b></p>
+                } @else {
+                  <span class="d-boton" [class.deshabilitada]="codigo.length < m.codigo.length">
+                    {{ m.estado === 'consulta' ? 'Consultando descuento…' : 'Consultar descuento' }}
+                  </span>
+                }
+              }
+            </div>
+          }
+          @case ('cierreMesa') {
+            <div class="dialogo">
+              <header class="d-cabeza"><strong>Cerrar {{ f.ticket }}</strong><span class="cerrar">×</span></header>
               <p class="d-total cifra">{{ total() | dinero }}</p>
-              <div class="medios">
+              @if (m.estado === 'garzon') {
+                <p class="pregunta">¿Qué garzón cobró la cuenta?</p>
+                @for (nombre of m.garzones; track nombre) {
+                  <span class="medio garzon" [class.activo]="nombre === m.garzon">
+                    {{ nombre }} @if (nombre === m.garzon) { <b>✓</b> }
+                  </span>
+                }
+                <span class="d-boton" [class.deshabilitada]="!m.garzon">Continuar</span>
+              } @else {
+                <p class="ruta">Garzón <strong>{{ m.garzon }}</strong></p>
+                <p class="pregunta">¿Cómo pagó el cliente?</p>
+                <div class="medios dos"><span class="medio">Efectivo</span><span class="medio">Tarjeta con voucher</span></div>
+              }
+            </div>
+          }
+          @case ('cobro') {
+            @let garzon = m.garzon;
+            <div class="dialogo" [class.con-voucher]="(m.medio === 'Pago offline' || garzon) && m.voucher">
+              <header class="d-cabeza"><strong>{{ garzon ? 'Cerrar ' + f.ticket + ' · ' + garzon : m.medio === 'Pago offline' ? 'Pago offline · Boleta' : 'Pago' }}</strong><span class="cerrar">×</span></header>
+              <p class="d-total cifra">{{ total() | dinero }}</p>
+              <div class="medios" [class.dos]="garzon">
                 @for (medio of (garzon ? ['Efectivo', 'Voucher del garzón'] : ['Efectivo', 'Getnet', 'Pago offline']); track medio) {
                   <span class="medio" [class.activo]="m.medio === medio"
-                        [class.inhabilitado]="f.conexion === 'sin-conexion' && medio !== 'Pago offline'">{{ medio }}</span>
+                        [class.inhabilitado]="f.conexion === 'sin-conexion' && medio !== 'Pago offline'">{{ medio === 'Voucher del garzón' ? 'Tarjeta con voucher' : medio }}</span>
                 }
               </div>
               @switch (m.medio) {
                 @case ('Efectivo') {
-                  <label class="campo-form"><span>Recibido</span><b class="cifra">{{ m.recibido ?? 0 | dinero }}</b></label>
-                  <div class="rapidos"><span>$10.000</span><span>$20.000</span><span class="activo">$30.000</span><span>Exacto</span></div>
+                  @if (garzon) { <p class="pregunta">Si pagó en efectivo</p> }
+                  <label class="campo-form" [class.codigo]="garzon">
+                    <span>{{ garzon ? 'Monto recibido' : 'Recibido' }}</span>
+                    <b class="cifra" [class.digitando]="garzon && m.estado === 'ingresando'">{{ m.recibido == null ? '' : (m.recibido | dinero) }}</b>
+                  </label>
+                  @if (!garzon) {
+                    <div class="rapidos"><span>$10.000</span><span>$20.000</span><span class="activo">$30.000</span><span>Exacto</span></div>
+                  }
                   @if ((m.recibido ?? 0) >= total()) {
                     <p class="vuelto"><span>Vuelto</span><b class="cifra">{{ (m.recibido ?? 0) - total() | dinero }}</b></p>
                   } @else {
                     <p class="vuelto falta"><span>Faltan</span><b class="cifra">{{ total() - (m.recibido ?? 0) | dinero }}</b></p>
                   }
-                  <span class="d-boton" [class.deshabilitada]="m.estado !== 'listo'">Confirmar pago</span>
+                  @if (garzon) {
+                    <p class="nota">Ejemplo de vuelto. La mesa sigue abierta.</p>
+                  } @else {
+                    <span class="d-boton" [class.deshabilitada]="m.estado !== 'listo'">Confirmar pago</span>
+                  }
                 }
                 @case ('Getnet') {
                   @if (m.estado === 'esperando') {
@@ -204,9 +277,9 @@
                       </div>
                       <div class="offline-form">
                         <p class="indicacion">Busca en el voucher {{ garzon ? 'del garzón' : 'del terminal' }} el <b>N° de operación</b> y anótalo aquí.</p>
-                        <label class="campo-form destacado"><span>N° de operación del voucher</span><b #campoVoucher>{{ m.comprobante }}</b></label>
-                        <p class="nota">{{ garzon ? 'El garzón cobró en su máquina Getnet. Al cerrar la mesa se emite la boleta.' : 'Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.' }}</p>
-                        <span class="d-boton">{{ garzon ? 'Cerrar mesa y emitir boleta' : 'Guardar venta' }}</span>
+                        <label class="campo-form destacado"><span>N° de operación del voucher</span><b #campoVoucher [class.digitando]="m.estado === 'ingresando'">{{ m.estado === 'ingresando' ? '' : m.comprobante }}</b></label>
+                        <p class="nota">{{ garzon ? 'El pago con tarjeta ya fue aprobado en Getnet. Registra el comprobante sin volver a cobrar.' : 'Sin conexión solo se emiten boletas. El cobro se hizo en el terminal externo.' }}</p>
+                        <span class="d-boton" [class.deshabilitada]="m.estado === 'ingresando'">{{ garzon ? 'Cerrar mesa y emitir boleta' : 'Guardar venta y emitir boleta' }}</span>
                       </div>
                       @if (flecha(); as fl) {
                         <svg class="flecha" [attr.width]="fl.w" [attr.height]="fl.h" [attr.viewBox]="'0 0 ' + fl.w + ' ' + fl.h">
@@ -243,7 +316,7 @@
                 </ul>
               }
               @if (m.nota) { <p class="r-nota">{{ m.nota }}</p> }
-              <span class="d-boton">{{ f.modo === 'meson' ? 'Siguiente pedido' : 'Nueva venta' }}</span>
+              <span class="d-boton">{{ f.modo === 'meson' ? 'Siguiente pedido' : f.modo === 'salon' ? 'Volver al salón' : 'Nueva venta' }}</span>
             </div>
           }
           @case ('apertura') {
@@ -277,6 +350,7 @@
                   <p class="v-fila"><span>Fecha</span><span>{{ n.fecha }}</span></p>
                   <p class="v-fila"><span>Atendió</span><span>{{ n.atendio }}</span></p>
                   <p class="v-fila"><span>Autorizó</span><span>{{ n.autorizo }}</span></p>
+                  <p class="v-fila"><span>Motivo</span><span>{{ motivo() }}</span></p>
                   <hr />
                   @for (l of m.vuelve; track l.nombre) {
                     <p class="v-fila"><span>{{ l.cantidad }} {{ l.nombre }}</span><span>{{ l.cantidad * l.precio | dinero }}</span></p>
@@ -304,7 +378,19 @@
                         <span class="tope cifra">{{ l.cantidad }} / {{ l.maximo }}</span>
                       </div>
                     }
-                    <p class="nota">Motivo: {{ m.motivo }}</p>
+                    <p class="subtitulo">Motivo de la devolución</p>
+                    <ul class="dv-motivos" role="radiogroup" aria-label="Motivo de la devolución">
+                      @for (opcion of m.motivos; track opcion) {
+                        <li [class.elegido]="opcion === motivo()">
+                          <label>
+                            <input type="radio" name="motivo-devolucion" [value]="opcion"
+                                   [disabled]="!permiteMotivo()" [checked]="opcion === motivo()"
+                                   (change)="eleccion.set(opcion)" />
+                            {{ opcion }}
+                          </label>
+                        </li>
+                      }
+                    </ul>
                   </div>
                   <div class="dv-col lleva">
                     <p class="subtitulo">Se lleva</p>
@@ -319,14 +405,14 @@
                       <span class="medio" [class.activo]="m.reembolso === r" [class.inhabilitado]="m.reembolso !== r">{{ r }}</span>
                     }
                   </div>
-                  <span class="d-boton">Pedir autorización · devolver {{ devuelto() | dinero }}</span>
+                  <span class="d-boton" [class.deshabilitada]="!motivo()">Pedir autorización · devolver {{ devuelto() | dinero }}</span>
                 </footer>
                 @if (m.estado === 'autorizando') {
                   <div class="velo-interno" animate.enter="entra-velo">
                     <div class="dialogo autorizacion">
                       <span class="etiqueta aviso">⚠ Requiere autorización de Supervisor</span>
                       <strong>Devolver {{ devuelto() | dinero }} de la {{ m.boleta }}</strong>
-                      <label class="campo-form"><span>Motivo</span><b>{{ m.motivo }}</b></label>
+                      <label class="campo-form"><span>Motivo</span><b>{{ motivo() }}</b></label>
                       <label class="campo-form"><span>Usuario del Supervisor</span><b>{{ m.supervisor }}</b></label>
                       <label class="campo-form"><span>Contraseña</span><b>••••••••</b></label>
                       <span class="d-boton oscuro">Autorizar</span>
@@ -382,21 +468,6 @@
               }
             </div>
           }
-          @case ('sincronizar') {
-            <div class="panel-lateral">
-              <header class="d-cabeza"><strong>Ventas guardadas en la caja</strong><span class="enlace">{{ m.pendientes ? 'Enviando…' : 'Al día' }}</span></header>
-              <div class="barra"><span [style.width.%]="(1 - m.pendientes / m.total) * 100"></span></div>
-              <p class="tenue">{{ m.total - m.pendientes }} de {{ m.total }} enviadas · cada envío se confirma una vez</p>
-              <ul class="envios">
-                @for (b of ['Boleta 000125', 'Boleta 000126', 'Boleta 000127']; track b; let i = $index) {
-                  <li [class.ok]="i < m.total - m.pendientes">
-                    <span>{{ b }}</span>
-                    <small>{{ i < m.total - m.pendientes ? '✓ Confirmada' : 'En cola' }}</small>
-                  </li>
-                }
-              </ul>
-            </div>
-          }
           @case ('kds') {
             <div class="panel-lateral kds">
               <header class="d-cabeza"><strong>Cocina · {{ m.estacion }}</strong></header>
@@ -410,20 +481,67 @@
             </div>
           }
           @case ('cierre') {
-            <div class="cierre-grupo">
-              <div class="dialogo">
-                <header class="d-cabeza"><strong>Cierre de turno</strong><span class="enlace">Caja 1</span></header>
-                <p class="nota">Cierre ciego: cuenta el efectivo del cajón. No se muestra el monto esperado.</p>
-                <label class="campo-form"><span>Efectivo contado</span><b class="cifra">{{ m.contado ?? 0 | dinero }}</b></label>
-                @if (m.enviado) {
+            <div class="dialogo cierre-turno cifra" [attr.data-paso]="m.estado">
+              <header class="d-cabeza">
+                <strong>Cierre de turno</strong>
+                <span>{{ f.local }} · {{ f.caja }} · {{ f.operador }}</span>
+              </header>
+              @if (m.estado === 'contando' || m.estado === 'contada') {
+                <p class="cierre-ayuda">Cuenta el <b>fondo inicial más las ventas en efectivo</b>, descontando los retiros. Anota cuántos billetes y monedas tienes de cada valor.</p>
+                <div class="cierre-conteo">
+                  @for (g of m.grupos; track g.nombre) {
+                    <table class="tabla conteo">
+                      <thead><tr><th>{{ g.nombre }}</th><th>Cantidad</th><th>Monto</th></tr></thead>
+                      <tbody>
+                        @for (p of g.piezas; track p.valor) {
+                          <tr [class.pendiente]="p.cantidad == null">
+                            <td>{{ p.valor | dinero }}</td>
+                            <td><b class="celda">{{ p.cantidad ?? '' }}</b></td>
+                            <td>{{ p.cantidad == null ? '—' : (p.cantidad * p.valor | dinero) }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                </div>
+                <p class="cierre-contado">Efectivo contado <b>{{ m.contado | dinero }}</b></p>
+                <span class="d-boton" [class.deshabilitada]="m.estado === 'contando'">Generar cierre en Getnet</span>
+              } @else {
+                @let imprimiendo = m.estado === 'imprimiendo';
+                @let completo = m.estado === 'credito' || m.estado === 'enviado';
+                <div class="cierre-getnet">
+                  <div class="cierre-terminal">
+                    <div class="cierre-rollo">
+                      <div class="voucher">
+                        <p class="v-centro"><b>Cierre de ventas</b></p>
+                        <p class="v-centro">{{ f.local }} · {{ f.caja }}</p>
+                        <hr>
+                        <p class="v-fila"><span>Getnet</span><span>Lote {{ m.getnet.lote }}</span></p>
+                        <p class="v-fila cierre-debito"><span>Débito</span><b>{{ m.getnet.debito | dinero }}</b></p>
+                        <p class="v-fila cierre-credito"><span>Crédito</span><b>{{ m.getnet.credito | dinero }}</b></p>
+                        <hr>
+                        <p class="v-fila"><b>Total</b><b>{{ m.getnet.debito + m.getnet.credito | dinero }}</b></p>
+                      </div>
+                    </div>
+                    <div class="cierre-maquina"><b>{{ imprimiendo ? 'Imprimiendo…' : '✓ Cierre impreso' }}</b></div>
+                  </div>
+                  <div class="cierre-totales">
+                    <strong>Totales de Getnet</strong>
+                    <p>Los importes se cargan automáticamente desde el cierre del terminal.</p>
+                    <div class="cierre-debito">Débito <b>{{ imprimiendo ? '—' : (m.getnet.debito | dinero) }}</b></div>
+                    <div class="cierre-credito">Crédito <b>{{ completo ? (m.getnet.credito | dinero) : '—' }}</b></div>
+                    <p class="cierre-contado">Efectivo contado <b>{{ m.contado | dinero }}</b></p>
+                  </div>
+                </div>
+                @if (m.estado === 'enviado') {
                   <p class="ok-texto" animate.enter="entra-arriba">✓ Turno cerrado. Tu declaración quedó registrada.</p>
-                } @else if (m.confirmar) {
-                  <p class="confirmar" animate.enter="entra-arriba">¿Confirmas {{ m.contado ?? 0 | dinero }} como efectivo contado? No podrás cambiarlo.</p>
-                  <div class="botones-dos"><span class="d-boton secundario">Volver a contar</span><span class="d-boton">Confirmar y cerrar</span></div>
                 } @else {
-                  <span class="d-boton">Enviar declaración</span>
+                  <div class="botones-dos">
+                    <span class="d-boton secundario">Volver a contar</span>
+                    <span class="d-boton" [class.deshabilitada]="!completo">Confirmar y cerrar</span>
+                  </div>
                 }
-              </div>
+              }
             </div>
           }
         }
@@ -476,7 +594,7 @@
               <span class="ver-perfil">Ver perfil</span>
             </div>
           </header>
-          <app-plano-salon class="plano-cuerpo" [plano]="e" />
+          <app-plano-salon class="plano-cuerpo" [plano]="e" [segundosEscena]="segundosEscena()" />
         </section>
       </div>
     } @else if (e.tipo === 'ingreso') {

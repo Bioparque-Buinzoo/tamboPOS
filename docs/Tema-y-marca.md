@@ -1,25 +1,25 @@
 # Tema y marca de tamboPOS
 
-**Cómo se ve tamboPOS y cómo adaptarlo a otra empresa** · actualizado el 21 de diciembre de 2026 · Uso interno de Desarrollo
+**Cómo se ve tamboPOS y cómo adaptarlo a otra empresa** · actualizado el 29 de diciembre de 2026 · Uso interno de Desarrollo
 
 La interfaz de tamboPOS mantiene el mismo orden de trabajo al cambiar de empresa. La paleta, las tipografías y los datos se adaptan sin mover el total, las acciones de pago ni los controles de acceso.
 
 | Capa | Responsabilidad | Qué cambia por empresa |
 |---|---|---|
-| Composición | Distribución, jerarquía, recorrido por desplazamiento y ubicación de **Iniciar sesión**. | Se mantiene la estructura. |
+| Composición | Distribución, jerarquía, controles del recorrido y ubicación de **Iniciar sesión**. | Se mantiene la estructura. |
 | Variables de diseño | Nombres que describen una función, como `--fondo-oscuro`, `--acento` o `--app-primario`. | Se mantienen los nombres y se adaptan los valores. |
-| Tema de empresa | Identidad, paleta, tipografía, moneda, impuesto, portada, textos y datos de ejemplo. | Se ajusta al contexto de operación. |
+| Tema de empresa | Identidad, paleta, tipografía, moneda, impuesto, portada, guion y datos de ejemplo. | Se ajusta al contexto de operación. |
 
 Los componentes toman los colores de las variables de diseño. El tema proporciona nombres de locales, precios y textos comerciales.
 
 ## Reglas que se mantienen con cualquier empresa
 
-1. **Composición de la portada.** La portada integra una cabecera fija y translúcida, titular grande centrado, la caja como protagonista, el recorrido «Un día» que avanza con el desplazamiento, secciones claras de inventario, dinero y tablero, un bloque oscuro de funciones, pestañas por rubro, preguntas frecuentes y un cierre con **Iniciar sesión**.
+1. **Composición de la portada.** «Un día» ocupa la pantalla en `/`. Sobre la imagen inicial van la cabecera, el titular y **Reproducir**. Abajo quedan la línea de tiempo y los controles. La despedida ofrece **Explorar el producto** y **Volver a ver**. En `/producto` se recorren las secciones claras de inventario, dinero y tablero, las funciones sobre fondo oscuro, las pestañas por rubro, las preguntas y el cierre.
 2. **Portada sin logos.** La portada pública y el inicio de sesión muestran solo la marca de texto del producto y los colores de la empresa. El **logo de la empresa** queda reservado para las pantallas internas, después de iniciar sesión.
-3. **Datos ficticios.** Las maquetas usan personas, locales, precios y números inventados.
-4. **El cajero nunca ve el efectivo esperado.** Ninguna pantalla de caja muestra cuánto efectivo debería haber. El cierre es ciego. Solo Finanzas ve el monto esperado y la diferencia.
-5. **Iniciar sesión siempre a mano.** El botón queda visible al inicio, durante el recorrido y al final, en escritorio y en celular.
-6. **Movimiento con propósito.** Los botones se reducen al 97 % en 160 ms al presionarlos. La curva de transición es `cubic-bezier(0.23, 1, 0.32, 1)`. Aplicar el realce del puntero solo en equipos compatibles. Respetar la preferencia de movimiento reducido y ofrecer **Saltar el recorrido**.
+3. **Datos de demostración.** Preparar ejemplos por empresa y revisar los permisos de uso de imágenes, voz, nombres y códigos antes de publicar. Las operaciones de la maqueta no se envían a servicios de venta.
+4. **Cierre ciego.** El cajero ve lo que contó y los totales de débito y crédito del voucher de Getnet. El efectivo esperado, las diferencias y los acumulados de ventas del sistema quedan reservados a Finanzas.
+5. **Iniciar sesión siempre a mano.** En escritorio y celular, el acceso a `/ingresar` permanece en la cabecera. La vista nativa de pantalla completa muestra solo el reproductor.
+6. **Movimiento con propósito.** Los botones se reducen al 97 % al presionar en 160 ms. Con «reducir movimiento» la cámara cambia de encuadre de inmediato. El visitante decide cuándo reproducir, pausar o ir a una escena.
 7. **Color con texto.** Un estado (en línea, sin conexión, diferencia) siempre se acompaña de texto o símbolo, nunca solo de color.
 
 ## Tema de Bioparque Buinzoo
@@ -55,7 +55,9 @@ El logotipo de Buinzoo conserva una proporción de 437 × 102 px. Su uso está r
 
 ## Fondo animado y cámara
 
-**Fondo de locales.** En la apertura y al final de la portada se dibuja en Canvas 2D una cuadrícula en perspectiva. Un bloque representa cada local. Al simular una venta, se ilumina y se eleva. El paso de un punto a otro bloque representa la sincronización.
+**Imagen de apertura.** La foto de la caja de Retail deja espacio para el titular y **Reproducir**. Al comenzar el recorrido, la foto baja al 17 % de opacidad y en la despedida al 11 %. El reproductor usa `--acento-reproductor` en el botón, la hora y la barra de avance. Si el tema lo omite, hereda `--acento`.
+
+**Fondo de locales.** El cierre de `/producto` dibuja en Canvas 2D una cuadrícula de bloques en perspectiva. Cada bloque representa un local. Al simular una venta, se ilumina y sube ligeramente. Un punto que viaja de un bloque a otro representa la sincronización.
 
 | Elemento | Token que usa |
 |---|---|
@@ -65,40 +67,48 @@ El logotipo de Buinzoo conserva una proporción de 437 × 102 px. Su uso está r
 | Aviso ocasional | `--categoria-1` |
 | Sombra de los bloques | `--fondo-oscuro` oscurecido |
 
-Lee los colores del tema al iniciar, así que cambia solo con otra empresa. Se pausa fuera de la pantalla y con la pestaña oculta. Con «reducir movimiento» dibuja un cuadro quieto.
+La animación toma los colores del tema al iniciar. Se pausa fuera de la pantalla y con la pestaña oculta. Con «reducir movimiento» dibuja un cuadro quieto.
 
-**Cámara del recorrido.** La caja vive dentro de una ventana fija. En cada paso la cámara se acerca al buscador, la cuenta, el botón de pago, el diálogo, la apertura de caja, el voucher, la devolución, el efectivo, el diálogo de bodega o el panel lateral. El inicio de sesión y el plano del restaurante se ven enteros. La zona se elige sola según el paso (`zona()`), y el desplazamiento entre zonas dura 950 ms. Antes de empezar el recorrido, la maqueta muestra `intro.pantalla`. Al abrir la página esa caja se ve entera difuminada. Con el primer desplazamiento la reemplaza el inicio de sesión, que se aclara antes de que aparezca la hora 8:00. La cámara controla el difuminado con la variable `--filtro-difuso`, y `DIFUSO_INICIAL` fija el nivel inicial. El ritmo del recorrido se ajusta con `ALTO_INTRO`, `ALTO_BASE_ESCENA` y `ALTO_POR_PASO`. Se miden en pantallas de desplazamiento. Un valor mayor ralentiza el avance.
+**Cámara del recorrido.** El reproductor calcula la hora, el relato, la pantalla y el encuadre a partir del tiempo transcurrido. El cambio habitual de encuadre dura 550 ms a velocidad normal. Para presentar el aviso sin conexión o **Descuento**, primero muestra la caja completa y luego se acerca durante un segundo. El ingreso y el plano se ven enteros. Con movimiento reducido la cámara cambia de inmediato.
+
+**Guion y narración.** La jornada de Buinzoo dura 202 s. La voz pregrabada marca el ritmo de los nueve capítulos, incluso al silenciarla. Si falla la carga, el navegador continúa con el relato en pantalla. Al adaptar la jornada, sincronizar los cambios de texto y encuadre con la nueva grabación.
+
+| Campo | Cómo se usa |
+|---|---|
+| `hora`, `horaFin` y `lugar` | Sitúan la acción en la jornada de trabajo. La duración del video se expresa aparte en `duracion`, en segundos. |
+| `capitulo` y `titulo` | La primera escena de cada uno de los 9 capítulos lleva `capitulo`. Cada entrada del índice lleva `titulo`, incluida la despedida. |
+| `entrada`, `texto` y `relato` | El titular y el texto inicial aparecen al entrar en la escena. Cada elemento opcional de `relato` reemplaza el texto a partir de `desde`, en segundos desde el inicio de esa escena. |
+| `pasos` e `instantes` | Cada paso dibuja una pantalla. Para ajustar los cambios a la voz, asignar un instante por paso, en orden creciente, desde 0 hasta antes del fin de la escena. Si se omite `instantes`, los pasos duran lo mismo. Los cambios de texto pueden ocurrir entre pasos. |
+| `despedida` | La entrada 16, «Más de tamboPOS», dura 11 s y cierra el último capítulo. Activar la despedida y dejar la lista de pasos vacía para mostrar solo el mensaje final. **Explorar el producto** abre Inventario y **Volver a ver** reinicia la jornada. |
 
 ## Pantallas de la maqueta
 
-La maqueta representa cada pantalla en un lienzo de 1040 × 660 px, con los datos y los colores del tema activo.
+La maqueta dibuja las pantallas en un lienzo de 1040 × 660 px. Cada paso selecciona la vista, recibe los datos de la operación y aplica los colores de la empresa. Una escena puede pasar del plano del salón a la cuenta de una mesa y luego volver al plano.
 
 | Pantalla | Qué muestra | Datos configurables |
 |---|---|---|
-| Inicio de sesión | La pantalla de ingreso de la caja muestra local, correo, contraseña y botón Entrar. | `local`, `caja`, `correo`, `clave` (puntos escritos), `entrando` |
-| Caja (`Fotograma`) | Catálogo, cuenta, total y diálogos de apertura de caja, pago, voucher del Pago offline, pago aceptado, venta registrada, envíos, cocina, devolución con autorización de Supervisor y nota de crédito, retiros de efectivo con autorización del Supervisor y del cajero, cierre de mesa con el voucher del garzón que emite la boleta y cierre ciego con confirmación. | `modo`, `lineas`, `modal`, `colaborador`… |
+| Inicio de sesión | Ingreso a la caja con RUT y clave, seguido de la elección de tienda y caja. | `rut`, `clave` (puntos escritos), `entrando`, `eleccion` |
+| Caja (`Fotograma`) | Catálogo, cuenta, apertura, cobro, comprobante, sincronización en el encabezado, devolución con motivo, consulta de beneficio, retiro, cierre de mesa por garzón y cierre de turno por denominaciones y voucher de Getnet. | `modo`, `lineas`, `modal`, `colaborador`, `descuento`, `pendientes`, `totalEnvios` |
 | Plano del restaurante | Terraza con árboles, salón, barra y mesas numeradas. Las mesas servidas llevan un reloj que avanza en vivo y cambia de color a los 15 minutos. La mesa seleccionada muestra su ficha («Abrir mesa» si está libre). | `zonas`, `arboles`, `plantas`, `barra`, `mesas` (coordenadas en un área de 836 × 528) |
 | Pantalla de cocina | Pedidos de una estación en tres columnas. | `modal.pedidos` |
 | Comandas impresas | Papeles colgados en el riel, uno por estación, y la impresora sacando la siguiente (por ejemplo la de Armado, que junta todo). | `comandas`, `imprimiendo` |
 | Gestión | Menú lateral según el perfil, encabezado y una vista de productos, movimientos de bodega, kardex con mínimo sugerido, qué reponer, tablero por categorías, puesta en marcha de una caja o revisión de Finanzas. Encima puede llevar un diálogo de traspaso, conteo de traspaso o merma. | `area`, `menu`, `activo`, `vista`, `dialogo` |
-| En el celular | Teléfonos de 390 × 844 lado a lado para autorización de nota de crédito y tablero. | `telefonos` |
-| Máquina Getnet | La app de tamboPOS en la máquina, con pantalla de 360 × 700 dentro de una carcasa roja con impresora. Incluye identificación del garzón con su ID, mis mesas en lista, catálogo (con «Enviar ronda» y su aviso), cuenta, cobro en espera, pago aprobado con la boleta saliendo por arriba, o mesas del salón. Con una sola máquina se muestra al lado lo que pasa en el sistema. | `maquinas`, `flujo` |
+| En el celular | Dos teléfonos de 390 × 844 px muestran la autorización de una nota de crédito y el tablero. | `telefonos` |
+| Máquina Getnet | La app de tamboPOS en la máquina, con pantalla de 360 × 700 dentro de una carcasa roja con impresora. Las vistas incluyen identificación del garzón con su ID, mis mesas en lista, catálogo (con «Enviar ronda» y su aviso), cuenta, cobro en espera, pago aprobado con la boleta saliendo por arriba, o mesas del salón. Con una sola máquina se muestra al lado lo que pasa en el sistema. | `maquinas`, `flujo` |
 
-Un rubro puede tener una sola `pantalla` o varias `vistas`. Con `vistas`, la portada muestra un selector. Retail elige entre la caja y Venta en POS Pago, AABB entre el pedido y Venta en POS Pago, Restaurante entre el salón y Comandar y Precuenta en POS Pago (mesas, ronda enviada y pre cuenta), Cocina entre pantalla de cocina (en una TV) y comandas impresas, Bodega entre merma en local, kardex, qué reponer y transferencia, y Administración entre tablero, productos, puesta en marcha y celular.
+En `/producto#rubros`, cada rubro puede tener una sola `pantalla` o varias `vistas`. En ese caso se muestra un selector que vuelve a la primera vista al cambiar de rubro. Retail y AABB muestran caja y venta en POS Pago. Restaurante incluye salón, comandas y precuenta en POS Pago. Cocina ofrece pantalla y comandas impresas. Bodega presenta merma, kardex, reposición y transferencia. Administración incluye tablero, productos, puesta en marcha y celular.
 
-Los estilos específicos se agrupan por pantalla para mantener cada conjunto bajo el límite de 24 kB.
+Para mantener cada conjunto de estilos bajo el límite de 24 kB, separar los estilos del encabezado, los diálogos, el cierre de turno, la gestión, el tablero, el celular, la máquina Getnet y las solicitudes de inventario.
 
-Un `Fotograma` puede traer `ciclo` con dos listas de estados, una para la píldora de conexión y otra para la de folios, que avanzan juntas cada 2,6 segundos y se repiten. Cada estado tiene `texto`, `tono` (`ok`, `aviso` o `error`) y `alerta`, que cambia el punto por un signo de exclamación que pulsa. La caja de portada lo usa (bajo el difuminado se ven los cambios de color) para mostrar la caja sin conexión, sin conexión hace 3 horas y de nuevo en línea, mientras los folios bajan y se reponen.
+Un `Fotograma` puede traer `ciclo` con dos listas de estados, una para la píldora de conexión y otra para la de folios, que avanzan juntas cada 2,6 segundos y se repiten. Cada estado tiene `texto`, `tono` (`ok`, `aviso` o `error`) y `alerta`, que cambia el punto por un signo de exclamación que pulsa. En «Un día» los estados de conexión se definen en los pasos de la venta sin internet y la sincronización.
 
 El encabezado de la caja y el del plano muestran a la persona con su botón «Ver perfil».
 
-Los pasos de una escena del recorrido pueden ser cualquier `Pantalla`. La escena del restaurante pasa del plano a la cuenta de la mesa y vuelve al plano.
+Los vouchers de Pago offline y de tarjeta del garzón destacan el **N° de operación**. Una flecha une el número con el campo de texto para conservar los ceros iniciales. Hasta completar el campo, la acción de guardar o cerrar se ve deshabilitada.
 
-El voucher del Pago offline es un ejemplo inventado y sin marca. Destaca el **N° de operación**, que es lo que el cajero anota, y una flecha animada lo une con el campo donde se escribe. La flecha se mide en la página, así que sigue al número aunque cambien los textos.
+El resultado muestra la boleta, el pedido cuando corresponde, el medio de pago, el vuelto si hubo efectivo y las impresiones realizadas. La cuenta del restaurante se cierra una sola vez con el medio elegido.
 
-Toda venta registrada muestra boleta, pedido, medio de pago, vuelto (solo con efectivo) y las impresiones hechas de cada documento, por ejemplo «Impresión de comandas 2/2».
-
-**Botones de la caja.** En Retail y AABB el botón principal es **Pago** y abajo van Propina, Descuento y Cobrar con QR. En el restaurante van Dividir cuenta, Transferir mesa, Descuento y Pago, y el menú lateral es Salón, Mesas, Cierre de garzones y Cierre de cajas.
+En Retail y AABB el botón principal es **Pago** y abajo van Propina, Descuento y Cobrar con QR. Sin conexión aparece **Pago offline**. En Restaurante se ofrecen Dividir cuenta, Transferir mesa, Descuento y Pago. El menú lateral incluye Salón, Mesas, Cierre de garzones y Cierre de cajas.
 
 ## Tokens semánticos
 
@@ -122,7 +132,7 @@ En la maqueta de caja, los paneles tienen 16 px de radio y los botones de pago 1
 1. **Identidad.** Crear un tema independiente. Configurar producto, empresa, dominio, moneda, impuesto y color del navegador.
 2. **Paleta.** Asignar el color de cada superficie, control y estado. Reservar el acento para las acciones y selecciones que deben destacar. Comprobar el texto sobre cada fondo.
 3. **Tipografías.** Configurar las familias y los pesos de títulos y cuerpo, su carga inicial y las alternativas del sistema. Confirmar que la licencia permite el uso web.
-4. **Logotipo y recorrido.** Conservar las proporciones de la imagen corporativa. Comprobar el encuadre y el avance al desplazarse en escritorio y móvil.
+4. **Imagen y voz.** Conservar la proporción real del logotipo y comprobar el encuadre de la portada en escritorio y móvil. Ajustar la grabación, el guion, las escenas y las transiciones como una unidad.
 5. **Operación.** Adaptar locales, productos, precios, rubros, preguntas frecuentes y perfiles de prueba. Revisar los importes y los permisos de los ejemplos de cada empresa.
 6. **Activación.** Seleccionar el tema, sus datos y su tipografía de títulos para la misma empresa. Compilar y probar la versión estática en los tamaños de pantalla previstos.
 
@@ -133,8 +143,10 @@ En la maqueta de caja, los paneles tienen 16 px de radio y los botones de pago 1
 | Texto sobre `--fondo-oscuro` y sobre `--app-primario` | Contraste de 4,5 a 1 o más |
 | Texto `--texto-sobre-acento` sobre `--acento` | Contraste de 4,5 a 1 o más en **Iniciar sesión** |
 | `--acento-sobre-claro` sobre `--fondo-claro` y blanco | Contraste de 4,5 a 1 o más en enlaces y etiquetas |
-| La portada no muestra el logo de la empresa | Revisar cabecera, recorrido y pie |
-| El fondo animado usa los colores nuevos | Mirar la apertura y el cierre de la portada |
-| Ningún dato de la empresa anterior | Revisar nombres y locales en todas las vistas. |
+| El sitio público no muestra el logo de la empresa | Revisar cabecera, recorrido y pie de `/producto` |
+| Fondos de la empresa activa | Revisar el encuadre de la imagen de apertura y los colores del fondo animado al final de `/producto` |
+| Voz, texto y cámara | Comparar la duración de la voz con la suma de las escenas. Saltar desde el índice al aviso sin conexión, al beneficio, al cierre y a la despedida. Repetir con la voz silenciada. |
+| Navegación | Probar el salto a Inventario, el cambio de rubro, el acceso a `/ingresar` y el regreso a `/` con la marca o **Un día**. |
+| Ningún dato de la empresa anterior | Revisar nombres, locales, productos y mensajes de ingreso en todas las vistas. |
 | Celular de 320 a 412 px sin desborde horizontal | Probar en 320, 360, 390 y 412 px |
 | Reducir movimiento | Activarlo en el sistema y recorrer la portada |
