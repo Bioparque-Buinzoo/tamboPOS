@@ -88,7 +88,7 @@ flowchart TD
 |---|---|---|
 | Identidad pendiente o inválida | La opción de volver a iniciar sesión. | Mantener los destinos privados ocultos. |
 | Error al consultar los accesos | «No pudimos consultar tus accesos. Reintentar». | Conservar la diferencia entre fallo del servicio y lista vacía. |
-| Cero destinos | «Tu cuenta aún no tiene accesos habilitados. Contacta a Sistemas». | Permitir salir o cambiar de cuenta. No abrir un módulo por defecto. |
+| Cero destinos | «Tu cuenta aún no tiene accesos habilitados. Contacta a TI». | Permitir salir o cambiar de cuenta. No abrir un módulo por defecto. |
 | Un destino | Una transición breve al módulo asignado. | Abrirlo directamente, sin un segundo inicio de sesión en el flujo normal. |
 | Varios destinos | «¿Dónde quieres entrar?» con tarjetas autorizadas. | Esperar la selección, volver a validar y abrir solo la opción elegida. |
 
@@ -139,7 +139,7 @@ En una caja Windows registrada, el cajero que elige **AABB · Mesón** debe lleg
 
 En Cocina, la asignación vincula estación y local. El mismo pedido visible en la pantalla y en Android conserva un solo estado. Un cambio confirmado desde una vista actualiza la otra. Las reimpresiones no generan nuevas tareas.
 
-**Puntos para el prototipo.** Validar la apertura o reanudación del cliente Windows desde el navegador. Una sesión web sola no equivale a una caja habilitada. Comprobar el retorno a Electron y Android mediante el navegador del sistema y el mecanismo autorizado para cada plataforma. En el reinicio sin red, proteger los pendientes. Acordar con Operaciones cómo verificar al operador si ya no existe una sesión recuperable, sin ampliar sus permisos ni fijar un límite de horas a la venta por folios.
+**Puntos para el prototipo.** Validar la apertura o reanudación del cliente Windows desde el navegador. Una sesión web sola no equivale a una caja habilitada. Comprobar el retorno a Electron y Android mediante el navegador del sistema y el mecanismo autorizado para cada plataforma. En el reinicio sin red, proteger los pendientes. Acordar con AABB/Retail/TI cómo verificar al operador si ya no existe una sesión recuperable, sin ampliar sus permisos ni fijar un límite de horas a la venta por folios.
 
 **Despliegue pendiente.** Configurar por ambiente el catálogo de destinos permitido, confirmar dominio, DNS, certificados y retornos, y ensayar el cierre en equipos compartidos. Comprobar cada destino con un perfil de prueba antes de habilitarlo para operación.
 

@@ -72,7 +72,7 @@ El desarrollo se divide en **13 sprints de dos semanas**, desde el 1 de marzo ha
 | Descuentos | Consultar el motor de descuentos, reservar el uso y cobrar el total rebajado. | 7 |
 | Ventas al ERP | Entregar a Softland las ventas conciliadas por local y día. | 8 |
 | Recetas y producción | Rebajar ingredientes por porción y trasladar lo producido. | 9 |
-| Cocina | Imprimir las comandas en las impresoras térmicas y seguir el avance en la pantalla de cada estación. | 10 |
+| Cocina | Imprimir las comandas en las impresoras térmicas y/o seguir el avance en la pantalla de cada estación. | 10 |
 | Salón de Karibu | Atender mesas por rondas, entregar la precuenta y cerrar con el garzón identificado. | 11 |
 | Canje por QR | Entregar una sola vez un producto que ya se pagó en la web. | 12 |
 
@@ -219,7 +219,7 @@ El trabajo se ordena en épicas. Cada historia describe lo que una persona debe 
 | **Salón de Karibu** | Como garzón, quiero agregar una ronda y entregar la precuenta sin volver a pedir platos que ya se prepararon. | 11 |
 | | Como cajera, quiero registrar quién cobró la mesa y comprobar el pago antes de cerrarla. | 11 |
 | **Canje por QR** | Como encargado del mesón, quiero entregar una compra ya pagada una sola vez, incluso si dos cajas leen el mismo QR. | 12 |
-| **Despliegue** | Como responsable de Operaciones, quiero habilitar cada local cuando su equipo pueda vender, cerrar y recuperarse de una interrupción. | 13 |
+| **Despliegue** | Como responsable de AABB, Retail o TI, quiero habilitar cada local cuando su equipo pueda vender, cerrar y recuperarse de una interrupción. | 13 |
 
 ### Cuándo una historia entra a un sprint y cuándo se termina
 
@@ -259,7 +259,7 @@ En **AABB** la preparación empieza al confirmar el pago. En **Karibu** empieza 
 
 ## 🛠️ Stack tecnológico
 
-**Equipamiento previsto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, una impresora térmica para las boletas y su propio DTE Monitor. **Las cocinas tienen impresoras térmicas** para las comandas y pantallas Android para seguir los pedidos. El equipo tiene experiencia en Android Studio.
+**Equipamiento previsto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, una impresora térmica para las boletas y su propio DTE Monitor. **Las cocinas tienen impresoras térmicas** para las comandas y/o pantallas Android para seguir los pedidos. El equipo tiene experiencia en Android Studio.
 
 | Capa | Recomendación para el prototipo | Qué validar |
 |---|---|---|
@@ -365,7 +365,7 @@ Son **13 sprints de dos semanas, del 1 de marzo al 27 de agosto de 2027**. Cada 
 | 7 | 24 may–4 jun | Motor de descuentos | Dos cajas piden el último uso y solo una lo obtiene. |
 | 8 | 7–18 jun | Devoluciones, cierre y ventas al ERP | Finanzas explica un cierre y las ventas cuadran con las cinco vistas. |
 | 9 | 21 jun–2 jul | **Piloto de Retail**, recetas y producción | Una tienda completa un turno real de principio a fin. |
-| 10 | 5–16 jul | AABB, impresoras térmicas y pantallas de cocina | Un combo pagado sale impreso en cocina y armado, y avanza en pantalla. |
+| 10 | 5–16 jul | AABB, impresoras térmicas y/o pantallas de cocina | Un combo pagado sale impreso en cocina y armado, y avanza en pantalla. |
 | 11 | 19–30 jul | Mesas, rondas y pago en Karibu | Una mesa pide dos rondas, recibe la precuenta y paga. |
 | 12 | 2–13 ago | Canje por QR y **piloto gastronómico** | Dos cajas leen el mismo QR y el producto se entrega una vez. |
 | 13 | 16–27 ago | Despliegue gradual y retorno | Se habilita un grupo de locales y se ensaya la vuelta a la caja de respaldo. |
@@ -397,8 +397,8 @@ Al terminar marzo, una cajera podrá entrar con su RUT, abrir un turno y vender 
 | Nube | AWS en la región `us-east-2`. |
 | Perfil Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada. Puede hacer un arqueo sorpresa en el local, sin aviso, contando y dejando registro de ese arqueo anticipado. También hace el arqueo al final del día. |
 | Aviso de folios | La caja avisa cuando quedan 50 boletas o 2 notas de crédito. Ambos umbrales se irán ajustando. |
-| Terminales Getnet | Sistemas ya recibió los equipos, el acceso UAT y lo necesario para C2C y la certificación. |
-| Cocina | Cada cocina trabaja con impresoras térmicas y pantallas Android. Los responsables por estación y el manejo de anulaciones se definen en el sprint 10. |
+| Terminales Getnet | TI ya recibió los equipos, el acceso UAT y lo necesario para C2C y la certificación. |
+| Cocina | Cada cocina trabaja con impresoras térmicas y/o pantallas Android. Los responsables por estación y el manejo de anulaciones se definen en el sprint 10. |
 
 ---
 

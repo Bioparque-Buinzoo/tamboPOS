@@ -6,7 +6,7 @@
 
 | Decisión | Alcance acordado | Consecuencia para el diseño |
 |---|---|---|
-| 1 · Equipos | 68 cajas fijas en 34 locales. Windows, Intel Core i5 de 14.ª generación, 8 GB DDR5 e impresora térmica para boletas. **En las cocinas, impresoras térmicas para las comandas** y pantallas Android. | Probar con el hardware y los controladores reales. Medir memoria con Windows, Monitor y caja abiertos a la vez. |
+| 1 · Equipos | 68 cajas fijas en 34 locales. Windows, Intel Core i5 de 14.ª generación, 8 GB DDR5 e impresora térmica para boletas. **En las cocinas, impresoras térmicas para las comandas** y/o pantallas Android. | Probar con el hardware y los controladores reales. Medir memoria con Windows, Monitor y caja abiertos a la vez. |
 | 2 · Continuidad | Cajas independientes. Durante el corte solo se opera con boletas y el medio **Pago offline**. El cajero usa Transbank u otro terminal externo e ingresa el número de comprobante. | La venta se guarda localmente con el comprobante. La máquina de respaldo debe conseguir su propia aprobación. No hay plazo de bloqueo en horas. |
 | 3 · Emisión | Una instalación de DTE Monitor por caja. Las ventas de la máquina Getnet se emiten con FirmaDTE de Blueline desde las API y se imprimen en esa misma máquina. | Distinguir generación tributaria, impresión y comprobante del pago. Probar la ruta móvil sin imprimir una segunda copia en el PC. |
 | 4 · Desarrollo | Dos desarrolladores con libertad de lenguaje y experiencia en Android Studio. | Minimizar la cantidad de herramientas que deben operar. Mantener un solo backend modular y compartir contratos. |
@@ -16,7 +16,7 @@
 
 ## 2. Tecnologías recomendadas
 
-Estas elecciones son la base propuesta para desarrollar y probar. Los equipos, el proveedor de facturación, la nube y el modo de contingencia fueron definidos por Sistemas.
+Estas elecciones son la base propuesta para desarrollar y probar. Los equipos, el proveedor de facturación, la nube y el modo de contingencia fueron definidos por TI.
 
 | Componente | Tecnología | Responsabilidad |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 Pago offline identifica el cobro aprobado en el terminal de respaldo. En una caja desconectada quedan deshabilitados el efectivo, los pagos mixtos, el cobro integrado y la emisión de facturas. Si solo falla la integración y hay internet, Tesorería comprueba primero el resultado del intento anterior.
 
-**Acceso durante una desconexión.** Un turno habilitado en tamboPOS conserva el contexto de caja, usuario y local. Si cae la conexión, el cajero no tiene que abrir el portal para registrar una venta de contingencia. El selector en línea no concede permisos nuevos durante el corte. Ante un reinicio sin sesión recuperable, proteger los pendientes y validar con Operaciones el mecanismo local de identificación.
+**Acceso durante una desconexión.** Un turno habilitado en tamboPOS conserva el contexto de caja, usuario y local. Si cae la conexión, el cajero no tiene que abrir el portal para registrar una venta de contingencia. El selector en línea no concede permisos nuevos durante el corte. Ante un reinicio sin sesión recuperable, proteger los pendientes y validar con AABB/Retail/TI el mecanismo local de identificación.
 
 ## 1. Qué ve el cajero
 
@@ -72,7 +72,7 @@ Comprobar duplicados en la base local. Al volver la conexión, contrastar los co
 
 - **Retail.** Venta de productos con el último catálogo local autorizado y registro de la rebaja pendiente. La caja desconoce las ventas de las otras cajas durante el corte.
 - **Fast Food.** Imprimir una comanda de cocina y dos de armado cuando los periféricos sean alcanzables. El identificador visible debe distinguir caja y pedido aun sin red. La pantalla Android recupera el estado al reconectar. No volver a preparar lo completado con papel.
-- **Karibu.** Propuesta para validar con Operaciones. Una cuenta queda bajo una única caja responsable durante el corte. Evitar cambios desde otras cajas y traslados de mesa que requieran coordinación. Si no se sabe quién controla una mesa, detener ese cobro y conciliar.
+- **Karibu.** Propuesta para validar con AABB/Retail/TI. Una cuenta queda bajo una única caja responsable durante el corte. Evitar cambios desde otras cajas y traslados de mesa que requieran coordinación. Si no se sabe quién controla una mesa, detener ese cobro y conciliar.
 - **Beneficios.** Sin conexión al servicio de reservas, evitar la autorización de nuevos cupos compartidos. Si el precio cambia, mostrar el importe y pedir conformidad antes del cobro. Conservar las reservas con pago incierto.
 - **Getnet.** Los pagos integrados se validan en su propio canal. La máquina Getnet opera solo contra las API públicas de tamboPOS, emite con FirmaDTE de Blueline e imprime en esa máquina. No usa la caja local como respaldo. El terminal de respaldo no integrado se registra como Pago offline en Windows.
 

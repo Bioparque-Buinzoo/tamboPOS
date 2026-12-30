@@ -104,13 +104,13 @@ Para imprimir el documento con el TED en el terminal, evaluar `PRINT_SERVICE` (1
 
 | ISV 1.4 | Responsable propuesto | Evidencia pendiente antes de solicitar la certificación |
 |---|---|---|
-| 3.6 · Modelos | Sistemas | Notificación formal de los modelos al inicio y al cierre del desarrollo. A920Pro y DX8000 son los equipos citados en el marco de rendimiento. Confirmar el parque real de Buinzoo. |
+| 3.6 · Modelos | TI | Notificación formal de los modelos al inicio y al cierre del desarrollo. A920Pro y DX8000 son los equipos citados en el marco de rendimiento. Confirmar el parque real de Buinzoo. |
 | 3.1, 3.2, 3.4 y 3.9 · Entrega | Desarrollo Android | APK en modo *release* como la de producción, firma V1 verificable con `jarsigner`, librerías compiladas únicamente para `armeabi-v7a` y archivo `build.gradle` del módulo de la app para revisar dependencias. |
 | 3.3 y 3.5 · Rendimiento | Desarrollo y QA | Mediciones por modelo. RAM nominal de 120 MB y máximo de 140 MB. CPU promedio nominal de 30 % y límite de 50 %. Optimizar WebView si se usa, pues el documento estima unos 60 MB adicionales. Se recomienda mantener la interfaz nativa. |
 | 3.7 y 3.8 · Continuidad | Desarrollo y Tesorería | Demostrar Venta, Detalle de Venta y Cierre de Caja. Simular el cierre de la app por falta de memoria y la pérdida de conexión. Recuperar el intento al reabrir, resolverlo con el detalle y comprobar un solo pago antes de cerrar. |
-| 3.10 y 3.13 · Uso | Operaciones | Manual de usuario en PDF o PPT con capturas paso a paso del flujo completo. Uno o más videos con el recorrido exitoso de cada caso que se va a certificar. |
+| 3.10 y 3.13 · Uso | AABB/Retail/TI | Manual de usuario en PDF o PPT con capturas paso a paso del flujo completo. Uno o más videos con el recorrido exitoso de cada caso que se va a certificar. |
 | 3.11 y 3.12 · Laboratorio | TI | Autorizar los POS de laboratorio o entregar accesos de prueba por canal seguro. Habilitar el servicio de AWS para QA. Si se utiliza un servicio local, entregar compilación, configuración y manuales para reproducirlo. |
-| 3.14 · Seguridad | Sistemas y Seguridad | Para la primera certificación, informe de *Ethical Hacking* con todos los hallazgos críticos y altos resueltos. El ISV admite hallazgos medios y bajos. |
+| 3.14 · Seguridad | TI y Seguridad | Para la primera certificación, informe de *Ethical Hacking* con todos los hallazgos críticos y altos resueltos. El ISV admite hallazgos medios y bajos. |
 
 **Aclaración de rendimiento.** La tabla de la p. 5 fija el máximo de CPU en 50 % y menciona optimización obligatoria sobre 60 %. Usar el límite de 50 % y confirmar con Ionetech el intervalo y el método de medición.
 

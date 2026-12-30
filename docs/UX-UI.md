@@ -134,7 +134,7 @@ Hacer visible el importe original, el estado de la solicitud y el resultado apli
 
 ## 08 · Movimientos de efectivo
 
-El formulario diferencia el sentido del movimiento y registra importe y motivo. Si Operaciones adopta este flujo, la confirmación debe identificar origen, destino y responsable. El control de caja fuerte queda pendiente de validación.
+El formulario diferencia el sentido del movimiento y registra importe y motivo. Si AABB/Retail/TI adoptan este flujo, la confirmación debe identificar origen, destino y responsable. El control de caja fuerte queda pendiente de validación.
 
 **Escena de las 17:30.** Retiro de $40.000 de Caja 1 hacia la caja fuerte de Retail. La supervisora y la cajera se identifican para autorizarlo. El movimiento registrado muestra el monto y el motivo sin revelar el saldo.
 

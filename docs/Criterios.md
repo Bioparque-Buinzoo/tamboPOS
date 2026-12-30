@@ -110,7 +110,7 @@ Para aceptar una historia, la persona que realiza la tarea debe comprobar el res
 - Preparar dos hamburguesas de 125,00 g de carne con dos láminas de queso gratis cada una. La demanda total es de 250,00 g y cuatro láminas. Cambiar una receta o un precio de compra después de vender conserva el margen de la venta ya registrada.
 - Producir diez unidades y despachar cuatro mediante un traspaso desde la central al local. Al recibirlas quedan seis en origen y cuatro en destino, con los insumos consumidos una sola vez.
 
-## Sprint 10 · AABB, impresoras térmicas y pantallas de cocina
+## Sprint 10 · AABB, impresoras térmicas y/o pantallas de cocina
 
 **5–16 de julio**
 
@@ -126,7 +126,7 @@ Para aceptar una historia, la persona que realiza la tarea debe comprobar el res
 
 **Como garzón**, quiero agregar una ronda y entregar la precuenta sin volver a pedir platos que ya se prepararon.
 
-- Abrir la misma mesa desde dos equipos. Solo queda una cuenta. Enviar dos fondos y luego un postre desde Getnet. Cada estación recibe por pantalla e impresora térmica solo lo que le corresponde. Repetir la segunda ronda deja un solo postre.
+- Abrir la misma mesa desde dos equipos. Solo queda una cuenta. Enviar dos fondos y luego un postre desde Getnet. Cada estación recibe por impresora térmica y/o pantalla solo lo que le corresponde. Repetir la segunda ronda deja un solo postre.
 - Emitir la precuenta. El garzón carece de permiso para aplicar rebajas. Si se anula un plato preparado, registrar el motivo y la autorización y enviar la merma a revisión.
 
 **Como cajera**, quiero registrar quién cobró la mesa y comprobar el pago antes de cerrarla.
@@ -148,7 +148,7 @@ Para aceptar una historia, la persona que realiza la tarea debe comprobar el res
 
 **16–27 de agosto**
 
-**Como responsable de Operaciones**, quiero habilitar cada local cuando su equipo pueda vender, cerrar y recuperarse de una interrupción.
+**Como responsable de AABB, Retail o TI**, quiero habilitar cada local cuando su equipo pueda vender, cerrar y recuperarse de una interrupción.
 
 - Preparar los grupos de despliegue para 10 tiendas de Retail, 23 locales de AABB y Karibu. En cada local, comprobar las maestras, los traspasos, los permisos, las impresoras, el soporte de turno y la caja de respaldo. Registrar quién autoriza la apertura.
 - Probar 68 cajas a 10 ventas por minuto durante 15 minutos. Deben conciliarse 10.200 ventas. En una prueba independiente, recuperar 20.400 pendientes mientras se reciben 6.800 nuevas. Deben quedar 27.200 operaciones distintas.
@@ -157,4 +157,4 @@ Para aceptar una historia, la persona que realiza la tarea debe comprobar el res
 
 ## Revisión del 30 y 31 de agosto de 2027
 
-Operaciones, Finanzas, Inventario y Sistemas revisan los resultados por local. Distinguen las pruebas simuladas de las realizadas en terreno, identifican qué locales siguen con respaldo y acuerdan qué habilitaciones mantener, aplazar o revertir. Cada incidencia conserva un responsable y una fecha de revisión.
+AABB/Retail/TI, Finanzas e Inventario revisan los resultados por local. Distinguen las pruebas simuladas de las realizadas en terreno, identifican qué locales siguen con respaldo y acuerdan qué habilitaciones mantener, aplazar o revertir. Cada incidencia conserva un responsable y una fecha de revisión.

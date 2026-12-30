@@ -117,6 +117,6 @@ En cada ensayo, registrar la versión de la cuenta, las líneas, el pago, la ron
 
 - AABB debe definir quién puede pausar un producto, cómo comunicar la pausa cuando las cajas estén aisladas y cuándo avisar que una estación se atrasó.
 - Karibu, Inventario y Finanzas deben acordar el ajuste de un plato preparado que se anula y el tratamiento de las mesas que siguen abiertas al cierre del día.
-- Operaciones debe decidir si los productos críticos necesitan cupos previos por caja durante un corte.
+- AABB/Retail/TI deben decidir si los productos críticos necesitan cupos previos por caja durante un corte.
 
 Probar las decisiones con un combo real, una anulación y la última unidad de un producto. Registrar el resultado y el responsable antes de habilitar cada regla.

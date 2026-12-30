@@ -150,7 +150,7 @@ Titulares de sección de 2,1 a 3,9 rem con interlineado de 1,02. Bajo 1024 px, e
 4. **Autorización.** El diálogo superpuesto identifica el monto y la boleta, muestra el motivo elegido y solicita usuario y contraseña del Supervisor.
 5. **Resultado.** «Devolución registrada» muestra la nota de crédito `000041`, la boleta de origen, fecha, quién atendió y autorizó, motivo, artículo, monto y reverso en tarjeta. El cierre indica «Vuelve a bodega Retail».
 
-**Para el prototipo.** Sin unidades seleccionadas, deshabilitar la solicitud. Si el cliente se lleva otro artículo, mostrar el saldo a favor o lo que debe pagar. Un Supervisor sin permiso recibe un aviso junto al campo. Si falta la venta original durante un corte, indicar que se validará cuando vuelva la conexión. Conservar el número de la venta original, el motivo y el operador de cada devolución. Los vales de saldo a favor requieren aprobación de Operaciones.
+**Para el prototipo.** Sin unidades seleccionadas, deshabilitar la solicitud. Si el cliente se lleva otro artículo, mostrar el saldo a favor o lo que debe pagar. Un Supervisor sin permiso recibe un aviso junto al campo. Si falta la venta original durante un corte, indicar que se validará cuando vuelva la conexión. Conservar el número de la venta original, el motivo y el operador de cada devolución. Los vales de saldo a favor requieren aprobación de AABB/Retail/TI.
 
 ## Conteo de un traspaso
 

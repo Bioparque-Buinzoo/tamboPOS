@@ -23,7 +23,7 @@ Proponemos una aplicación central modular, con un único despliegue inicial del
 | Capa de lectura de ventas | Proyectar cinco entidades estables desde el modelo nuevo para la ETL que envía las ventas al ERP Softland. | Comparar ventanas completas, correcciones y cobros por local y flujo contra un destino de prueba aislado. |
 | Administración | Publicar parámetros, asignar terminales, configurar impresoras, consultar diferencias y pendientes. | Cambiar una tarifa y una ruta de impresión para una sola caja sin alterar las demás. |
 
-**Stack recomendado.** En cada caja Windows con i5 de 14.ª generación, 8 GB DDR5 y térmica para boletas, probar Electron, Angular, TypeScript, SQLite y una instalación propia de DTE Monitor. Las cocinas suman impresoras térmicas para comandas y pantallas Android. Para AWS, en `us-east-2`, una API modular Node.js con Express y RDS MySQL. Administración con Angular. Para las dos APK, Kotlin en Android Studio. Los desarrolladores tienen experiencia en este entorno. Probar 10 ventas/min por caja, hasta 680 ventas/min en las 68 cajas fijas y el tráfico de recuperación.
+**Stack recomendado.** En cada caja Windows con i5 de 14.ª generación, 8 GB DDR5 y térmica para boletas, probar Electron, Angular, TypeScript, SQLite y una instalación propia de DTE Monitor. Las cocinas suman impresoras térmicas para comandas y/o pantallas Android. Para AWS, en `us-east-2`, una API modular Node.js con Express y RDS MySQL. Administración con Angular. Para las dos APK, Kotlin en Android Studio. Los desarrolladores tienen experiencia en este entorno. Probar 10 ventas/min por caja, hasta 680 ventas/min en las 68 cajas fijas y el tráfico de recuperación.
 
 ### Límite entre el portal y los módulos
 
@@ -69,7 +69,7 @@ El diagrama ilustra la aprobación externa. El cajero intercambia los datos con 
 - Conservar por operación el identificador, caja, local, turno, operador, hora local, versión del catálogo y payload de negocio. Si una clave ya usada llega con otro importe o contenido, retener la discrepancia para investigación.
 - Al reconectar, enviar operaciones en orden por caja y respetar dependencias. Una devolución debe referenciar la venta de origen. Recuperar los pendientes después de un reinicio.
 - Acotar los reintentos y escalar los errores permanentes. Registrar responsable, antigüedad y última respuesta de cada pendiente. No repetir automáticamente una acción externa que podría haberse ejecutado.
-- Una mesa en Karibu mantiene una sola caja responsable durante un corte. Evitar traspasos y edición desde otra caja sin conexión. Validar con Operaciones la recuperación ante pérdida del equipo.
+- Una mesa en Karibu mantiene una sola caja responsable durante un corte. Evitar traspasos y edición desde otra caja sin conexión. Validar con AABB/Retail/TI la recuperación ante pérdida del equipo.
 
 ## 3. Pago, documento y preparación
 
@@ -105,7 +105,7 @@ La venta y cada ronda conservan los datos que vio el operador. Si el catálogo c
 | Comprometer insumos | Bodega, insumo, unidad, cantidad y referencia a la línea y al intento o ronda. | Calcular la demanda conjunta. Conservar reserva, liberación y consumo por separado. El cierre no descuenta por segunda vez lo ya aplicado. |
 | Distribuir trabajo | Ronda o corrección, estación y versión de ruta capturada. La copia física agrega su ordinal. | Conservar el destino original salvo redirección autorizada. Reimprimir no repite la preparación. |
 
-**Pendiente con Operaciones.** Durante un corte no existe una reserva común en tiempo real entre cajas. Registrar la última versión de disponibilidad conocida, conciliar ventas diferentes al reconectar e identificar cualquier faltante. La pausa temporal por equipo averiado es una regla comercial propuesta, independiente del saldo contable. La asignación previa de cupos para artículos críticos queda por evaluar.
+**Pendiente con AABB/Retail/TI.** Durante un corte no existe una reserva común en tiempo real entre cajas. Registrar la última versión de disponibilidad conocida, conciliar ventas diferentes al reconectar e identificar cualquier faltante. La pausa temporal por equipo averiado es una regla comercial propuesta, independiente del saldo contable. La asignación previa de cupos para artículos críticos queda por evaluar.
 
 ## 4. Datos de negocio
 

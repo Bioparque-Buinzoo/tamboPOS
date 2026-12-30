@@ -55,7 +55,7 @@ sequenceDiagram
     end
 ```
 
-**Antes del cierre del terminal.** Revisar los intentos de esa máquina con Tesorería. Consultar primero a Getnet Cloud y, si falta la respuesta, al POS por el identificador de la operación. El cierre elimina el historial consultable en el equipo. En modo atendido se puede cerrar manualmente, por lo que el control también debe aplicarse en la máquina. Acordar el modo de cada local con Operaciones.
+**Antes del cierre del terminal.** Revisar los intentos de esa máquina con Tesorería. Consultar primero a Getnet Cloud y, si falta la respuesta, al POS por el identificador de la operación. El cierre elimina el historial consultable en el equipo. En modo atendido se puede cerrar manualmente, por lo que el control también debe aplicarse en la máquina. Acordar el modo de cada local con AABB/Retail/TI.
 
 ## 3. Una regla de cierre para ambos canales
 
@@ -120,4 +120,4 @@ La app y la caja publican los pedidos conectados en AWS. La app Getnet opera sol
 | Actualizar caja y armado | Propagar el avance al local. Propuesta para varias estaciones, marcar preparada la ronda cuando todas las partidas requeridas estén listas. |
 | Recuperar conexión | Mostrar señal de desconexión, conservar acciones locales pendientes y sincronizarlas por identificador. Ante conflicto mostrar el estado vigente, sin retroceder ni preparar dos veces lo trabajado con papel. |
 
-**Validación en terreno.** Estas pruebas se hacen en el sprint 10. Desconectar una tablet, reimprimir una comanda, completar un pedido con papel y recuperar la pantalla. Cocina debe poder reconocer lo ya preparado con un registro auditado. Acordar con Operaciones quién resuelve anulaciones, cambios de una ronda iniciada y pedidos terminados durante un corte. El estado de cocina no modifica por sí solo el pago ni el stock.
+**Validación en terreno.** Estas pruebas se hacen en el sprint 10. Desconectar una tablet, reimprimir una comanda, completar un pedido con papel y recuperar la pantalla. Cocina debe poder reconocer lo ya preparado con un registro auditado. Acordar con AABB/Retail/TI quién resuelve anulaciones, cambios de una ronda iniciada y pedidos terminados durante un corte. El estado de cocina no modifica por sí solo el pago ni el stock.
