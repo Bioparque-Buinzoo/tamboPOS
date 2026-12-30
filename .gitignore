@@ -8,5 +8,4 @@ __pycache__/
 
 # Material interno: se guarda solo en la copia local
 docs/referencias/*
-pruebas/traspaso-6629.tsv
 web/public/tema/buinzoo/grold-rounded-bold.otf

@@ -1,6 +1,6 @@
 ## Qué cambia
 
-Indicar ticket, código RF o RT, rubro afectado y comportamiento esperado.
+Indicar la historia, el sprint, el tipo de local afectado y comportamiento esperado.
 
 ## Cómo se probó
 

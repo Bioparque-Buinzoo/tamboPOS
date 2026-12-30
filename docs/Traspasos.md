@@ -1,6 +1,6 @@
 # Traspasos entre bodegas en tamboPOS
 
-**Objetivo de M4.** Un encargado solicita insumos. La bodega de origen prepara y despacha. El destino cuenta y recibe. Inventario puede reconstruir el recorrido de cada producto por folio y línea, con los comprobantes de salida y entrada y las diferencias pendientes. Esta operación abarca RF-INV-03 a RF-INV-05, RF-COS-01 y RT-ERP-03.
+**Sprint 4.** Las tiendas, los locales de AABB y Karibu se abastecen solo con traspasos desde su bodega central. Un encargado solicita insumos. La bodega de origen prepara y despacha. El destino cuenta y recibe. Inventario puede reconstruir el recorrido de cada producto por folio y línea, con los comprobantes de salida y entrada y las diferencias pendientes.
 
 Cada restaurante funciona como bodega. Al migrar se conserva la numeración existente. Otros cuatro locales participan únicamente como bodegas.
 
@@ -68,4 +68,4 @@ Al importar movimientos, leer los 19 campos como texto UTF-8 con separador de ta
 
 **Ejemplo con unidad conocida.** Con 20 kg en origen y 2 kg en destino, se solicitan 10 kg, se despachan 9,50 kg y se reciben 9,25 kg. Origen queda en 10,50 kg, destino en 11,25 kg y tránsito pendiente en 0,25 kg. Los 0,50 kg no despachados siguen en origen. El total controlado continúa en 22 kg. Repetir la recepción conserva esos saldos.
 
-**Cruce con Softland.** Una compra externa y la recepción de un traslado interno tienen orígenes distintos. Verificar si el ERP expone también comprobantes internos como entradas de tipo E para algún proveedor habilitado. Identificar el origen antes de contabilizar. Un mismo ingreso físico no puede aumentar dos veces el disponible por aparecer en ambos circuitos.
+**Compras y traspasos.** Una compra entra desde Softland a una bodega central. Un traspaso mueve esa mercadería hacia un local. Si el ERP muestra también el comprobante de un traspaso, identificar su origen y dejarlo fuera de las compras para que el mismo ingreso no se sume dos veces.

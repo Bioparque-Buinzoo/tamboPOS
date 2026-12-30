@@ -2,11 +2,11 @@
 
 **Emisión por canal.** Cada caja Windows entrega los documentos a su propia instalación de DTE Monitor mediante archivos TXT. Las ventas de Getnet se emiten con el servicio web FirmaDTE de Blueline y se imprimen en la misma máquina. La firma sin internet, el saldo verificable, la generación del documento móvil y el mecanismo de confirmación requieren homologación.
 
-| Requisito | Comportamiento de tamboPOS |
+| Función | Comportamiento de tamboPOS |
 |---|---|
-| RT-DTE-01 · Emisión | El conector de la caja entrega un TXT completo por documento y registra el intento antes de publicarlo. El folio y el resultado quedan asociados a la venta que lo originó. |
-| RT-DTE-02 · Contingencia | La caja debe emitir boletas locales mientras queden folios utilizables y completar el envío al recuperar internet. Blueline y Contabilidad deben validar la firma y la reanudación. Un TXT en espera solo acredita que hay un trabajo pendiente. |
-| RT-ERP-01 · Venta al ERP | Conciliar la venta con el documento y su folio antes de publicar los movimientos que dependen de él. Identificar las ventas aún sin documento y reprocesar el período de origen cuando se resuelvan. |
+| Emisión | El conector de la caja entrega un TXT completo por documento y registra el intento antes de publicarlo. El folio y el resultado quedan asociados a la venta que lo originó. |
+| Venta sin internet | La caja debe emitir boletas locales mientras queden folios utilizables y completar el envío al recuperar internet. Blueline y Contabilidad deben validar la firma y la reanudación. Un TXT en espera solo acredita que hay un trabajo pendiente. |
+| Venta al ERP | Conciliar la venta con el documento y su folio antes de publicar los movimientos que dependen de él. Identificar las ventas aún sin documento y reprocesar el período de origen cuando se resuelvan. |
 
 ## DTE Monitor en una caja Windows
 
@@ -66,15 +66,15 @@ La app recibe el TED e imprime la boleta en la máquina que tomó la venta. El d
 
 Las ventas de comercio electrónico utilizan su propio canal SOAP de Blueline. Cada emisión conserva el identificador del sistema de origen. El POS no intenta la emisión SOAP de respaldo después de entregar el TXT. La venta Getnet usa solo FirmaDTE y nunca pasa por el DTE Monitor de una caja. Un cambio de emisor o equipo requiere resolver quién procesó el intento anterior. Los identificadores y reglas de duplicidad de esos servicios web no se presuponen válidos en DTE Monitor.
 
-## Información que se solicitará a Blueline
+## Qué se prueba con Blueline en el sprint 6
 
-| Prioridad y responsable | Evidencia que se necesita | Qué decisión permite tomar |
+| Participantes | Evidencia que se necesita | Qué decisión permite tomar |
 |---|---|---|
-| M0 · Blueline y TI | Versión soportada, sistemas operativos, licencias por equipo, arranque tras reinicio, necesidad de sesión abierta y política de actualizaciones. | Verificar las 68 instalaciones previstas, una por caja, y detectar si el Monitor está detenido. |
-| M0 · Blueline | Especificación TXT y ejemplos anonimizados de boleta, factura y nota de crédito con sus XML, errores y PDF. Precisar campos, separadores, codificación, decimales, descuentos, referencias y nombres. | Construcción del archivo y cruce automático con el resultado. |
-| M0 · Blueline y Finanzas | Quién asigna los folios y cómo consultar el saldo por empresa, tipo y caja sin internet. Evitar rangos solapados. Probar agotamiento, reposición y referencia repetida. | Recuperación tras fallo y convivencia de los canales sin duplicación. |
-| M0 · Operaciones, Blueline y Contabilidad | Ensayo sin internet, contingencia aceptada, disponibilidad de firma y folios, evidencia de regularización e impresión permitida en cada caso. | Alcance real de la autonomía. Separar la operación comercial del estado tributario. |
-| M0 · Blueline y TI | FirmaDTE en producción: llave de acceso de Buinzoo, tiempos de respuesta, consulta de un documento por referencia y resultado ante una solicitud repetida. | Emitir las ventas Getnet desde las API sin pedir dos folios para una venta. |
-| M3 · Contabilidad y TI | Ambiente de homologación distinto de producción, tipos por emisor, datos de prueba y señal válida de resultado final. | Aprobar los casos DTE-01 a DTE-08 y la conciliación con ETL. |
+| Blueline y TI | Versión soportada, sistemas operativos, licencias por equipo, arranque tras reinicio, necesidad de sesión abierta y política de actualizaciones. | Verificar las 68 instalaciones previstas, una por caja, y detectar si el Monitor está detenido. |
+| Blueline | Especificación TXT y ejemplos anonimizados de boleta, factura y nota de crédito con sus XML, errores y PDF. Precisar campos, separadores, codificación, decimales, descuentos, referencias y nombres. | Construcción del archivo y cruce automático con el resultado. |
+| Blueline y Finanzas | Quién asigna los folios y cómo consultar el saldo por empresa, tipo y caja sin internet. Evitar rangos solapados. Probar agotamiento, reposición y referencia repetida. | Recuperación tras fallo y convivencia de los canales sin duplicación. |
+| Operaciones, Blueline y Contabilidad | Ensayo sin internet, contingencia aceptada, disponibilidad de firma y folios, evidencia de regularización e impresión permitida en cada caso. | Alcance real de la autonomía. Separar la operación comercial del estado tributario. |
+| Blueline y TI | FirmaDTE en producción: llave de acceso de Buinzoo, tiempos de respuesta, consulta de un documento por referencia y resultado ante una solicitud repetida. | Emitir las ventas Getnet desde las API sin pedir dos folios para una venta. |
+| Contabilidad y TI | Ambiente de homologación distinto de producción, tipos por emisor, datos de prueba y señal válida de resultado final. | Aprobar la emisión y la conciliación con ETL. |
 
 **Criterio de salida.** Para una compra de $10.000 con un descuento de $3.000 y un pago aprobado de $7.000, poder seguir una venta, un cobro, una rebaja de inventario y el documento correspondiente por $7.000. Repetir con Monitor detenido, pérdida de red y falla de papel. Cualquier diferencia queda visible y tiene un responsable. Registrar las evidencias de prueba sin datos personales ni secretos.

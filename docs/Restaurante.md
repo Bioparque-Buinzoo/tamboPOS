@@ -2,18 +2,18 @@
 
 En el mesón de comida rápida, cocina empieza a preparar cuando se confirma el pago. En el restaurante Karibu, empieza cuando el garzón confirma cada ronda. Esa diferencia determina cuándo se reservan los ingredientes, qué se imprime y cómo se recupera un pedido si se interrumpe la conexión.
 
-| Decisión de diseño | Hito previsto | Resultado que debe observar el equipo |
+| Decisión de diseño | Sprint | Resultado que debe observar el equipo |
 |---|---|---|
-| Cotizar, reservar y cobrar sobre una misma versión de la cuenta. | M1 y M2 | El cliente conoce el total actualizado y cada pago se aplica una vez. |
-| Calcular los ingredientes de todo el pedido, incluidos los extras gratuitos. | Modelo en M1, inventario en M4 y recetas en M5 | Cada comanda y cada movimiento de bodega conservan la composición vendida. |
-| Identificar cada ronda, cada estación y cada copia. | M5 y M6 | Agregar un postre o reimprimir una comanda mantiene intacto el pedido anterior. |
-| Probar la pausa de productos por local y el aviso de demora en cocina. | M5, con Alimentos y Bebidas (AABB) | Una falla de equipo afecta solo a los productos que dependen de él en ese local. |
+| Cotizar, reservar y cobrar sobre una misma versión de la cuenta. | 2, 5 y 7 | El cliente conoce el total actualizado y cada pago se aplica una vez. |
+| Calcular los ingredientes de todo el pedido, incluidos los extras gratuitos. | 9 | Cada comanda y cada movimiento de bodega conservan la composición vendida. |
+| Identificar cada ronda, cada estación y cada copia. | 10 y 11 | Agregar un postre o reimprimir una comanda mantiene intacto el pedido anterior. |
+| Probar la pausa de productos por local y el aviso de demora en cocina. | 10, con Alimentos y Bebidas (AABB) | Una falla de equipo afecta solo a los productos que dependen de él en ese local. |
 
-El piloto da prioridad a las 68 cajas, los pagos, la facturación y la migración. Quedan fuera de esta etapa las reservas web, el autoservicio por QR, la unión de cuentas y los límites automáticos por horario.
+El piloto da prioridad a las 68 cajas, los pagos, la facturación y las bodegas. Quedan fuera del plan de marzo a agosto las reservas web, el autoservicio por QR, la unión de cuentas y los límites automáticos por horario.
 
 ## La cuenta y sus cambios
 
-La propuesta técnica reúne los módulos en una API de Node.js y TypeScript con un despliegue inicial en AWS. La caja usa Angular y Electron, almacena sus operaciones en SQLite y puede compartir las reglas de cálculo con la API. Las aplicaciones Android en Kotlin intercambian datos mediante contratos versionados. Los adaptadores de Getnet, DTE Monitor de Blueline, impresoras, Boffice y Softland separan el intercambio con cada sistema de las reglas de la cuenta.
+La propuesta técnica reúne los módulos en una API de Node.js y TypeScript con un despliegue inicial en AWS. La caja usa Angular y Electron, almacena sus operaciones en SQLite y puede compartir las reglas de cálculo con la API. Las aplicaciones Android en Kotlin intercambian datos mediante contratos versionados. Los adaptadores de Getnet, DTE Monitor de Blueline, impresoras térmicas, motor de descuentos y Softland separan el intercambio con cada sistema de las reglas de la cuenta.
 
 | Módulo | Qué puede cambiar | Qué debe conservar |
 |---|---|---|
@@ -30,7 +30,7 @@ Desde la primera venta, guardar el cambio de estado y las tareas pendientes en u
 Un cliente pide un plato de $8.000 y una bebida de $2.000. Su beneficio del 30 % cubre solo el plato. La rebaja es de $2.400 y el total por cobrar queda en **$7.600**. Si cambia el plato por otro del mismo precio que queda fuera del beneficio, debe aceptar el nuevo total de **$10.000**. El bruto se mantiene, pero cambian la composición de la cuenta y el importe a cobrar.
 
 1. Al cambiar el local, un producto, la cantidad o un extra, invalidar la cotización anterior. Volver a comprobar la vigencia, el canal, los locales, las categorías elegibles y el cupo disponible.
-2. Distribuir el descuento entre las líneas que califican. Conservar el origen del beneficio de Buinpass y aplicar las reglas de IFC y Boffice. Confirmar el uso una vez por venta y reflejarlo como rebaja en la consolidación de ventas.
+2. Distribuir el descuento entre las líneas que califican. El motor de descuentos del backoffice calcula la rebaja con sus reglas. Confirmar el uso una vez por venta y reflejarlo como rebaja en la consolidación de ventas.
 3. Antes de instruir a Getnet, comprobar la versión vigente de la cuenta, reservar el saldo y guardar el intento. Tanto la caja por C2C como la aplicación del terminal por App to App deben consultar ese mismo saldo.
 4. Al recibir una respuesta, verificar cuenta, versión, local, canal, terminal, referencia e importe. Guardar solo los datos necesarios para conciliar. Una confirmación repetida conserva la venta, el uso del beneficio, el movimiento de inventario y el documento ya generados.
 
@@ -100,20 +100,20 @@ flowchart TD
 
 En cada ensayo, registrar la versión de la cuenta, las líneas, el pago, la ronda y los saldos de inventario que correspondan. Repetir las pruebas después de cada cambio con datos ficticios. Antes del piloto, verificar la operación con la base central, los equipos reales y un reinicio de Windows.
 
-| Caso | Hito y reglas que se prueban | Acción y resultado esperado |
-|---|---|---|
-| TI-01 | M2 · BEN-07, RT-PAG-01 | Sustituir el plato elegible por uno del mismo precio. La cotización anterior deja de servir y el neto cambia de $7.600 a $10.000. |
-| TI-02 | M2 · C2C-02, A2A-03 | Perder la respuesta, intentar cobrar por el otro canal y recibir dos aprobaciones del mismo intento. Un cargo aplicado y un cierre. Una divergencia de monto se deriva a revisión. |
-| TI-03 | M5 · RF-POS-03, RF-INV-02 | Agregar extras gratuitos, reducir porciones y combinar productos con carne compartida. Comprobar 4 láminas, luego 2, y faltante de 50 g en el pedido combinado. |
-| TI-04 | M4 y M5 · RF-INV-02, RF-COS-01 | Con 250 g, reservar 250 g dos veces con la misma clave. Preservar la reserva si el pago es incierto. Aprobar dos veces consume 250 g en total. Probar también liberación por rechazo. |
-| TI-05 | M5 · AABB | Pausar papas y un combo que las incluye en el local A. El local B sigue vendiendo. Al vencer la pausa, exigir disponibilidad real. El saldo físico se mantiene. |
-| TI-06 | M5 · KDS-01, RF-IMP-03 | Confirmar y reenviar tras cambiar la ruta. Conservar dos tarjetas y tres copias originales. Una reimpresión identificada no agrega trabajo de preparación. |
-| TI-07 | M5 · KDS-02, OFF-07 | Terminar cocina antes de armado. La ronda sigue pendiente. Recuperar un historial atrasado sin retroceder de estado y completar armado una vez. |
-| TI-08 | M6 · RF-RES-01 y 02 | Intentar abrir una mesa ocupada. Confirmar dos rondas y repetir la segunda. Admitir solo una cuenta y un postre. Rechazar otra ronda con versión obsoleta. |
-| TI-09 | M6 · RF-RES-02, RF-INV-02 | Anular dos veces la misma partida preparada. Mantener el original y un caso de revisión de merma. Ninguna reposición automática de ingredientes. |
-| TI-10 | M4 · RT-ARQ-02, OFF-06 | Dos cajas aisladas venden contra el mismo saldo inicial de una unidad. Reenviar ambas ventas dos veces. Conservar dos ventas distintas y una unidad por conciliar. |
+| Sprint | Acción y resultado esperado |
+|---:|---|
+| 4 | Dos cajas aisladas venden contra el mismo saldo inicial de una unidad. Reenviar ambas ventas dos veces. Conservar dos ventas distintas y una unidad por conciliar. |
+| 5 | Perder la respuesta, intentar cobrar por el otro canal y recibir dos aprobaciones del mismo intento. Un cargo aplicado y un cierre. Una divergencia de monto se deriva a revisión. |
+| 7 | Sustituir el plato elegible por uno del mismo precio. La cotización anterior deja de servir y el neto cambia de $7.600 a $10.000. |
+| 9 | Agregar extras gratuitos, reducir porciones y combinar productos con carne compartida. Comprobar 4 láminas, luego 2, y faltante de 50 g en el pedido combinado. |
+| 9 | Con 250 g, reservar 250 g dos veces con la misma clave. Preservar la reserva si el pago es incierto. Aprobar dos veces consume 250 g en total. Probar también liberación por rechazo. |
+| 10 | Pausar papas y un combo que las incluye en el local A. El local B sigue vendiendo. Al vencer la pausa, exigir disponibilidad real. El saldo físico se mantiene. |
+| 10 | Confirmar y reenviar tras cambiar la ruta. Conservar dos tarjetas y tres copias originales. Una reimpresión identificada no agrega trabajo de preparación. |
+| 10 | Terminar cocina antes de armado. La ronda sigue pendiente. Recuperar un historial atrasado sin retroceder de estado y completar armado una vez. |
+| 11 | Intentar abrir una mesa ocupada. Confirmar dos rondas y repetir la segunda. Admitir solo una cuenta y un postre. Rechazar otra ronda con versión obsoleta. |
+| 11 | Anular dos veces la misma partida preparada. Mantener el original y un caso de revisión de merma. Ninguna reposición automática de ingredientes. |
 
-## Decisiones pendientes antes del piloto
+## Decisiones que se toman en los sprints 10 y 11
 
 - AABB debe definir quién puede pausar un producto, cómo comunicar la pausa cuando las cajas estén aisladas y cuándo avisar que una estación se atrasó.
 - Karibu, Inventario y Finanzas deben acordar el ajuste de un plato preparado que se anula y el tratamiento de las mesas que siguen abiertas al cierre del día.

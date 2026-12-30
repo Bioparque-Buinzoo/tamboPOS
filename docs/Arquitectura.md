@@ -12,18 +12,18 @@ Proponemos una aplicación central modular, con un único despliegue inicial del
 | Cliente de caja | Interfaz táctil y teclado, precios vigentes, sesión, permisos y flujo de cada rubro. | Ejecutar en el modelo real de caja una venta con lector, impresora, pérdida de red y reinicio. |
 | Persistencia local | Guardar el movimiento local y el trabajo pendiente en una misma transacción. | Forzar un cierre de la aplicación durante la escritura y demostrar recuperación sin líneas huérfanas. |
 | Conector de DTE Monitor | Preparar el TXT completo, entregarlo a un único Monitor en Windows y conciliar la salida con la venta. | Reiniciar entre entrega y confirmación, recuperar un documento móvil y reimprimir sin duplicar. |
-| Conector de impresión | Procesar trabajos por estación y copia. Aislar fallas de una impresora. | Retirar el papel de una estación y probar la impresora de respaldo sin interrumpir la APK. |
+| Impresoras térmicas de cocina | Imprimir comandas por estación y copia. Aislar la falla de una impresora. | Retirar el papel de una estación y probar la impresora de respaldo sin interrumpir la APK. |
 | Android Getnet App to App | Tomar la cuenta por local y entregar el monto a la app de pago en la misma máquina. | Interrumpir la app al volver del pago. Recuperar el intento sin cobrar otra vez. |
 | Conector Getnet C2C | Relacionar caja, máquina e intento desde el servicio de pagos. | Probar dos cajas, dos terminales y respuestas cruzadas o tardías. |
 | APK de cocina | Recibir pedidos del local por estación. Registrar preparación y término en paralelo a la impresión. | Completar en papel durante un corte y reconciliar la pantalla al reconectar. |
-| Recepción de bodega | Conservar login, X-Token y entrada por línea. Resolver sucursal, bodega, unidad y SKU. | Enviar dos veces la misma guía y línea y cambiar el costo en un tercer intento. |
+| Entradas de compra | Recibir una línea por petición, leer periódicamente las pendientes y cargarlas en la bodega central de Retail, AABB o Karibu. | Enviar dos veces la misma línea y cambiar el costo en un tercer intento. |
 | API y sincronización | Publicar versiones de maestros. Recibir operaciones con una clave estable y responder con la referencia del resultado previo ante repeticiones. | Interrumpir la respuesta después de guardar y reenviar el mismo mensaje dos veces. |
 | Aplicación central | Reglas de venta, caja, pedidos, documentos, inventario, costos, permisos y conciliación. | Rastrear un ajuste desde la venta hasta Finanzas y Bodega. |
 | Datos centrales | Mantener movimientos, saldos, costos por fecha y auditoría. | Restaurar una copia de prueba y reproducir el cuadre de un día seleccionado. |
-| Capa de lectura de ventas | Proyectar cinco entidades estables desde el modelo nuevo para la ETL vigente. | Comparar ventanas completas, correcciones y cobros por local y flujo contra un destino de prueba aislado. |
+| Capa de lectura de ventas | Proyectar cinco entidades estables desde el modelo nuevo para la ETL que envía las ventas al ERP Softland. | Comparar ventanas completas, correcciones y cobros por local y flujo contra un destino de prueba aislado. |
 | Administración | Publicar parámetros, asignar terminales, configurar impresoras, consultar diferencias y pendientes. | Cambiar una tarifa y una ruta de impresión para una sola caja sin alterar las demás. |
 
-**Stack recomendado.** En cada caja Windows con i5 de 14.ª generación, 8 GB DDR5 y térmica estándar, probar Electron, Angular, TypeScript, SQLite y una instalación propia de DTE Monitor. Para AWS, una API modular Node.js con Express y RDS MySQL. Administración con Angular. Para las dos APK, Kotlin en Android Studio. Los desarrolladores tienen experiencia en este entorno. Probar 10 ventas/min por caja, hasta 680 ventas/min en las 68 cajas fijas y el tráfico de recuperación.
+**Stack recomendado.** En cada caja Windows con i5 de 14.ª generación, 8 GB DDR5 y térmica para boletas, probar Electron, Angular, TypeScript, SQLite y una instalación propia de DTE Monitor. Las cocinas suman impresoras térmicas para comandas y pantallas Android. Para AWS, en `us-east-2`, una API modular Node.js con Express y RDS MySQL. Administración con Angular. Para las dos APK, Kotlin en Android Studio. Los desarrolladores tienen experiencia en este entorno. Probar 10 ventas/min por caja, hasta 680 ventas/min en las 68 cajas fijas y el tráfico de recuperación.
 
 ### Límite entre el portal y los módulos
 
@@ -142,28 +142,28 @@ stateDiagram-v2
 
 En cada traspaso, conservar usuario, fecha y hora de cada transición, observaciones, SKU, unidad y las cantidades solicitada, despachada y recibida. Ejemplo para probar el control de diferencias, con 10 kg solicitados, 9,5 kg despachados y 9,25 kg recibidos. El faltante de preparación es de 0,5 kg y la diferencia en traslado es de 0,25 kg. Falta acordar quién regulariza cada diferencia y cuándo se actualiza el stock en tránsito.
 
-En un traspaso, el despacho genera el comprobante de salida y la recepción genera el de entrada. Ambos comparten el identificador de la solicitud. En una compra, la recepción comienza con el mensaje de Softland (RT-ERP-02). La actualización de saldo solicitada (RF-INV-06) debe ser trazable hasta el kardex, el costo y el consumo posterior.
+En un traspaso, el despacho genera el comprobante de salida y la recepción genera el de entrada. Ambos comparten el identificador de la solicitud. En una compra, la recepción comienza con el mensaje de Softland. El ingreso se carga en la bodega central y debe ser trazable hasta el kardex, el costo y el consumo posterior.
 
-## 5. Contratos externos que deben levantarse
+## 5. Conexiones con otros sistemas
 
-| Sistema | Intercambio previsto | Confirmar antes de implementar |
+| Sistema | Intercambio previsto | Qué se resuelve en el desarrollo |
 |---|---|---|
 | Getnet App to App | Android entrega el monto a la aplicación de pago y recupera ventas inconclusas mediante el detalle de ventas. | Modelos, firma y rendimiento ISV, ticket, impresión en el equipo y certificación con Ionetech. |
 | Getnet C2C | Servicio de pagos en AWS, Getnet Cloud y equipo asignado por terminal, sucursal y serie. | Acceso UAT del comercio, tiempos, consulta por referencia, modo del equipo y autorización de IP de salida o clave adicional para producción. |
 | Mercado Pago Point | Orden de pago desde la caja al terminal. | Vinculación de equipos, referencia estable, notificaciones duplicadas, consulta y liquidación. |
 | Blueline FirmaDTE | La API de tamboPOS envía el XML de la venta Getnet. Blueline asigna folio, firma y devuelve TED y URL del PDF. | Llave de producción, tiempos, consulta por referencia y solicitud repetida. |
-| Blueline DTE Monitor | La caja prepara un TXT por documento y vincula el resultado del Monitor con la venta (RT-DTE-01). | Formato, referencia, folios, equipos autorizados, errores, consulta de resultado y pruebas DTE-01 a DTE-08. |
-| ETL de ventas | El POS ofrece vistas de solo lectura. La ETL extrae y carga en MySQL `ventas_resto`. Los procesos habilitados continúan hacia Softland. | Validar los 51 campos, claves, rangos, rendimiento y compatibilidad de las vistas de documentos, ítems, pagos, turnos y efectivo. |
-| Softland e inventario | API de entradas para los dos emisores existentes. La consulta de stock es independiente. | Confirmar los destinos 91 y 38, la ruta de Retail, unidades, precisión, programas agendados y conciliación de pendientes. |
-| Buk y Buinpass | Buinpass consulta elegibilidad para emitir entradas. El motor consulta por separado el padrón recurrente vía Personal Services. | Revisar bloqueos, fecha del padrón y relación entre la política mensual y los topes actuales por regla. |
-| Motor e IFC | Lectura de TICKD, configuración por sucursal, administración y registro histórico en Boffice. El POS integra una API nueva. | Validar reglas por local, convivencia con Axoft y consulta de boletas, cajeros y avisos de los dos orígenes. |
-| Ticketera | Oferta web, vigencia de beneficios y canje de productos previamente comprados. | Orden sola o con perfil, venta parcial, anulación, reserva y confirmación. Una respuesta de vigencia por sí sola no resuelve el consumo simultáneo. |
+| Blueline DTE Monitor | La caja prepara un TXT por documento y vincula el resultado del Monitor con la venta. | Formato, referencia, folios, equipos autorizados, errores, consulta de resultado. |
+| ETL de ventas al ERP | tamboPOS ofrece cinco vistas de solo lectura. La ETL las lee, consolida en MySQL y envía a Softland. | Validar los 51 campos, claves, rangos y rendimiento. |
+| Entradas de Softland | El ETL deja las líneas en MySQL, el servicio de entrega las envía y tamboPOS las carga en las bodegas centrales de Retail, AABB y Karibu. | Agregar la ruta de Retail, la unidad de medida y los decimales del precio en el sprint 3. |
+| Buk | Foto, cargo y nombre de la persona que ingresa. | Permitir el alta en tamboPOS antes de que exista la ficha en Buk. |
+| Motor de descuentos del backoffice | Única integración de descuentos para AABB y Retail. tamboPOS consulta, reserva y confirma. El motor mantiene reglas y cupos. | Habilitar las operaciones en el motor y probar el último uso desde dos cajas en el sprint 7. |
+| Sitio de entradas | Consulta y canje por QR de productos ya pagados. | Compra parcial, anulación y confirmación única en el sprint 12. |
 
-**Decisión pendiente sobre el QR.** Acordar el formato de `order.id` y `profile.id` sin asumir que se suman o concatenan. Separar la consulta del beneficio de la confirmación del consumo. Validar el tratamiento del RUT antes de habilitar su captura y usar datos ficticios para demostrar el flujo.
+**Canje por QR.** Leer un código muestra la compra. La entrega se registra al confirmarla, y una segunda lectura devuelve el resultado anterior.
 
-### Decisión propuesta sobre beneficios
+### Reserva de un descuento
 
-El motor de descuentos comprueba qué regla corresponde a la entrada de Buinpass y consulta los beneficios de IFC. Mantener explícita la propiedad de cada grupo de locales por regla. La nueva API debe consultar la elegibilidad con independencia del estado de inyección en Axoft. En los locales migrados, sustituir esa inyección por una reserva previa al pago.
+El motor de descuentos del backoffice comprueba la regla, calcula la rebaja y lleva los cupos. tamboPOS solicita la reserva antes de cobrar y confirma el uso con la venta. El recorrido completo está en [Motor de descuentos](Motor-de-descuentos.md).
 
 ```mermaid
 stateDiagram-v2
@@ -178,21 +178,19 @@ stateDiagram-v2
     Confirmada --> Revertida: Ajuste autorizado
 ```
 
-En una transacción, bloquear el saldo global de la persona, regla y período, validar la cuenta y sumar usos confirmados más reservas que estén ocupando cupo. Si existe un límite, impedir que el total lo exceda. Bloquear en orden estable si aplica más de un tope. Para uso ilimitado mantener igualmente la trazabilidad. La clave de idempotencia se asocia a operador autorizado, acción y contenido. Validar una sola ejecución por beneficio y venta incluso si cambia la clave del reintento.
+El motor aparta el último uso para una sola cuenta. Si se repite una solicitud con la misma clave, devuelve el resultado anterior.
 
-La caja debe obtener la reserva protegida antes de enviar el neto a Getnet. Mantener una cola persistente para confirmar el uso tras un cierre y reintentar sin repetir cobro, inventario, comanda ni aviso. Si el resultado es desconocido, recuperar la reserva y conciliar el intento original. Si la operación ya se cobró, no liberar por vencimiento ni por retiro manual. El esquema de ejemplo cubre pago total. Acordar reglas para pago parcial, devoluciones parciales, rebajas acumulables y redondeo.
+La caja obtiene la reserva antes de enviar el total rebajado a Getnet. Una cola persistente conserva la confirmación pendiente después de un cierre y la reintenta sin repetir cobro, inventario ni comanda. Si el pago quedó sin respuesta, la reserva se mantiene hasta conocer el resultado.
 
-**Contadores durante la convivencia.** El motor actual recalcula `usos_registrados` desde `descuentos_ejecutados_resto`. Antes de compartir un beneficio entre sistemas, unificar el origen de ese cálculo y la consulta histórica de Boffice. Impedir que una sincronización antigua sobrescriba usos nuevos. Para los cupos que se dividan entre sistemas se necesita una reserva común antes del cobro o un corte conjunto de su cobertura.
+### Ventas hacia el ERP Softland
 
-### Decisión de compatibilidad con la ETL
-
-Mantener el modelo de destino en MySQL y las reglas de consolidación. La fuente actual es SQL Server por local. La propuesta centraliza el POS y expone un esquema de integración de solo lectura, con identificación inequívoca de local y flujo. Si cambia el motor, se debe adaptar y verificar el lector, las conversiones y los filtros. El motor se elige tras comparar los resultados de las cinco entidades. Durante la coexistencia, la ruta por local y período decide qué origen alimenta el destino.
+tamboPOS centraliza las ventas y publica un esquema de solo lectura que identifica el local y su flujo. La ETL lo lee, consolida los datos en MySQL y los envía al ERP Softland. El envío comienza con la primera venta de cada local en tamboPOS. La venta histórica no se migra.
 
 La conexión de la ETL a una base central solo demuestra acceso a esa base. Para evitar que un local desconectado figure actualizado, contrastar el estado de la extracción con la hora de última sincronización de cada caja. Esta señal operativa es independiente de las cinco entidades.
 
 ### Compras desde Softland
 
-Mantener `BODEGA_SOFTLAND` como extractor y `BODEGA_API_RESTO` como emisor durante el cambio de receptor. tamboPOS admite autenticación con token y una línea por petición de entrada. Un segundo envío con la misma clave y el mismo contenido devuelve el acuse previo. Desacoplar la interfaz existente de las tablas de negocio mediante un adaptador en el servicio central. Hay un solo indicador de envío por fila. El corte asigna cada entrada a un único destino y registra los acuses que ya tienen efecto en stock.
+El ETL de entradas lee Softland y deja las líneas pendientes en MySQL. El servicio de entrega se autentica con token y envía una línea por petición. tamboPOS lee periódicamente las entradas recibidas y las carga en la bodega central de Retail, AABB o Karibu. Un segundo envío con la misma clave y el mismo contenido devuelve el acuse previo. Los locales reciben la mercadería solo mediante traspasos.
 
 ## 6. Operación y recuperación
 

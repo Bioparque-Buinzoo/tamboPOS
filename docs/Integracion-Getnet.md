@@ -1,6 +1,6 @@
 # Cómo conectar tamboPOS a Getnet Chile
 
-**Integración de pagos · RT-PAG-01.** El diseño de tamboPOS contempla iniciar un cobro desde la caja Windows o desde la propia máquina Getnet. Quedan pendientes las pruebas con el comercio de Buinzoo, la certificación y la habilitación productiva de cada uno.
+**Integración de pagos.** El diseño de tamboPOS contempla iniciar un cobro desde la caja Windows o desde la propia máquina Getnet. Quedan pendientes las pruebas con el comercio de Buinzoo, la certificación y la habilitación productiva de cada uno.
 
 **Recomendación.** Empezar las pruebas de pago por **Cloud to Cloud (C2C) en caja fija**. El simulador de Getnet permite ensayar las consultas antes de repetir la prueba en el equipo físico. En paralelo, preparar la **certificación App-to-App (A2A)**. Getnet pide declarar los modelos de terminal al inicio del desarrollo y confirmarlos al terminar.
 
@@ -9,7 +9,7 @@
 | Caja Windows · C2C | La caja pide el cobro al servicio de tamboPOS en AWS. Este se comunica por HTTPS con Getnet Cloud, que entrega la instrucción a G-Services y a la aplicación de pagos del terminal asignado. | Acceso al ambiente de pruebas (UAT), datos del simulador y luego credenciales del comercio y POS físico de pruebas. |
 | Máquina Getnet · A2A | La APK de tamboPOS abre la aplicación de pagos en el mismo Android y recibe el resultado al recuperar el control. | Modelos, versiones y equipos de desarrollo habilitados. Preparar el expediente ISV para que Ionetech pueda probar la aplicación. |
 
-Ambos canales forman parte de la etapa 1. La APK de cocina es independiente. Para el laboratorio conviene asignar un equipo a cada modalidad hasta que Getnet confirme si pueden compartir terminal, cómo cambiar de modo y qué ocurre con las ventas pendientes.
+El cobro desde la caja se construye en el sprint 5 y el cobro en la máquina en el sprint 6. La APK de cocina es independiente. Para el laboratorio conviene asignar un equipo a cada modalidad hasta que Getnet confirme si pueden compartir terminal, cómo cambiar de modo y qué ocurre con las ventas pendientes.
 
 ## Antes de enviar el monto
 

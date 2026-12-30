@@ -145,19 +145,19 @@ En Cocina, la asignación vincula estación y local. El mismo pedido visible en 
 
 ## Pruebas del portal y los módulos
 
-| Caso | Preparación | Resultado que debe observarse |
-|---|---|---|
-| ACC-01 | Cajero con una asignación Retail activa. | Abre Retail en el local autorizado, sin selector. |
-| ACC-02 | Cuenta con acceso a Restaurante y Cocina. | Muestra dos opciones. Cada elección lleva al módulo correcto. |
-| ACC-03 | Usuario verificado sin asignaciones. | Explica que no hay accesos y ofrece cambiar de cuenta. |
-| ACC-04 | Mismo módulo y dos locales habilitados. | Permite elegir el local en un equipo libre. Una caja asignada filtra al local correspondiente. |
-| ACC-05 | Dos permisos administrativos para el mismo ámbito. | Abre Administración una vez y conserva los permisos aplicables. |
-| ACC-06 | Usuario de Cocina intenta entrar directamente en Administración. | No accede a la vista privada ni a sus datos. |
-| ACC-07 | Retirar el acceso después de mostrar el selector. | La validación final impide el ingreso y renueva las opciones. |
-| ACC-08 | La consulta de permisos falla. | Solo se ofrece reintentar o salir. No se abre un módulo alternativo. |
-| ACC-09 | KDS con dos estaciones, equipo limitado a Parrilla. | La selección solo habilita Parrilla y la API mantiene esa restricción. |
-| ACC-10 | La caja pierde internet con un turno local válido. | Conserva el ámbito activo y respeta el flujo de contingencia. La web no otorga accesos nuevos. |
-| ACC-11 | Un usuario sale y otro inicia sesión en el mismo equipo. | El segundo ve solo sus opciones. El turno previo y las ventas pendientes conservan su atribución. |
-| ACC-12 | Abrir la portada en escritorio y móvil. | «Iniciar sesión» está visible al comienzo y durante la navegación. La demostración comercial no emite operaciones. |
+| Situación | Resultado que debe observarse |
+|---|---|
+| Cajero con una asignación Retail activa. | Abre Retail en el local autorizado, sin selector. |
+| Cuenta con acceso a Restaurante y Cocina. | Muestra dos opciones. Cada elección lleva al módulo correcto. |
+| Usuario verificado sin asignaciones. | Explica que no hay accesos y ofrece cambiar de cuenta. |
+| Mismo módulo y dos locales habilitados. | Permite elegir el local en un equipo libre. Una caja asignada filtra al local correspondiente. |
+| Dos permisos administrativos para el mismo ámbito. | Abre Administración una vez y conserva los permisos aplicables. |
+| Usuario de Cocina intenta entrar directamente en Administración. | No accede a la vista privada ni a sus datos. |
+| Retirar el acceso después de mostrar el selector. | La validación final impide el ingreso y renueva las opciones. |
+| La consulta de permisos falla. | Solo se ofrece reintentar o salir. No se abre un módulo alternativo. |
+| KDS con dos estaciones, equipo limitado a Parrilla. | La selección solo habilita Parrilla y la API mantiene esa restricción. |
+| La caja pierde internet con un turno local válido. | Conserva el ámbito activo y respeta el flujo de contingencia. La web no otorga accesos nuevos. |
+| Un usuario sale y otro inicia sesión en el mismo equipo. | El segundo ve solo sus opciones. El turno previo y las ventas pendientes conservan su atribución. |
+| Abrir la portada en escritorio y móvil. | «Iniciar sesión» está visible al comienzo y durante la navegación. La demostración comercial no emite operaciones. |
 
 **Registro de prueba.** Conservar el caso, los perfiles de prueba, los destinos visibles, el equipo, el local y el resultado. Verificar por separado la selección de destinos, la autenticación efectiva, el retorno al cliente instalado y la recuperación del turno tras perder la conexión. Excluir credenciales y secretos.

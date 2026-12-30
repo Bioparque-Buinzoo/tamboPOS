@@ -1,6 +1,6 @@
 # Getnet y cocina Android
 
-**Primera etapa.** Se desarrollarán dos aplicaciones Android y un conector de pagos. Caja, terminal y cocina comparten la cuenta y el número de pedido del local. Cada componente conserva su propio estado para poder resolver fallas sin volver a vender.
+**Sprints 5, 6 y 10.** Se desarrollarán dos aplicaciones Android y un conector de pagos. Caja, terminal y cocina comparten la cuenta y el número de pedido del local. Cada componente conserva su propio estado para poder resolver fallas sin volver a vender.
 
 ## Qué hace cada equipo
 
@@ -9,11 +9,12 @@
 - **AABB.** Una venta móvil confirmada activa las comandas en cocina y en el mesón.
 - **Restaurante.** Las comandas se operan desde la Getnet y se ven en la caja. Al enviar una ronda, cada plato se imprime en la cocina según su regla de destino de impresión.
 
-| Entrega | Quién inicia | Qué debe quedar demostrado | Requisitos de tamboPOS |
+| Entrega | Quién inicia | Qué debe quedar demostrado | Sprint |
 |---|---|---|---|
-| Getnet App to App | Operador desde la app de tamboPOS instalada en la propia máquina Getnet. | La app envía el monto a la aplicación de pagos del mismo equipo y recibe el resultado. La cuenta pertenece a un local. | RF-POS-05, RF-RES-06, RT-PAG-01 |
-| Getnet C2C (Cloud to Cloud) | Cajero desde la caja POS. | El monto aparece en la máquina asignada. La respuesta vuelve a la cuenta que solicitó el pago. | RT-PAG-01, RF-POS-06, RT-PAG-03 |
-| APK de cocina (KDS) | Personal de cocina y armado en un Android del local. | Se reciben pedidos confirmados en paralelo a las comandas impresas y se informa su avance. | RF-POS-04, RF-RES-02, RF-IMP-01 a 03 |
+| Getnet App to App | Operador desde la app de tamboPOS instalada en la propia máquina Getnet. | La app envía el monto a la aplicación de pagos del mismo equipo y recibe el resultado. La cuenta pertenece a un local. | 6 |
+| Getnet C2C (Cloud to Cloud) | Cajero desde la caja POS. | El monto aparece en la máquina asignada. La respuesta vuelve a la cuenta que solicitó el pago. | 5 |
+| APK de cocina (KDS) | Personal de cocina y armado en un Android del local. | Se reciben pedidos confirmados en paralelo a las comandas impresas y se informa su avance. | 10 |
+| Impresoras térmicas de cocina | tamboPOS, al confirmar el pago en AABB o la ronda en Karibu. | Cada estación imprime su comanda. Si falla una impresora, se recupera solo la copia que falta. | 10 |
 
 ## 1. App to App en la máquina Getnet
 
@@ -119,4 +120,4 @@ La app y la caja publican los pedidos conectados en AWS. La app Getnet opera sol
 | Actualizar caja y armado | Propagar el avance al local. Propuesta para varias estaciones, marcar preparada la ronda cuando todas las partidas requeridas estén listas. |
 | Recuperar conexión | Mostrar señal de desconexión, conservar acciones locales pendientes y sincronizarlas por identificador. Ante conflicto mostrar el estado vigente, sin retroceder ni preparar dos veces lo trabajado con papel. |
 
-**Validación en terreno.** Estas pruebas quedan para una etapa posterior. Desconectar una tablet, reimprimir una comanda, completar un pedido con papel y recuperar la pantalla. Cocina debe poder reconocer lo ya preparado con un registro auditado. Acordar con Operaciones quién resuelve anulaciones, cambios de una ronda iniciada y pedidos terminados durante un corte. El estado de cocina no modifica por sí solo el pago ni el stock.
+**Validación en terreno.** Estas pruebas se hacen en el sprint 10. Desconectar una tablet, reimprimir una comanda, completar un pedido con papel y recuperar la pantalla. Cocina debe poder reconocer lo ya preparado con un registro auditado. Acordar con Operaciones quién resuelve anulaciones, cambios de una ronda iniciada y pedidos terminados durante un corte. El estado de cocina no modifica por sí solo el pago ni el stock.

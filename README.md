@@ -8,7 +8,7 @@ tamboPOS conecta estos tres recorridos con el inventario y el cierre de turno. C
 
 > **Estado del proyecto**
 >
-> El proyecto está en la etapa de definición y pruebas de los flujos de operación. La demostración simula las ventas, los cobros y la emisión tributaria. Los requisitos pendientes se validarán en terreno antes del piloto.
+> El proyecto está en la etapa de definición y pruebas de los flujos de operación. La demostración simula las ventas, los cobros y la emisión tributaria. El desarrollo comienza el 1 de marzo de 2027 y avanza en 13 sprints hasta el 27 de agosto.
 
 ## Un día en la caja
 
@@ -56,25 +56,25 @@ Una caja debe poder seguir vendiendo si pierde internet, conservar el detalle de
 | 🍽️ Restaurante Karibu | 1 | 2 | El garzón confirma rondas antes del cobro. Se conserva la atribución de la venta y la propina. |
 | **Total** | **34** | **68** | Dos cajas fijas por local. El equipamiento móvil se valida por separado. |
 
-La **primera etapa** cubre las ventas, los pagos, los documentos tributarios electrónicos (DTE), las bodegas, los costos y la integración con Softland. Para migrar un local hay que demostrar que conserva los descuentos vigentes. La **segunda etapa** incorpora el cupo mensual por colaborador, la validación por QR y el canje de compras en línea.
+El desarrollo se divide en **13 sprints de dos semanas**, desde el 1 de marzo hasta el 27 de agosto de 2027. Primero se construye la venta de una caja. Después se suman las bodegas, los pagos, las boletas, los descuentos y el cierre, hasta llegar al piloto de Retail. Con esa base se incorporan AABB y Karibu.
 
 ---
 
 ## ⚡ Características
 
-Los equipos de cada área validarán 43 requisitos funcionales y técnicos. Para dar por aprobado un flujo, deben comprobar el resultado normal, la recuperación tras una falla y el efecto de repetir una operación.
-
-| Módulo | Lo que deberá poder demostrar el equipo | Hitos |
+| Módulo | Qué podrá hacer el equipo | Sprints |
 |---|---|---|
-| Caja y venta | Desde una venta simple hasta un cierre ciego con diferencias visibles solo para Finanzas. | M1 a M3 y M5 |
-| Salón de Karibu | Pedido incremental, precuenta, pago en mesa y cierre a nombre del garzón. | M6 |
-| Inventario y producción | Desde la recepción de una compra hasta el consumo de ingredientes o el traslado de lo producido. | M4 y M5 |
-| Costos y rentabilidad | Reconstrucción del costo promedio y del margen de un producto en un local y fecha determinados. | M4 y M5 |
-| Comandas y APK de cocina | Impresión por estación y seguimiento digital desde el pedido confirmado hasta que esté preparado. | M5 y M6 |
-| Caja autónoma y nube | Descarga de maestros, persistencia local, reinicio sin internet y sincronización posterior. | M1 y M2 |
-| Pagos y documentos | Getnet App to App en la máquina, C2C desde caja, Point, comprobantes externos y DTE Monitor con estado propio. | M2 y M3 |
-| ETL y Softland | Cinco vistas de ventas hacia la ETL. En el sentido inverso, una API compatible con las entradas enviadas desde las bodegas del ERP. | M1, M3 y M4 |
-| Descuentos y ticketera | Mantener las reglas activas por local al migrar. Reservar el último uso antes de cobrar y conciliar la venta. Ampliar después el cupo mensual y el canje web. | M0 a M7 según local, M8 y M9 |
+| Accesos y maestras | Entrar al puesto asignado con los productos y precios del local. | 1 |
+| Caja y turno | Abrir con un fondo contado, vender, devolver y hacer un cierre ciego. | 2 y 8 |
+| Bodegas y costos | Recibir compras en las bodegas centrales, traspasar a los locales y explicar el costo de cada artículo. | 3 y 4 |
+| Pagos | Cobrar con Getnet desde la caja o desde la máquina, con Point y con un terminal de respaldo. | 5 y 6 |
+| Boletas y operación sin internet | Emitir con Blueline, conservar las ventas durante un corte y sincronizarlas al volver la conexión. | 5 y 6 |
+| Descuentos | Consultar el motor de descuentos, reservar el uso y cobrar el total rebajado. | 7 |
+| Ventas al ERP | Entregar a Softland las ventas conciliadas por local y día. | 8 |
+| Recetas y producción | Rebajar ingredientes por porción y trasladar lo producido. | 9 |
+| Cocina | Imprimir las comandas en las impresoras térmicas y seguir el avance en la pantalla de cada estación. | 10 |
+| Salón de Karibu | Atender mesas por rondas, entregar la precuenta y cerrar con el garzón identificado. | 11 |
+| Canje por QR | Entregar una sola vez un producto que ya se pagó en la web. | 12 |
 
 ---
 
@@ -128,7 +128,7 @@ En Fast Food, una confirmación da origen a una preparación, una copia impresa 
 | Aparece el XML o el PDF | Asociarlo a la venta y contrastar folio y estado con Blueline. La copia local por sí sola no acredita aceptación ante el SII. |
 | Falta papel o el resultado es incierto | Reimprimir el documento existente o conciliar el intento, según corresponda. Mantener el pago y evitar duplicar la emisión. |
 
-**Pendiente de homologación.** El manual de 2023 cubre pruebas. Solicitar el diseño del TXT y validar rangos por caja, saldo consultable sin internet, firma local y regularización. Contabilidad comprobará el modelo declarado para pagos electrónicos por emisor. Confirmar cuáles de los tipos 33, 34, 39, 52, 56 y 61 necesita cada emisor. Si se requiere el 41, validarlo explícitamente porque no figura en la tabla de pruebas del Monitor. FirmaDTE sí lo incluye.
+La emisión en la caja, los folios y la impresión en la máquina Getnet se construyen y prueban con Blueline en el sprint 6.
 
 ---
 
@@ -142,203 +142,124 @@ La solicitud **6629** va de Bodega Central Karibu a Restaurant Karibu. Contiene 
 
 ### Entradas de compra desde Softland
 
-El servicio de compras lee las entradas del ERP y deja las líneas pendientes en MySQL. El servicio de entrega se autentica y envía una línea por petición. tamboPOS comprueba la sucursal, la bodega de destino y el número de línea antes de actualizar el saldo.
-
-| Origen del ERP | Control intermedio | Sucursal enviada |
-|---|---|---:|
-| COMERCIALIZ · AyB | `ifc_bodega_ayb` | 91 |
-| KARIBUSPA · BK | `ifc_bodega_karibu` | 38 |
-
-- `POST /satelite/api/buinzoo/login` devuelve `status` y `token`. La siguiente llamada usa la cabecera `X-Token`.
-- `POST /satelite/api/buinzoo/entrada` recibe bajo `documentos` una línea de compra con SKU, cantidad y costo. El folio tiene la forma `NroInt 8001 Linea 2`.
-- Una línea confirmada devuelve `status = success` y `procesados > 0`. Repetir el mismo envío debe recuperar el acuse sin sumar stock. El cliente también marca como cargados los motivos que incluyen «ya existe». Un conflicto de contenido debe quedar pendiente sin esa expresión.
-
-**Antes del piloto.** Confirmar cómo se abastecen las tiendas de Retail. Las entradas de compra previstas cubren AABB y Karibu. Acordar el mapa de sucursales, bodegas, unidades y costos decimales. Distinguir las entradas de compra de los traspasos internos para evitar dos ingresos del mismo movimiento.
-
----
-
-## 🎟️ Buinpass y beneficios
-
-**Decisión propuesta.** Mantener Buinpass para la emisión de entradas, TICKD para registrar el ingreso y el motor para determinar qué beneficios corresponden. La nueva caja consulta y reserva contra un servicio central. La escritura directa de clientes en Axoft continúa solamente donde siga operando Restô.
+Las compras llegan solo a tres bodegas centrales: **Retail, AABB y Karibu**. Los locales se abastecen desde ellas con traspasos internos.
 
 ```mermaid
-flowchart TD
-    B["Buinpass"] -->|Emite la orden| T["TICKD"]
-    T -->|Quema de entrada| M["Motor de descuentos"]
-    K["Padrón de Buk y bloqueos"] --> M
-    M --> I[("IFC: beneficios por sucursal")]
-    O["Boffice"] <-->|Reglas, retiros e informes| I
-    I -->|Locales actuales| R["Adaptador Restô"]
-    R <--> A["Axoft por sucursal"]
-    I -->|Locales migrados| S["API de beneficios propuesta"]
-    S <-->|Reserva y confirmación| P["Caja y aplicación Getnet"]
+flowchart LR
+    ERP["Softland"] -->|ETL de entradas| MY[("MySQL · líneas pendientes")]
+    MY --> SE["Servicio de entrega"]
+    SE -->|Una línea por petición| T["tamboPOS"]
+    T --> R["Bodega central Retail"]
+    T --> A["Bodega central AABB"]
+    T --> K["Bodega central Karibu"]
+    R -->|Traspaso| LR["Tiendas"]
+    A -->|Traspaso| LA["Locales de AABB"]
+    K -->|Traspaso| LK["Restaurante Karibu"]
 ```
 
-| Beneficio | Hecho que lo habilita | Verificación antes de migrar |
-|---|---|---|
-| Colaboradores AABB · 103 | Quema de una entrada válida en TICKD. El código de Buinpass se forma con el prefijo 103 y el RUT sin dígito verificador. | Canal, producto, RUT, día de ingreso, porcentaje, cupo y locales de alimentación. |
-| Colaboradores Retail · 106 y Consignaciones · 107 | Padrón diario de Buk vía Personal Services y exclusiones de Buinpass. | Sucursales, activación, fecha de sincronización y excepciones por persona. No requieren una quema de entrada. |
-| Otros beneficios | Araucana, pase anual, padrinos, cumpleaños, familia y descuentos manuales. | Configuración real en IFC, avisos, comprobantes y retiros desde Boffice. |
+1. El ETL lee las entradas del ERP y deja las líneas pendientes en MySQL.
+2. El servicio de entrega se autentica y envía una línea por petición.
+3. tamboPOS lee periódicamente las entradas pendientes y las carga en la bodega central que corresponde.
 
-**Cuándo se consume un beneficio.** Emitir una entrada genera el código. Validar el ingreso puede habilitar el beneficio. Solo la compra registra el uso comercial. El indicador `discountUsed` del historial actual consulta la orden en la tabla de beneficios. No demuestra que exista una venta ni identifica por sí solo cuál de varios tickets entró.
-
-### Cómo se cobra con un beneficio
-
-1. Consultar en el local autorizado y mostrar las opciones vigentes con el importe recalculado para la cuenta.
-2. Reservar el uso en un único contador compartido. Proteger la reserva antes de enviar el neto a Getnet o registrar el pago.
-3. Confirmar el uso al cerrar la venta. Un rechazo definitivo permite liberar el cupo. Un pago incierto obliga a conciliar primero.
-4. Conservar cajero, porcentaje, importe, comprobante y respaldo para Boffice. Una boleta tardía o un reintento no consume otro uso.
-
-**Ejemplo.** Con una regla de prueba del 30 % sobre $10.000, caja informa $3.000 de rebaja y envía $7.000 a la máquina. Si la venta se confirma dos veces, el sistema mantiene un uso y una única venta.
-
-**Condición para el piloto.** El control actual observa los comprobantes después de cobrar. Si una regla limitada alcanza a un local Restô y otro del POS nuevo, el último cupo puede aplicarse dos veces. Antes de separar esos locales, ambos deben reservar en el mismo servicio o migrar juntos para ese beneficio. Mientras se resuelva, mantener un único sistema responsable de su uso.
-
----
-
-## 📋 Requisitos de tamboPOS
-
-### Listas por módulo
-
-Cada requisito tiene un identificador estable. RF identifica funciones del negocio, RT identifica requisitos técnicos y M indica el hito de validación. Las casillas se marcan cuando el área responsable comprueba el resultado.
-
-<details>
-<summary><strong>Venta y caja</strong> · Etapa 1 · 7 requisitos</summary>
-
-- [ ] `RF-POS-01` Vender desde caja con el perfil Cajero en los tres formatos. (M1)
-- [ ] `RF-POS-02` Exigir autorización de Supervisor y ajustar el inventario cuando corresponda. (M3)
-- [ ] `RF-POS-03` Configurar menús, extras, opciones con o sin ingredientes y sugerencias en pantalla. (M5)
-- [ ] `RF-POS-04` Liberar la comanda al confirmar el pago y entregar al cliente su número de pedido destacado. (M5)
-- [ ] `RF-POS-05` Tomar pedidos en la app Getnet del local, cobrar por App to App y aplicar el mismo ruteo que en caja. (M5)
-- [ ] `RF-POS-06` Vender sin internet solo con boleta, medio Pago offline y número de comprobante de una máquina externa. (M2)
-- [ ] `RF-POS-07` El cajero declara el efectivo contado y Finanzas compara el teórico con lo declarado y entregado. (M1)
-
-</details>
-
-<details>
-<summary><strong>Salón de Karibu</strong> · Etapa 1 · 6 requisitos</summary>
-
-- [ ] `RF-RES-01` El garzón abre mesas y distingue las libres de las ocupadas. (M6)
-- [ ] `RF-RES-02` Enviar sucesivas rondas a las estaciones correspondientes antes del cobro. (M6)
-- [ ] `RF-RES-03` El garzón emite la precuenta y el cajero puede aplicar el descuento autorizado. (M6)
-- [ ] `RF-RES-04` Registrar el cobro no integrado en modo calculadora y remitir pago y precuenta a caja. (M6)
-- [ ] `RF-RES-05` Cerrar en caja a nombre del garzón y separar propina y descuento. (M6)
-- [ ] `RF-RES-06` Tomar pedidos desde Getnet y emitir las comandas de la mesa por estación. (M6)
-
-</details>
-
-<details>
-<summary><strong>Inventario, recetas y producción</strong> · Etapa 1 · 6 requisitos</summary>
-
-- [ ] `RF-INV-01` Distinguir artículos de compra, venta y compra/venta. (M4)
-- [ ] `RF-INV-02` Rebajar los insumos según la receta asociada al producto vendido. (M5)
-- [ ] `RF-INV-03` Registrar el producto terminado donde se produce y transferirlo al local de destino. (M5)
-- [ ] `RF-INV-04` Escanear, despachar y recibir traspasos con cinco estados, comprobantes y diferencias por línea. (M4)
-- [ ] `RF-INV-05` Gestionar las bodegas centrales, la de producción y las de cada local. (M4)
-- [ ] `RF-INV-06` Actualizar el disponible al recibir mercancía y vincular el ingreso con sus consumos. (M4)
-
-</details>
-
-<details>
-<summary><strong>Costos, kardex y rentabilidad</strong> · Etapa 1 · 3 requisitos</summary>
-
-- [ ] `RF-COS-01` Calcular costo promedio ponderado y conservar el valor a la fecha de cada movimiento. (M4)
-- [ ] `RF-COS-02` Consultar costo de cada producto por local y fecha. (M4)
-- [ ] `RF-COS-03` Cruzar el precio de venta con el costo histórico de compra o receta en cada local. (M5)
-
-</details>
-
-<details>
-<summary><strong>Impresión y ruteo de comandas</strong> · Etapa 1 · 3 requisitos</summary>
-
-- [ ] `RF-IMP-01` Emitir una copia en cocina y dos en armado. Entregar en paralelo el pedido a la APK. (M5)
-- [ ] `RF-IMP-02` Distribuir platos y menús en paralelo a armado y a las estaciones configuradas. (M6)
-- [ ] `RF-IMP-03` Permitir a TI configurar impresoras por local, caja y categoría. (M5)
-
-</details>
-
-<details>
-<summary><strong>Beneficios y canjes</strong> · Etapa 2 · 4 requisitos</summary>
-
-- [ ] `RF-DES-01` Aplicar el beneficio vigente de BUK con un cupo mensual por colaborador. (M8)
-- [ ] `RF-DES-02` Validar por QR la vigencia del beneficio en la ticketera. (M9)
-- [ ] `RF-DES-03` Generar la venta gastronómica al validar el QR de una compra ya pagada, sin medio de pago en caja. (M9)
-- [ ] `RF-DES-04` Solicitar el RUT y vincularlo a la orden para consultas históricas según la regla que se apruebe. (M9)
-
-</details>
-
-<details>
-<summary><strong>Nube y continuidad</strong> · Etapa 1 · 3 requisitos</summary>
-
-- [ ] `RT-ARQ-01` Cada terminal descarga sus maestros y publica transacciones sin un servidor central dentro del parque. (M1)
-- [ ] `RT-ARQ-02` Operar cada caja de forma independiente mientras disponga de folios utilizables. Persistir las ventas y sincronizar al volver internet. (M2)
-- [ ] `RT-ARQ-03` Distribuir catálogos, precios y configuraciones desde un punto central. (M1)
-
-</details>
-
-<details>
-<summary><strong>Documentos tributarios</strong> · Etapa 1 · 2 requisitos</summary>
-
-- [ ] `RT-DTE-01` Integrar DTE Monitor de Blueline por TXT, vincular el resultado y conciliar antes de reenviar. (M3)
-- [ ] `RT-DTE-02` Validar con Blueline la emisión local de boletas, el saldo de folios por caja y la regularización al volver internet. (M3)
-
-</details>
-
-<details>
-<summary><strong>Medios de pago</strong> · Etapa 1 · 3 requisitos</summary>
-
-- [ ] `RT-PAG-01` Enviar el monto desde caja por C2C o desde la app del terminal por App to App. Aplicar la respuesta a la cuenta una sola vez. (M2)
-- [ ] `RT-PAG-02` Integrar Mercado Pago Point sin cable entre caja y terminal. (M2)
-- [ ] `RT-PAG-03` En Fast Food, registrar el cobro externo aprobado con Transbank u otro proveedor y exigir el número de comprobante. (M2)
-
-</details>
-
-<details>
-<summary><strong>Softland</strong> · Etapa 1 · 3 requisitos</summary>
-
-- [ ] `RT-ERP-01` Exponer cabeceras, ítems, pagos, turnos y ventas con efectivo para consolidar en ventas_resto y alimentar los procesos hacia Softland. (M3)
-- [ ] `RT-ERP-02` Conservar la API de entradas desde Softland, con un ingreso trazable por línea de compra recibida. (M4)
-- [ ] `RT-ERP-03` Exponer código, descripción, unidad y saldo de cada artículo por local y fecha. (M4)
-
-</details>
-
-<details>
-<summary><strong>Conexiones con BUK y la ticketera</strong> · Etapa 2 · 3 requisitos</summary>
-
-- [ ] `RT-INT-01` Consultar vigencia y usos por API REST directa o por un intermediario de Buinzoo. (M8)
-- [ ] `RT-INT-02` Consultar la validez del beneficio con la orden y el perfil que correspondan al QR. (M9)
-- [ ] `RT-INT-03` Consultar y confirmar la redención de una compra gastronómica del sitio de entradas. (M9)
-
-</details>
-
-### Permisos que deben respetarse
-
-| Perfil | Operación principal | Restricción |
-|---|---|---|
-| Cajero | Vende, declara efectivo y cierra cuentas de Karibu. | Solo declara lo contado y los importes del cierre del terminal. El efectivo esperado y los acumulados internos quedan reservados para Finanzas. |
-| Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada, el arqueo sorpresa sin aviso y el arqueo al final del día. | Cada arqueo, retiro y autorización queda registrado con su nombre. |
-| Garzón | Abre mesas, envía rondas, emite precuenta y gestiona el cobro no integrado en mesa. | No aplica descuentos ni cierra caja. |
-| Cocina y armado | Consulta pedidos confirmados y registra preparación y término. | Solo opera las estaciones habilitadas de su local. |
-| Inventario | Gestiona artículos, recetas, producción y transferencias. | No opera caja ni accede al acumulado de ventas por medio de pago. |
-| Finanzas | Compara venta, declaración y entrega física. Audita diferencias. | No modifica existencias ni recetas. |
-| TI | Administra locales, integraciones, impresoras y auditoría. | Sus permisos administrativos se separan del manejo de valores y stock. |
-
----
-
-## 🍽️ Prácticas de restaurante
-
-En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Cada ronda confirmada conserva los precios, opciones y destinos de preparación vigentes en ese momento. Una corrección debe identificar el plato, el motivo y la persona que autorizó el cambio.
-
-| Hito | Qué probar en Buinzoo |
+| Dato de la línea | Condición |
 |---|---|
-| M1 y M2 · Caja y pagos | Identificar la versión de la cuenta. Si cambia un producto por otro del mismo precio, recalcular el beneficio. Ante una aprobación tardía, aplicar el pago una sola vez. |
-| M4 y M5 · Bodega y Fast Food | Sumar ingredientes compartidos y extras gratuitos. Distinguir reserva de consumo. Validar con AABB la pausa temporal de un producto por local sin cambiar el saldo de bodega. |
-| M5 y M6 · Cocina y Karibu | Separar tarjeta y copia impresa. Conservar cada ronda confirmada y vincular las correcciones al plato original. Resolver la anulación de un preparado sin devolver automáticamente insumos al stock. |
+| Código interno de Softland, cantidad, unidad de medida y precio | Siempre presentes. La cantidad se recibe con dos decimales. |
+| Proveedor, guía y orden de compra | Opcionales. Su ausencia no detiene la carga. |
+
+Repetir una línea conserva un solo ingreso. Si la misma línea llega con otra cantidad u otro precio, queda en revisión sin cambiar el saldo. Una compra entra por Softland y un traspaso mueve existencias que ya están en tamboPOS, por lo que cada movimiento se cuenta una vez.
+
+---
+
+## 🎟️ Motor de descuentos
+
+El **motor de descuentos del backoffice** maneja todas las reglas de descuento de Alimentos y Bebidas y de Retail. Es el único servicio que tamboPOS consulta para aplicar una rebaja.
+
+```mermaid
+flowchart LR
+    BO["Backoffice"] -->|Reglas, locales, vigencia y cupos| M["Motor de descuentos"]
+    P["Caja y aplicación Getnet"] -->|Consultar y reservar| M
+    M -->|Rebaja y total| P
+    P -->|Confirmar el uso| M
+```
+
+| Quién | Qué hace |
+|---|---|
+| Motor de descuentos | Decide a quién, en qué local y sobre qué productos se aplica la rebaja. Controla el porcentaje, la vigencia, la acumulación y los cupos. |
+| tamboPOS | Envía el código y la cuenta, muestra el total rebajado, cobra e informa el uso. |
+
+### Cómo se cobra con un descuento
+
+1. La persona en caja pulsa **Descuento**, ingresa el código y consulta el motor.
+2. El motor responde con la rebaja de esa cuenta. Si cambia un producto, se vuelve a consultar.
+3. Antes de cobrar, la caja reserva el uso. Si queda uno solo, la segunda caja que lo pida recibe el aviso de que ya no está disponible.
+4. Al cerrar la venta se confirma el uso. Un rechazo definitivo lo libera. Un pago sin respuesta mantiene la reserva hasta conocer el resultado.
+
+**Ejemplo.** Con un 30 % sobre $10.000, la caja informa $3.000 de rebaja y envía $7.000 a la máquina. Si la confirmación se repite, queda una venta y un uso.
+
+---
+
+## 📋 Historias de usuario
+
+El trabajo se ordena en épicas. Cada historia describe lo que una persona debe poder hacer en su puesto y se construye en el sprint indicado. Las condiciones para aceptarla están en [Historias y criterios de aceptación](docs/Criterios.md).
+
+| Épica | Historia | Sprint |
+|---|---|---:|
+| **Accesos y maestras** | Como responsable de un local, quiero que cada persona entre a su puesto con los productos, precios y permisos que le corresponden. | 1 |
+| **Caja y turno** | Como cajera, quiero contar el fondo, abrir mi turno y entregar el vuelto correcto. | 2 |
+| | Como supervisora, quiero autorizar cada devolución y dejar constancia de lo que vuelve a bodega. | 8 |
+| **Bodegas y costos** | Como encargado de bodega central, quiero que cada línea de compra de Softland aumente las existencias una sola vez. | 3 |
+| | Como encargada de inventario, quiero saber qué salió de la central, qué recibió cada local y qué sigue en tránsito. | 4 |
+| **Pagos y continuidad** | Como cajera, quiero seguir vendiendo durante un corte y recuperar un cobro sin respuesta sin cobrar dos veces. | 5 |
+| | Como responsable de emisión, quiero recuperar una boleta si falta papel o se interrumpe la comunicación después del pago. | 6 |
+| **Descuentos** | Como cajera de Retail o AABB, quiero consultar el descuento vigente y mostrar el total que el cliente pagará. | 7 |
+| **Finanzas y ERP** | Como analista de Finanzas, quiero explicar cada diferencia y enviar al ERP los importes conciliados. | 8 |
+| **Piloto de Retail** | Como responsable de la tienda piloto, quiero completar un turno con equipos reales y comprobar la venta, el cierre y las existencias. | 9 |
+| **Recetas y producción** | Como responsable de producción, quiero conocer el costo de cada porción y conservar la receta con la que se preparó. | 9 |
+| **Cocina de AABB** | Como encargado de cocina, quiero que cada pedido pagado llegue a las estaciones correctas, aunque una impresora falle. | 10 |
+| **Salón de Karibu** | Como garzón, quiero agregar una ronda y entregar la precuenta sin volver a pedir platos que ya se prepararon. | 11 |
+| | Como cajera, quiero registrar quién cobró la mesa y comprobar el pago antes de cerrarla. | 11 |
+| **Canje por QR** | Como encargado del mesón, quiero entregar una compra ya pagada una sola vez, incluso si dos cajas leen el mismo QR. | 12 |
+| **Despliegue** | Como responsable de Operaciones, quiero habilitar cada local cuando su equipo pueda vender, cerrar y recuperarse de una interrupción. | 13 |
+
+### Cuándo una historia entra a un sprint y cuándo se termina
+
+| Lista para empezar | Terminada |
+|---|---|
+| Tiene una persona usuaria y un resultado que se puede observar. | Quien hace la tarea la probó y aceptó el resultado. |
+| Sus criterios de aceptación incluyen un ejemplo con cantidades o montos. | Se repitió después de una interrupción sin duplicar ventas, pagos ni existencias. |
+| Están disponibles el equipo, el acceso y los datos de prueba que necesita. | El otro desarrollador revisó el código y se probó con el equipo real que corresponde. |
+| Cabe en un sprint. Si no cabe, se divide. | Se puede volver a la versión anterior sin perder operaciones. |
+
+### Cómo atienden cocina y restaurante
+
+En **AABB** la preparación empieza al confirmar el pago. En **Karibu** empieza cuando el garzón envía cada ronda y la mesa paga al final.
+
+| Situación | Regla | Sprint |
+|---|---|---:|
+| El cliente cambia un producto antes de pagar | Volver a calcular el descuento y mostrar el nuevo total, aunque el producto cueste lo mismo. | 7 |
+| Un plato lleva extras gratuitos | Rebajar también los ingredientes de precio cero. | 9 |
+| Falla un equipo de cocina, por ejemplo una freidora | Pausar los productos afectados solo en ese local. El saldo de bodega se mantiene. | 10 |
+| Se acaba el papel de una impresora térmica | Reimprimir la copia que falta. No se crea otra preparación. | 10 |
+| La mesa pide otra ronda | Enviar a cada estación solo los platos nuevos. Se conservan los precios y opciones de las rondas anteriores. | 11 |
+| Se anula un plato ya preparado | Registrar el motivo y quién autorizó, y enviar la merma a revisión. Los ingredientes no vuelven solos a bodega. | 11 |
+
+### Permisos por perfil
+
+| Perfil | Qué hace | Límite |
+|---|---|---|
+| Cajero | Vende, declara el efectivo y cierra cuentas de Karibu. | Declara lo contado y los importes del cierre del terminal. No ve el efectivo esperado. |
+| Supervisor | Autoriza devoluciones con nota de crédito, con o sin devolución de mercadería. Hace retiros de efectivo, arqueos sorpresa y el arqueo final. | Cada autorización, retiro y arqueo queda registrado con su nombre. |
+| Garzón | Abre mesas, envía rondas, emite la precuenta y registra el cobro en mesa. | No aplica descuentos ni cierra caja. |
+| Cocina y armado | Consulta pedidos confirmados y registra el inicio y el término. | Opera solo las estaciones habilitadas de su local. |
+| Inventario | Gestiona artículos, recetas, producción y traspasos. | No opera caja ni ve las ventas por medio de pago. |
+| Finanzas | Compara venta, declaración y entrega de efectivo. Revisa diferencias. | No modifica existencias ni recetas. |
+| TI | Administra locales, integraciones, impresoras y auditoría. | Sus permisos se separan del manejo de valores y existencias. |
 
 ---
 
 ## 🛠️ Stack tecnológico
 
-**Equipamiento previsto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, impresión térmica estándar y su propio DTE Monitor. Las pantallas de cocina usan Android. El equipo tiene experiencia en Android Studio.
+**Equipamiento previsto.** Las 68 cajas fijas funcionan de manera independiente. Cada una usa Windows, Intel Core i5 de 14.ª generación, 8 GB de RAM DDR5, una impresora térmica para las boletas y su propio DTE Monitor. **Las cocinas tienen impresoras térmicas** para las comandas y pantallas Android para seguir los pedidos. El equipo tiene experiencia en Android Studio.
 
 | Capa | Recomendación para el prototipo | Qué validar |
 |---|---|---|
@@ -346,8 +267,9 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 | Caja | Electron, Angular y TypeScript | Arranque y recuperación con el monitor e impresoras reales. |
 | Persistencia local | SQLite por caja y cola de sincronización | Proteger el último folio disponible y recuperar el pago tras un reinicio. |
 | Administración y API | Angular, Node.js, Express y TypeScript | Un backend modular con contratos comunes para los dos desarrolladores. |
-| Nube AWS | RDS MySQL, ECS con Fargate, S3, CloudFront y CloudWatch | RDS MySQL permite reutilizar los conectores vigentes. Ajustar tamaño, región y disponibilidad tras medir. |
-| Android | Kotlin en Android Studio para Getnet y cocina | Dos APK independientes. La boleta de la venta originada en Getnet se imprime en esa máquina. |
+| Impresión de cocina | Impresoras térmicas en cocina y armado, con una cola de trabajos por estación | Imprimir una copia en cocina y dos en armado. Recuperar solo la copia que falta. |
+| Nube AWS | RDS MySQL, ECS con Fargate, S3, CloudFront y CloudWatch en la región `us-east-2` | RDS MySQL permite reutilizar los conectores vigentes. |
+| Aplicaciones Android | Kotlin en Android Studio para Getnet y cocina | Dos APK independientes. La boleta de la venta originada en Getnet se imprime en esa máquina. |
 
 **Capacidad de diseño.** La punta indicada es de 10 transacciones por minuto por caja. Con todas las cajas simultáneas son 680 por minuto, unas 11,33 ventas por segundo. La prueba de reconexión debe agregar operaciones pendientes a la carga nueva. Las ventas móviles requieren una medición aparte.
 
@@ -360,7 +282,8 @@ En Karibu una cuenta puede tener varias rondas, incluso si cambia el garzón. Ca
 ```mermaid
 flowchart TD
     subgraph Local["Punto de venta"]
-        POS["Caja Windows"] --> IMP["Impresoras"]
+        POS["Caja Windows"] --> IMP["Impresora térmica de caja"]
+        POS --> COC["Impresoras térmicas de cocina y armado"]
         POS <--> DB[("SQLite por caja")]
         DB --> DTE["Conector y DTE Monitor"]
         DTE --> SAL["XML, impresión y control del resultado"]
@@ -375,7 +298,8 @@ flowchart TD
     BO["Administración"] <--> CORE
     CORE <--> PAG["Getnet C2C y Point"]
     API -->|Maestros y acuses| DB
-    CORE <--> BEN["Beneficios, motor y ticketera"]
+    CORE <--> BEN["Motor de descuentos del backoffice"]
+    API -->|Comandas de ventas en Getnet| COC
 ```
 
 ---
@@ -390,33 +314,29 @@ Con **Pago offline** el cajero cobra en una máquina Transbank u otro terminal e
 | Antes de cobrar | Comprobar capacidad de emisión, saldo utilizable y ausencia de otro pago incierto. Bloquear nuevas ventas afectadas si no quedan folios. |
 | Terminal externo aprobado | Registrar proveedor, terminal, importe y comprobante como texto. Preservar ceros iniciales. Una falta de respuesta obliga a conciliar antes de cobrar de nuevo. |
 | Se pierde el resultado del DTE | Conservar el pago. Recuperar o conciliar el original antes de reenviar. Si falta papel, reimprimir el documento conocido. |
-| Beneficio con cupo global | Evitar reservas nuevas sin servicio. Conservar intentos pendientes y confirmar con el cliente cualquier cambio de importe antes de cobrar. |
+| Descuento con cupo | Sin conexión al motor, no aplicar descuentos nuevos. Conservar intentos pendientes y confirmar con el cliente cualquier cambio de importe antes de cobrar. |
 | Vuelve internet | Reanudar envío tributario y sincronizar con AWS por caja. Verificar un solo cobro, venta, documento y efecto en inventario. Conciliar comprobantes de distintos equipos. |
 
-**El saldo de folios define la autonomía.** A 10 boletas por minuto, 600 folios utilizables representan una hora de punta y 1.200 representan dos. Son equivalencias para dimensionar alertas. La caja no se bloquea por tiempo transcurrido. La asignación de rangos, la firma local y el envío posterior se homologan con Blueline.
+**El saldo de folios define la autonomía.** A 10 boletas por minuto, 600 folios utilizables representan una hora de punta y 1.200 representan dos. Son equivalencias para dimensionar alertas. La caja no se bloquea por tiempo transcurrido. La asignación de rangos, la firma local y el envío posterior se prueban con Blueline en el sprint 6.
 
 ---
 
-## 🔄 Integración ETL
+## 🔄 Integración ETL con el ERP Softland
 
-El proceso actual de extracción, transformación y carga (ETL) consume datos de ventas y los consolida en la base interna `ventas_resto`. El objetivo de `RT-ERP-01` es mantener ese proceso y su modelo de destino. Al cambiar de POS se adaptará la lectura de origen y se probarán los procesos posteriores de Softland por flujo.
+Un proceso de extracción, transformación y carga (ETL) lleva las **ventas de tamboPOS al ERP Softland**. Lee cinco vistas de solo lectura, consolida los datos en MySQL y los envía al ERP por razón social. Las compras hacen el camino contrario, desde Softland hasta las bodegas centrales.
 
 ```mermaid
-flowchart TB
-    OLD["POS actual por local"] -->|Lectura actual| ETL["ETL de ventas"]
-    NEW["tamboPOS en la nube"] --> V["Cinco vistas de solo lectura"]
-    V -->|Nueva lectura por local| ETL
-    ETL --> MYSQL[("MySQL ventas_resto")]
-    MYSQL --> INFO["Reportes y controles internos"]
-    MYSQL --> BRIDGE["Integración habilitada por flujo"]
-    BRIDGE --> ERP["Softland"]
-    ERP -->|Entradas de compra| EX["BODEGA_SOFTLAND"]
-    EX --> IN[("MySQL de bodega")]
-    IN --> CL["BODEGA_API_RESTO"]
-    CL -->|Entrada por línea| NEW
+flowchart LR
+    T["tamboPOS"] --> V["Cinco vistas de solo lectura"]
+    V --> E["ETL de ventas"]
+    E --> M[("MySQL de ventas")]
+    M --> ERP["ERP Softland"]
+    ERP --> C["ETL de entradas de compra"]
+    C --> B[("MySQL de bodega")]
+    B --> T
 ```
 
-Cada operación tendrá un único origen de carga. Si se mezclan cajas antiguas y nuevas en el mismo local, antes hay que probar que sus claves no se confundan. Para la lectura paralela se usa un destino de prueba aislado. El ingreso de compras desde Softland corresponde a `RT-ERP-02` y se valida por separado.
+El envío comienza con la primera venta de cada local en tamboPOS. La venta histórica no se migra.
 
 | Vista lógica | Campos | Qué debe preservar por local |
 |---|---:|---|
@@ -426,90 +346,59 @@ Cada operación tendrá un único origen de carga. Si se mezclan cajas antiguas 
 | `etl_cajas_usuarios` | 11 | Un registro por turno, con caja, operador, apertura y cierre. |
 | `etl_ventas_efectivo` | 12 | Una comanda con efectivo positivo, incluidos los pagos mixtos. |
 
-**Condición de migración.** Los 51 campos y sus claves deben mantener el resultado de la ETL. Se debe poder releer una ventana completa `[inicio, fin)`, recuperar una venta tardía, aplicar una corrección sin duplicar y conciliar por local y flujo (`parque`, `comercializadora` o `karibu`). Las ventas de comercio electrónico siguen su propio circuito de emisión.
+**Condición para habilitar el envío.** Las cinco vistas suman 51 campos. Se debe poder releer una ventana completa `[inicio, fin)`, recuperar una venta tardía, aplicar una corrección sin duplicar y conciliar por local y flujo (`parque`, `comercializadora` o `karibu`). Las ventas de comercio electrónico siguen su propio circuito de emisión.
 
 ---
 
 ## 📅 Plan de entrega
 
-Proponemos trabajar en **sprints de dos semanas**, con una demostración al área usuaria al cierre de cada ciclo. Los hitos marcan resultados verificables. Cada uno puede requerir varios sprints. El siguiente orden permite probar primero la caja y después cada formato de atención.
+Son **13 sprints de dos semanas, del 1 de marzo al 27 de agosto de 2027**. Cada uno termina con una demostración a las personas que usarán esa parte del sistema.
 
-### Preparación y etapa 1
+| Sprint | Fechas | Qué se construye | Qué se demuestra al cierre |
+|---:|---|---|---|
+| 1 | 1–12 mar | Accesos y primeras maestras | Una cajera entra a su tienda y ve sus productos y precios. |
+| 2 | 15–26 mar | Apertura y venta en efectivo | Abre con $20.000, vende $8.000 y el cajón queda en $28.000. |
+| 3 | 29 mar–9 abr | Entradas a las bodegas centrales | Una línea de compra de Softland se envía dos veces y el saldo aumenta una sola vez. |
+| 4 | 12–23 abr | Traspasos y costos | Un local recibe mercadería y se explica lo que quedó en tránsito. |
+| 5 | 26 abr–7 may | Getnet desde caja, Point y venta sin internet | La caja sigue vendiendo durante un corte y recupera un cobro sin respuesta. |
+| 6 | 10–21 may | Boletas de Blueline y cobro en la máquina Getnet | Se emite la boleta y se reimprime con el mismo folio. |
+| 7 | 24 may–4 jun | Motor de descuentos | Dos cajas piden el último uso y solo una lo obtiene. |
+| 8 | 7–18 jun | Devoluciones, cierre y ventas al ERP | Finanzas explica un cierre y las ventas cuadran con las cinco vistas. |
+| 9 | 21 jun–2 jul | **Piloto de Retail**, recetas y producción | Una tienda completa un turno real de principio a fin. |
+| 10 | 5–16 jul | AABB, impresoras térmicas y pantallas de cocina | Un combo pagado sale impreso en cocina y armado, y avanza en pantalla. |
+| 11 | 19–30 jul | Mesas, rondas y pago en Karibu | Una mesa pide dos rondas, recibe la precuenta y paga. |
+| 12 | 2–13 ago | Canje por QR y **piloto gastronómico** | Dos cajas leen el mismo QR y el producto se entrega una vez. |
+| 13 | 16–27 ago | Despliegue gradual y retorno | Se habilita un grupo de locales y se ensaya la vuelta a la caja de respaldo. |
 
-| Hito | Entrega | Demostración para avanzar |
-|---|---|---|
-| M0 | Levantamiento y factibilidad | Confirmar accesos por módulo, local y estación. Demostrar saldo de folios, firma sin red y compatibilidad térmica. Validar los dos canales de Getnet, el abastecimiento y los cupos de beneficios. |
-| M1 | Primera caja de prueba | Demostrar ingreso directo y selector. Probar Pago offline con comprobante y último folio, reinicio, sincronización y cierre ciego con una venta en efectivo separada. |
-| M2 | Pagos y continuidad | Probar Getnet App to App, C2C y Point. Con el descuento reservado, cobrar el neto y recuperar un intento incierto sin duplicar. |
-| M3 | Documentos, devoluciones y ETL | Validar DTE Monitor, la devolución y las cinco vistas hacia Softland. Reimprimir, recuperar el folio y releer sin duplicar. |
-| M4 | Entradas, traspasos y piloto Retail | Repetir una compra y el caso 6629. Conciliar stock, costo y descuentos del local. Probar el retorno antes del piloto. |
-| M5 | Fast Food y cocina Android | Cobrar un combo en Getnet, comprobar tres impresiones, avanzar el pedido en la APK y validar la rebaja por receta y el margen. |
-| M6 | Salón de Karibu | Enviar dos rondas a distintas estaciones y a la APK. Validar precuenta, propina y cierre por garzón sin reenviar platos. |
-| M7 | Despliegue por grupos | Conciliar beneficios, comprobantes, cierres y pendientes con Boffice. Capacitar a cada grupo hasta cubrir los 34 locales. |
-
-**Piloto propuesto.** Elegir un local Retail de bajo impacto, con respaldo disponible y la ruta de abastecimiento validada. Empezar por una caja solo si la prueba de la ETL distingue documentos, turnos y comandas de ambos sistemas sin colisiones. Si no es posible, cambiar todas las cajas de ese local en el mismo corte. Acordar soporte de turno, ensayar el retorno y probar los equipos e integraciones reales. Fast Food y Karibu requieren además pruebas de cocina y salón.
-
-### Etapa 2
-
-| Hito | Entrega | Demostración para avanzar |
-|---|---|---|
-| M8 | Cupo mensual por colaborador | Confirmar qué beneficios comparten el cupo mensual. Probar el cambio de mes y dos cajas intentando agotar el saldo. |
-| M9 | Beneficios y canje web | Publicar una oferta, validar el QR y canjear una compra electrónica una sola vez, sin registrar un medio de pago en caja. |
+El 30 y 31 de agosto se revisan los resultados por local y se decide qué habilitaciones continúan. El reparto del trabajo de cada sprint está en el [Plan de entrega](docs/Plan-de-entrega.md).
 
 ---
 
-## 🚀 Primer sprint
+## 🚀 Cómo empezamos en marzo
 
-**Objetivo.** Registrar una venta con Pago offline usando el último folio de boleta, reiniciar, recuperar la venta y sincronizarla una sola vez. Demostrar el cierre ciego diferenciando efectivo y comprobantes externos.
-
-| Momento | Trabajo compartido | Evidencia de salida |
+| Sprint | Semana 1 | Semana 2 |
 |---|---|---|
-| Días 1 y 2 | Preparar Windows, catálogo, turno y saldos de prueba. | El operador identifica su caja y la capacidad de boletas. |
-| Días 3 a 5 | Desconectar la caja y registrar una venta externa. | Conservar `000123` y el pago al reiniciar. Con cero folios, bloquear la siguiente antes de cobrar. |
-| Días 6 a 8 | Enviar dos veces a AWS de laboratorio y conciliar el turno. | Una venta externa. El comprobante no suma efectivo. Preparar la muestra ETL. |
-| Días 9 y 10 | Repetir fallas y demostrar a Finanzas y Operaciones. | Verificar resultados por medio y registrar las brechas de homologación. |
+| **1 · Accesos y maestras** | Preparar los ambientes en AWS `us-east-2`. Construir el ingreso con Microsoft Entra ID y con RUT y clave. Cargar locales, bodegas, usuarios y permisos. | Cargar artículos, unidades, rubros, subrubros y precios. Publicar un cambio de precio a una sola tienda. Demostrar el ingreso con tres perfiles distintos. |
+| **2 · Apertura y venta** | Instalar la caja en un equipo Windows real. Elegir tienda y caja, contar el fondo y abrir el turno. | Escanear, cobrar en efectivo y calcular el vuelto. Reiniciar la caja y comprobar que la venta sigue registrada una sola vez. |
 
-**Prueba independiente de la demostración.** Con fondo de $20.000, hacer una venta de $8.000 en efectivo con la caja conectada. Recibir $10.000 y dar $2.000 de vuelto. Cortar internet y hacer otra venta de $7.000 por Pago offline con el comprobante `000123` y el último folio de prueba. Después del reinicio y dos sincronizaciones hay $15.000 en ventas, $7.000 externos y $28.000 de efectivo esperado. Si el cajero declara $27.500, solo Finanzas ve el faltante de $500.
-
-**Alcance.** Simular terminal, conector de emisión y ERP. Comprobar una única comanda con efectivo en las vistas y conservar el pago externo por separado. Ensayar luego el equipo real y los ocho casos de facturación en M3.
+Al terminar marzo, una cajera podrá entrar con su RUT, abrir un turno y vender en efectivo con los precios de su tienda.
 
 ---
 
 ## Decisiones de producto
 
-### Alcance acordado
-
 | Asunto | Decisión |
 |---|---|
 | Identidad | Dos proveedores. El backoffice entra con Microsoft Entra ID. El cajero entra con su RUT y una clave de letras y números. La autenticación del cajero es código propio de tamboPOS, entre el front y el backend, y todo vive en AWS. Una API de Buk identifica al usuario con su foto y su cargo y corrige nombres y apellidos. El usuario se puede dar de alta antes en tamboPOS, porque Recursos Humanos tarda hasta 3 semanas en crearlo en Buk, y los honorarios no pasan por Buk. |
 | Bodegas | Las bodegas son todos los restaurantes. Su numeración se exporta del sistema actual. Además hay 4 locales de los que solo se usan sus bodegas. |
-| Beneficios | El motor de descuentos define porcentajes, límites y acumulación. La asignación automática vigente se limita a Alimentos y Bebidas. Antes de activar un beneficio en Retail o Consignaciones se comprueba su cobertura por local. |
+| Abastecimiento | Las compras de Softland llegan a las bodegas centrales de Retail, AABB y Karibu. Los locales se abastecen solo con traspasos internos. |
+| Datos del sistema actual | Se migran las maestras: artículos, unidades, recetas, menús, rubros, subrubros, usuarios, locales y bodegas. La venta histórica no se migra. |
+| Descuentos | El motor de descuentos del backoffice define todas las reglas de AABB y Retail. Es el único servicio de descuentos que se comunica con tamboPOS. |
+| Nube | AWS en la región `us-east-2`. |
 | Perfil Supervisor | Autoriza la devolución con nota de crédito, con o sin devolución de mercadería. Hace los retiros de efectivo con autenticación combinada. Puede hacer un arqueo sorpresa en el local, sin aviso, contando y dejando registro de ese arqueo anticipado. También hace el arqueo al final del día. |
 | Aviso de folios | La caja avisa cuando quedan 50 boletas o 2 notas de crédito. Ambos umbrales se irán ajustando. |
 | Terminales Getnet | Sistemas ya recibió los equipos, el acceso UAT y lo necesario para C2C y la certificación. |
-| Cocina Android | Los responsables por estación, la cobertura de la red local y el tratamiento de cambios y anulaciones se definirán en una etapa posterior. |
-
-### Pendientes
-
-| Asunto | Decisión pendiente | Quién debe intervenir |
-|---|---|---|
-| Abastecimiento | Confirmar origen de Retail, equivalencias de unidades, costos fraccionarios, tránsito y resolución de diferencias. | Supply Chain, Finanzas y TI |
-| Datos históricos | Acordar código de local y flujo, ventas tardías, precio al consolidar un SKU y tratamiento de correcciones ya traspasadas a Softland. | TI, Control y Finanzas |
-| Capacidad AWS | Fijar región, recuperación y disponibilidad. Medir punta de 680 ventas/min y reconexión. Probar la térmica y su controlador. | Infraestructura y Soporte |
-| Emisión y Getnet | Confirmar el esquema TXT y la firma local del DTE Monitor, el modelo tributario por empresa y FirmaDTE en producción para la reimpresión en la máquina. | Blueline, Getnet, TI y Contabilidad |
-| Recepción de compras y datos del cliente | Validar la actualización automática del inventario. Acordar en qué operaciones se pide el RUT, su finalidad y quién lo puede consultar. | Inventario, Comercial y TI |
-
----
-
-## 🧪 Verificación local de los ejemplos
-
-Para probar los flujos se necesita Python 3 y `jsonschema` 4 con soporte para Draft 2020-12. Desde la raíz del proyecto, ejecuta todos los casos con un solo comando.
-
-```bash
-python3 -m unittest discover -s pruebas -v
-```
-
-Las pruebas locales verifican la recepción de mercadería, el cálculo de beneficios, la continuidad de caja, el servicio de restaurante y los permisos de acceso. Simulan reenvíos, fallas y operaciones concurrentes. Los controles del traspaso 6629 se omiten cuando no se dispone de los datos internos. Los ensayos de cobro e impresión en terminales reales siguen pendientes.
+| Cocina | Cada cocina trabaja con impresoras térmicas y pantallas Android. Los responsables por estación y el manejo de anulaciones se definen en el sprint 10. |
 
 ---
 

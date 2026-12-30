@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "tamboPOS · Recepción de entradas de bodega",
-    "version": "0.2.0",
-    "description": "API propuesta de tamboPOS para recibir compras de Softland en A&B y Karibu. Cada solicitud registra una línea de ingreso. El receptor y los códigos de error requieren homologación. Los ejemplos usan datos ficticios."
+    "version": "0.3.0",
+    "description": "API propuesta de tamboPOS para recibir compras de Softland en las bodegas centrales de Retail, AABB y Karibu. Cada solicitud registra una línea de ingreso. Los ejemplos usan datos ficticios."
   },
   "servers": [
     {
@@ -119,6 +119,7 @@
                             "sku": "DEMO-001",
                             "linea": 2,
                             "cantidad": 1.25,
+                            "unidad_medida": "KG",
                             "costo_unitario": 1450.0
                           }
                         ]
@@ -146,6 +147,7 @@
                             "sku": "DEMO-001",
                             "linea": 2,
                             "cantidad": 1.25,
+                            "unidad_medida": "KG",
                             "costo_unitario": 1450.0
                           }
                         ]
@@ -173,6 +175,7 @@
                             "sku": "DEMO-002",
                             "linea": 3,
                             "cantidad": 2,
+                            "unidad_medida": "KG",
                             "costo_unitario": 900.0
                           }
                         ]
@@ -343,12 +346,13 @@
           "sku",
           "linea",
           "cantidad",
+          "unidad_medida",
           "costo_unitario"
         ],
         "properties": {
           "sku": {
             "type": "string",
-            "description": "CodProd. Conservar código y ceros iniciales.",
+            "description": "Código interno de Softland. Conservar ceros iniciales.",
             "minLength": 1
           },
           "linea": {
@@ -357,11 +361,16 @@
           },
           "cantidad": {
             "type": "number",
-            "description": "CantIngresada. La unidad se resuelve con el maestro homologado."
+            "description": "Cantidad ingresada, con dos decimales."
+          },
+          "unidad_medida": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unidad de medida de Softland. Debe existir en la maestra."
           },
           "costo_unitario": {
             "type": "number",
-            "description": "PreUniMB. Verificar truncamiento en la extracción actual."
+            "description": "Precio de compra por unidad de medida, con sus decimales."
           }
         }
       },
@@ -371,14 +380,7 @@
           "nro_sucursal",
           "tipo",
           "folio",
-          "guia",
-          "oc",
-          "factura",
-          "usuario",
           "fecha",
-          "rut_proveedor",
-          "glosa",
-          "observacion",
           "items"
         ],
         "properties": {
@@ -388,26 +390,26 @@
               91,
               38
             ],
-            "description": "Sucursal 91 para A&B y 38 para Karibu. Verificar la bodega de destino de cada empresa."
+            "description": "Identifica la bodega central de destino. 91 para AABB y 38 para Karibu. La de Retail se asigna en el sprint 3."
           },
           "tipo": {
             "type": "integer",
             "const": 33,
-            "description": "El tipo de documento es 33 para ambos flujos."
+            "description": "El tipo de documento es 33 en todas las rutas."
           },
           "folio": {
             "type": "string",
-            "description": "Texto exacto NroInt {guia} Linea {linea}.",
+            "description": "Texto exacto NroInt {identificador} Linea {linea}.",
             "pattern": "^NroInt [0-9]+ Linea -?[0-9]+$"
           },
           "guia": {
             "type": "string",
-            "description": "Alias NroInt obtenido desde factura.Folio.",
+            "description": "Opcional. Alias NroInt obtenido desde factura.Folio.",
             "minLength": 1
           },
           "oc": {
             "type": "string",
-            "description": "Orden convertida a texto."
+            "description": "Opcional. Orden convertida a texto."
           },
           "factura": {
             "type": "string",
@@ -424,7 +426,7 @@
           },
           "rut_proveedor": {
             "type": "string",
-            "description": "CodAux con guion y dígito verificador calculado por el emisor.",
+            "description": "Opcional. CodAux con guion y dígito verificador calculado por el emisor.",
             "minLength": 3
           },
           "glosa": {

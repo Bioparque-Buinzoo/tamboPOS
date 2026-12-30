@@ -6,11 +6,11 @@
 
 | Decisión | Alcance acordado | Consecuencia para el diseño |
 |---|---|---|
-| 1 · Equipos | 68 cajas fijas en 34 locales. Windows, Intel Core i5 de 14.ª generación, 8 GB DDR5 e impresora térmica estándar. Pantallas de cocina Android. | Probar con el hardware y los controladores reales. Medir memoria con Windows, Monitor y caja abiertos a la vez. |
+| 1 · Equipos | 68 cajas fijas en 34 locales. Windows, Intel Core i5 de 14.ª generación, 8 GB DDR5 e impresora térmica para boletas. **En las cocinas, impresoras térmicas para las comandas** y pantallas Android. | Probar con el hardware y los controladores reales. Medir memoria con Windows, Monitor y caja abiertos a la vez. |
 | 2 · Continuidad | Cajas independientes. Durante el corte solo se opera con boletas y el medio **Pago offline**. El cajero usa Transbank u otro terminal externo e ingresa el número de comprobante. | La venta se guarda localmente con el comprobante. La máquina de respaldo debe conseguir su propia aprobación. No hay plazo de bloqueo en horas. |
 | 3 · Emisión | Una instalación de DTE Monitor por caja. Las ventas de la máquina Getnet se emiten con FirmaDTE de Blueline desde las API y se imprimen en esa misma máquina. | Distinguir generación tributaria, impresión y comprobante del pago. Probar la ruta móvil sin imprimir una segunda copia en el PC. |
 | 4 · Desarrollo | Dos desarrolladores con libertad de lenguaje y experiencia en Android Studio. | Minimizar la cantidad de herramientas que deben operar. Mantener un solo backend modular y compartir contratos. |
-| 5 · Infraestructura | AWS para los servicios centrales. Elegir entre RDS MySQL y RDS PostgreSQL según costo comparable. | A igualdad de precio inicial, recomendamos RDS MySQL por los conectores que ya mantiene Buinzoo. |
+| 5 · Infraestructura | AWS en la región `us-east-2`, con RDS MySQL. | Aprovechar los conectores MySQL que ya mantiene Buinzoo. |
 | 6 · Rendimiento | 10 transacciones por minuto por caja en hora punta. | El máximo teórico simultáneo de las 68 cajas es 680 ventas/min, unas 11,33 ventas/s. Medir también la reconexión y los canales móviles. |
 | 7 · Portal | `tambopos.app` presenta tamboPOS e inicia la sesión. El acceso es directo con una opción y requiere selección con varias. | Compartir identidad y autorización. Separar los módulos por dirección, local y permisos. |
 
@@ -25,12 +25,13 @@ Estas elecciones son la base propuesta para desarrollar y probar. Los equipos, e
 | POS Windows | Electron, Angular y TypeScript | Interfaz táctil y teclado. El proceso de escritorio controla los archivos, SQLite y los periféricos. La pantalla accede a operaciones explícitas de negocio. |
 | Persistencia | SQLite por caja | Guardar ventas, medios de pago, disponibilidad local, encargos de emisión y cola de sincronización. Usar transacciones y claves estables. Una copia por equipo. |
 | Facturación fija | DTE Monitor de Blueline | Conector local de TXT, correlación del resultado, recuperación de pendientes e impresión térmica. Los folios reales son responsabilidad del mecanismo que autorice Blueline. |
-| Administración | Angular y TypeScript | Mantener menús, precios y productos. Configurar locales, cajas, usuarios, rutas de impresión y alertas de folios. Evaluar su incorporación a Boffice. |
-| Backend | Node.js, TypeScript y Express | Aplicación modular para ventas, caja, inventario, pagos, pedidos, beneficios, conciliación y sincronización. HTTP con contratos OpenAPI. |
-| Base central | Amazon RDS for MySQL | Base propia del POS, separada de IFC. Conservar las cinco vistas de integración y los destinos actuales. Adaptar el lector de la ETL y comprobar los 51 campos. |
+| Administración | Angular y TypeScript | Mantener menús, precios y productos. Configurar locales, cajas, usuarios, rutas de impresión y alertas de folios.  |
+| Backend | Node.js, TypeScript y Express | Aplicación modular para ventas, caja, inventario, pagos, pedidos, conciliación, conexión con el motor de descuentos y sincronización. HTTP con contratos OpenAPI. |
+| Base central | Amazon RDS for MySQL | Base propia de tamboPOS. Publica las cinco vistas y sus 51 campos para la ETL de ventas al ERP Softland. |
 | Getnet | Kotlin en Android Studio para App to App. C2C desde el backend. | APK en la máquina, impresión de la boleta en la propia Getnet y asociación al local. C2C conserva el origen de la venta en la caja fija. Homologar ambos canales. |
-| Cocina | Segunda APK Kotlin en Android Studio | Pedidos por local y estación, estados En preparación y Preparado. Durante el corte, respaldo por comandas impresas y conciliación al volver. |
-| Infraestructura AWS | ECS con Fargate para API y procesos, RDS, S3 con CloudFront para administración y CloudWatch para alertas y registros. | Propuesta inicial. Comparar costos de red y cómputo con lo ya desplegado en AWS antes de contratar capacidad. Los datos operativos de caja residen también en el equipo. |
+| Pantallas de cocina | Segunda APK Kotlin en Android Studio | Pedidos por local y estación, estados En preparación y Preparado. Durante el corte, respaldo por comandas impresas y conciliación al volver. |
+| Impresoras térmicas de cocina | Cola de comandas por local, estación y copia | Imprimir una copia en cocina y dos en armado en AABB, y cada plato en su estación en Karibu. Configurar una impresora de respaldo y recuperar solo la copia que falta. |
+| Infraestructura AWS | ECS con Fargate para API y procesos, RDS, S3 con CloudFront para administración y CloudWatch para alertas y registros. | Todo en `us-east-2`. Los datos operativos de caja residen también en el equipo. |
 | Calidad y distribución | GitHub, TypeScript compartido, Vitest, pruebas de interfaz con Playwright y ensayos físicos | Publicar por grupos de cajas con reversión. Verificar que una actualización conserve pendientes, referencias y saldo disponible. |
 
 **Criterio de elección.** El equipo trabaja con Angular, Express y TypeScript y mantiene conectores MySQL para ventas, beneficios e inventario. La elección de tecnologías permite aprovechar esa experiencia y compartir tipos de datos entre caja y administración. Antes del piloto se medirán memoria, arranque, impresión, recuperación de SQLite e instalación en Windows.
@@ -58,18 +59,7 @@ Una API modular atiende a todos los módulos del producto. Definir las versiones
 
 Administración utiliza Microsoft Entra ID. El cajero se identifica con RUT y clave. La apertura desde el navegador y el inicio tras reiniciar sin red se validarán en el prototipo. Los turnos autorizados conservan su contingencia local. Cada usuario recibe únicamente los destinos habilitados para su perfil.
 
-## 3. Costos comparables en Amazon RDS
-
-El presupuesto de prueba usa valores del 19 de diciembre de 2026 para **Virginia del Norte, us-east-1**. La región de producción está pendiente de decisión. Ejemplo de laboratorio con `db.t4g.medium`, 730 horas bajo demanda y 20 GB gp3. La alternativa Multi-AZ considera una instancia en espera. Valores en USD antes de impuestos.
-
-| Configuración | Cómputo / mes | Disco / mes | MySQL / mes | PostgreSQL / mes |
-|---|---:|---:|---:|---:|
-| Single-AZ | 730 × 0,065 = 47,45 | 20 × 0,115 = 2,30 | **49,75** | **49,75** |
-| Multi-AZ con una réplica en espera | 730 × 0,129 = 94,17 | 20 × 0,23 = 4,60 | **98,77** | **98,77** |
-
-Los dos motores empatan en este ejemplo. El costo total puede variar por tamaño, región, consumo sostenido de CPU, créditos adicionales, transferencia, copias extra, monitoreo y condiciones comerciales. Estas cifras cubren instancia y almacenamiento del RDS de referencia. Quedan fuera los demás servicios AWS y las licencias de proveedores. Antes de producir, comparar con el mismo volumen, disponibilidad, retención, consultas y tráfico. Una instancia de prueba no certifica la capacidad del parque.
-
-## 4. Pruebas para dimensionar el sistema
+## 3. Pruebas para dimensionar el sistema
 
 | Ensayo | Volumen de referencia | Resultado a verificar |
 |---|---|---|
@@ -80,10 +70,12 @@ Los dos motores empatan en este ejemplo. El costo total puede variar por tamaño
 
 Las duraciones anteriores son guiones de ensayo. La caja nunca deja de vender por un cronómetro. La tasa de ventas no equivale a solicitudes HTTP ni a consultas SQL. Las cifras agregadas incluyen solo cajas fijas y suponen que todas alcanzan la punta a la vez.
 
-## 5. Evidencia para autorizar el piloto
+## 4. Pruebas con equipos reales
 
-- **Sistemas y Blueline.** Verificar emisión y firma locales sin internet, saldo consultable, separación de rangos por caja, reposición de folios y recuperación de un TXT con resultado incierto.
-- **Contabilidad.** Ratificar el modelo declarado por cada emisor para la coexistencia del comprobante electrónico y la boleta. Conciliar monto, referencia, folio y documento informado.
-- **Operaciones y Getnet.** Probar una venta móvil que imprima su boleta en ese mismo equipo. Probar la emisión por FirmaDTE, la entrega del TED a la máquina, la recuperación y qué ocurre sin papel.
+Estas pruebas forman parte del desarrollo.
+
+- **Emisión, sprint 6.** Probar con Blueline la boleta sin internet, los folios por caja y la recuperación de un TXT sin respuesta. Contabilidad revisa el comprobante y la boleta de una misma venta.
+- **Getnet, sprints 5 y 6.** Cobrar desde la caja y desde la máquina, e imprimir la boleta en el mismo equipo que hizo la venta.
+- **Cocina, sprint 10.** Imprimir en cada térmica, cambiar el papel, apagar una impresora y usar la de respaldo.
 - **Soporte.** Registrar versión de Windows, conexión y controlador de cada modelo de térmica, alertas de folios y procedimiento de recambio sin reutilizar folios.
-- **Infraestructura.** Seleccionar región AWS, recuperación y disponibilidad con ensayos de carga y costos reales de la cuenta. Validar respaldo y restauración antes del despliegue.
+- **Infraestructura, sprint 13.** Probar la carga de 68 cajas, el respaldo y la restauración antes de ampliar el despliegue.

@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "tamboPOS · Beneficios de caja",
+    "title": "tamboPOS · Motor de descuentos",
     "version": "0.3.0",
-    "description": "API de tamboPOS propuesta para consultar, reservar y confirmar beneficios de caja. El servidor valida cuenta, operador y ámbito, y calcula los importes. Queda por acordar quién emite las sesiones y qué plazos se aplican. Los ejemplos usan datos ficticios. El canje de productos ya pagados y los cobros de Getnet se gestionan por separado."
+    "description": "API propuesta entre tamboPOS y el motor de descuentos del backoffice para consultar, reservar y confirmar descuentos. El servidor valida cuenta, operador y ámbito, y calcula los importes. Queda por acordar quién emite las sesiones y qué plazos se aplican. Los ejemplos usan datos ficticios. El canje de productos ya pagados y los cobros de Getnet se gestionan por separado."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
       "post": {
         "operationId": "consultar",
         "summary": "Consultar un beneficio sin gastar cupo",
-        "description": "Resolver cuenta, titular, líneas, vigencia y sucursal en el servidor. Una consulta puede devolver cero o varias opciones. La referencia de ticket debe provenir de una validación confiable.",
+        "description": "Resolver cuenta, titular, líneas, vigencia y sucursal en el servidor. Una consulta puede devolver cero o varias opciones. El motor comprueba el código o QR recibido.",
         "parameters": [],
         "responses": {
           "200": {
@@ -924,7 +924,7 @@
                 "enum": [
                   "RUT",
                   "CODIGO",
-                  "REFERENCIA_TICKD"
+                  "QR"
                 ]
               },
               "valor": {

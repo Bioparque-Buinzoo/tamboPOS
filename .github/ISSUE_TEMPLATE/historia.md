@@ -10,9 +10,8 @@ Como [perfil], quiero [acción] para [resultado].
 
 | Dato | Definición |
 |---|---|
-| Función de tamboPOS y código RF o RT | |
-| Caso de aceptación A2A, C2C, KDS, TRA, ENT o BEN, si aplica | |
-| Hito y rubro | |
+| Épica |  |
+| Sprint y tipo de local |  |
 | Local y dispositivo de prueba | |
 | Responsable de validar | |
 | Dependencias y permisos | |
